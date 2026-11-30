@@ -1,0 +1,32 @@
++ rustfmt --edition 2024 --config skip_children=true --check crates/foundry/src/selected_review.rs crates/foundry/src/isolation.rs crates/foundry/src/isolation/dispatch.rs crates/foundry/src/isolation/listener.rs crates/foundry/src/isolation/phases.rs crates/foundry/src/isolation/w31_test.rs crates/foundry/tests/w2.rs crates/foundry-ledger/src/product/code_change.rs crates/foundry-ledger/src/product/code_change/model.rs crates/foundry-ledger/src/product/commit_review.rs
++ python3 -I docs/acceptance/w3/w23cand/fmt.py
++ git diff --check
++ cargo test --locked --offline -j1 -p foundry-line --features p2-test-support,product-pack-pins --lib review_host:: -- --test-threads=1
+warning: function `nothing` is never used
+ --> crates/foundry-furnace/src/lib.rs:2:4
+  |
+2 | fn nothing() {}
+  |    ^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `foundry-furnace` (lib) generated 1 warning
+    Finished `test` profile [unoptimized] target(s) in 0.14s
+     Running unittests src/lib.rs (target/w31/debug/deps/foundry_line-922342b8b02a979e)
+
+running 11 tests
+test review_host::tests::alternate_non_resume_claim_after_successful_preflight_is_rejected ... ok
+test review_host::tests::alternate_resume_claim_without_preflight_is_rejected ... ok
+test review_host::tests::hold_cas_does_not_overwrite_a_competing_snapshot ... ok
+test review_host::tests::provenance_requires_explicit_build_identity ... ok
+test review_host::tests::seal_refuses_missing_predecessor_before_opening_inputs ... ok
+test review_host::tests::shared_host_algorithm_calls_the_supplied_storage_backend ... ok
+test review_host::tests::standalone_resume_executes_verified_snapshot_after_persisted_lens_swap ... ok
+test review_host::tests::startup_recovers_durable_resuming_run_to_held ... ok
+test review_host::tests::supplied_backend_receives_real_host_dispatch_stage_and_terminal_writes ... ok
+test review_host::tests::tuple_seal_refuses_immutable_commit_different_from_final_head ... ok
+test review_host::tests::typed_continuation_snapshot_roundtrips_the_standalone_evidence_shape ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 2.38s
+
+exit=0

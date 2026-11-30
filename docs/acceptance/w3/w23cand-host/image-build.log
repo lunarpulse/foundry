@@ -1,0 +1,62 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 709B done
+#1 WARN: InvalidDefaultArgInFrom: Default value for ARG ${BASE_REPO}@sha256:${BASE_SHA256} results in empty or invalid base image name (line 6)
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/foundry-base@sha256:0e9902aecfe4e59359719fbcb14692b87d4e63e05297d5e7485e54b25e8ca90f
+#2 DONE 2.1s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 DONE 0.0s
+
+#5 [1/8] FROM docker.io/library/foundry-base@sha256:0e9902aecfe4e59359719fbcb14692b87d4e63e05297d5e7485e54b25e8ca90f
+#5 resolve docker.io/library/foundry-base@sha256:0e9902aecfe4e59359719fbcb14692b87d4e63e05297d5e7485e54b25e8ca90f
+#5 resolve docker.io/library/foundry-base@sha256:0e9902aecfe4e59359719fbcb14692b87d4e63e05297d5e7485e54b25e8ca90f 1.5s done
+#5 CACHED
+
+#4 [internal] load build context
+#4 transferring context: 378.95MB 3.5s
+#4 transferring context: 694.14MB 6.2s done
+#4 DONE 6.2s
+
+#6 [2/8] COPY toolchain/ /opt/foundry/toolchain/
+#6 DONE 1.3s
+
+#7 [3/8] COPY vendor/ /opt/foundry/vendor/
+#7 DONE 0.0s
+
+#8 [4/8] COPY --chmod=0555 rustain /opt/foundry/bin/rustain
+#8 DONE 0.1s
+
+#9 [5/8] COPY --chmod=0555 die.py /opt/foundry/die
+#9 DONE 0.0s
+
+#10 [6/8] COPY --chmod=0555 worker.py /opt/foundry/worker.py
+#10 DONE 0.0s
+
+#11 [7/8] COPY --chmod=0555 model-client.py /opt/foundry/model-client
+#11 DONE 0.0s
+
+#12 [8/8] WORKDIR /work
+#12 DONE 0.0s
+
+#13 exporting to image
+#13 exporting layers
+#13 exporting layers 32.3s done
+#13 exporting manifest sha256:8ca9bf5f902333dafd67f078a274bcdffaab0ca7679774f32faae140c2afcf66 0.0s done
+#13 exporting config sha256:89090fa49cf37a07ae1f0cd87f8d16fd65fe57c4e9963f3a4fa1beb04b8375b8 0.0s done
+#13 exporting attestation manifest sha256:02d55dabb5e306e9d262f1c2d5f012ba106831d7667659264aff520114e4b68e 0.0s done
+#13 exporting manifest list sha256:a2aa7a524ce8295890acaeaadeb6abc60cee9600cad38d70bac0cc5d7c85a407 0.0s done
+#13 naming to moby-dangling@sha256:a2aa7a524ce8295890acaeaadeb6abc60cee9600cad38d70bac0cc5d7c85a407 done
+#13 unpacking to moby-dangling@sha256:a2aa7a524ce8295890acaeaadeb6abc60cee9600cad38d70bac0cc5d7c85a407
+#13 unpacking to moby-dangling@sha256:a2aa7a524ce8295890acaeaadeb6abc60cee9600cad38d70bac0cc5d7c85a407 4.0s done
+#13 DONE 36.4s
+
+ [33m1 warning found (use docker --debug to expand):
+[0m - InvalidDefaultArgInFrom: Default value for ARG ${BASE_REPO}@sha256:${BASE_SHA256} results in empty or invalid base image name (line 6)

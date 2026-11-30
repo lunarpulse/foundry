@@ -41,6 +41,22 @@ struct ProviderReply {
     body: String,
 }
 
+// The production endpoint is controller-selected. No child or HTTP request
+// can supply a transport path. Only the fixture build can substitute a broker.
+#[cfg(feature = "product-pack-pins")]
+#[derive(Clone)]
+pub(super) struct Budget {
+    pub active: Arc<AtomicBool>,
+    pub db: super::super::selected_review::Database,
+    pub service: foundry_ledger::ProductServiceContext,
+    pub claim: foundry_ledger::ProductWorkClaim,
+    pub image: String,
+    pub grant: foundry_ledger::product::code_change::ModelGrant,
+}
+
+#[cfg(not(feature = "product-pack-pins"))]
+pub(super) struct Budget;
+
 struct Grant {
     token_hash: [u8; 32],
     run: String,
@@ -78,14 +94,28 @@ fn read_frame(stream: &mut UnixStream, deadline: Instant, limit: usize) -> io::R
     Ok(data)
 }
 
-fn write_frame(stream: &mut UnixStream, v: &Value) -> io::Result<()> {
+fn write_frame(stream: &mut UnixStream, v: &Value, until: Instant) -> io::Result<()> {
     let bytes = serde_json::to_vec(v)?;
     if bytes.len() > MAX {
         return Err(rejected());
     }
-    stream.set_write_timeout(Some(Duration::from_secs(1)))?;
-    stream.write_all(&(bytes.len() as u32).to_be_bytes())?;
-    stream.write_all(&bytes)
+    let header = (bytes.len() as u32).to_be_bytes();
+    for part in [&header[..], &bytes[..]] {
+        let mut left = part;
+        while !left.is_empty() {
+            stream.set_write_timeout(Some(
+                until
+                    .checked_duration_since(Instant::now())
+                    .ok_or_else(rejected)?,
+            ))?;
+            let n = stream.write(left)?;
+            if n == 0 {
+                return Err(rejected());
+            }
+            left = &left[n..];
+        }
+    }
+    Ok(())
 }
 
 impl Grant {
@@ -94,6 +124,7 @@ impl Grant {
         let req = envelope.request;
         let hash: [u8; 32] = Sha256::digest(envelope.token.as_bytes()).into();
         if hash != self.token_hash
+            || req.body.len() > 65536
             || req.run != self.run
             || req.provider != self.provider
             || req.budget_scope != self.scope
@@ -112,9 +143,57 @@ impl Grant {
         Ok((req, provider.max_response_bytes.min(MAX as u64) as usize))
     }
 
-    fn forward(&mut self, wire: &[u8], policy: &ModelProxy) -> io::Result<Value> {
+    fn forward(
+        &mut self,
+        wire: &[u8],
+        policy: &ModelProxy,
+        until: Instant,
+        _budget: Option<&Budget>,
+    ) -> io::Result<(Value, Option<String>)> {
         let (req, limit) = self.reserve(wire, policy)?;
-        let until = self.deadline.min(Instant::now() + Duration::from_secs(1));
+        if _budget.is_some() {
+            // The durable transaction below owns paid slots, including across restart.
+            self.remaining += 1;
+            if self.deadline.saturating_duration_since(Instant::now()) < Duration::from_secs(60) {
+                return Err(rejected());
+            }
+        }
+        let id = policy.request_id(&req);
+        let mut frame = json!({"request_id":id,"request":req});
+        let mut attempt: Option<String> = None;
+        #[cfg(feature = "product-pack-pins")]
+        if let Some(b) = _budget {
+            if !b.active.load(Ordering::Acquire) {
+                return Err(rejected());
+            }
+            let body: Value = serde_json::from_str(&req.body)?;
+            if body["model"].as_str() != Some(&b.grant.model)
+                || !body["max_tokens"]
+                    .as_u64()
+                    .is_some_and(|v| v > 0 && v <= u64::from(b.grant.max_output_tokens))
+            {
+                return Err(rejected());
+            }
+            let a =
+                b.db.open()
+                    .map_err(|_| rejected())?
+                    .reserve_model_attempt(
+                        &b.service,
+                        &b.claim,
+                        &req.run,
+                        "authorized-producer",
+                        &b.image,
+                        &b.grant,
+                        &id,
+                    )
+                    .map_err(|_| rejected())?;
+            frame["attempt"] = json!(a);
+            frame["policy"] = json!(b.grant);
+            attempt = Some(a);
+        }
+        if Instant::now() >= until {
+            return Err(rejected());
+        }
         let runtime = tokio::runtime::Builder::new_current_thread()
             .enable_io()
             .enable_time()
@@ -130,10 +209,43 @@ impl Grant {
             })?
             .into_std()?;
         upstream.set_nonblocking(false)?;
-        let id = policy.request_id(&req);
-        write_frame(&mut upstream, &json!({"request_id":id,"request":req}))?;
+        #[cfg(feature = "product-pack-pins")]
+        if let Some(b) = _budget {
+            if !b.active.load(Ordering::Acquire) || chrono::Utc::now() >= b.grant.expires_at {
+                return Err(rejected());
+            }
+            b.db.open()
+                .map_err(|_| rejected())?
+                .reserved_code_change_task(&b.service, &b.claim, &req.run)
+                .map_err(|_| rejected())?;
+            let left = until
+                .checked_duration_since(Instant::now())
+                .ok_or_else(rejected)?;
+            frame["deadline_ms"] =
+                json!(chrono::Utc::now().timestamp_millis() + left.as_millis() as i64);
+        }
+        write_frame(&mut upstream, &frame, until)?;
         let raw = read_frame(&mut upstream, until, MAX)?;
-        let reply: ProviderReply = serde_json::from_slice(&raw)?;
+        let mut envelope: Value = serde_json::from_slice(&raw)?;
+        #[cfg(feature = "product-pack-pins")]
+        if let (Some(b), Some(a)) = (_budget, attempt.as_deref()) {
+            if envelope["attempt"].as_str() != Some(a) || envelope["request_id"] != id {
+                return Err(rejected());
+            }
+            let cost = envelope["actual_microusd"].as_i64().ok_or_else(rejected)?;
+            let mut store = b.db.open().map_err(|_| rejected())?;
+            store
+                .settle_model_attempt(a, cost)
+                .map_err(|_| rejected())?;
+            store
+                .reserved_code_change_task(&b.service, &b.claim, &req.run)
+                .map_err(|_| rejected())?;
+            if !b.active.load(Ordering::Acquire) || chrono::Utc::now() >= b.grant.expires_at {
+                return Err(rejected());
+            }
+            envelope = envelope["reply"].take();
+        }
+        let reply: ProviderReply = serde_json::from_value(envelope)?;
         if !(200..300).contains(&reply.status) || reply.body.len() > limit {
             return Err(rejected());
         }
@@ -141,8 +253,11 @@ impl Grant {
         policy
             .check_response_size(&req.provider, body.len() as u64)
             .map_err(|_| rejected())?;
-        Ok(json!({"request_id":id,"body":body,
-                  "run":req.run,"provider":req.provider,"budget_scope":req.budget_scope}))
+        Ok((
+            json!({"request_id":id,"body":body,
+                  "run":req.run,"provider":req.provider,"budget_scope":req.budget_scope}),
+            attempt,
+        ))
     }
 }
 
@@ -155,18 +270,15 @@ pub(super) struct Listener {
 
 impl Listener {
     pub fn offline(path: PathBuf, run: &str, scope: &[String], until: Instant) -> io::Result<Self> {
-        Self::start(
-            path,
-            run,
-            "none",
-            scope,
-            until,
-            0,
-            Path::new("/run/foundry/providers/none.sock"),
-        )
+        let upstream = Path::new("/run/foundry/providers/none.sock");
+        #[cfg(test)]
+        let fixture = std::env::var_os("W32_FIXTURE_BROKER").map(PathBuf::from);
+        #[cfg(test)]
+        let upstream = fixture.as_deref().unwrap_or(upstream);
+        Self::start(path, run, "none", scope, until, 0, &upstream, None)
     }
 
-    fn start(
+    pub(super) fn start(
         path: PathBuf,
         run: &str,
         provider: &str,
@@ -174,6 +286,7 @@ impl Listener {
         until: Instant,
         remaining: u32,
         upstream: &Path,
+        budget: Option<Budget>,
     ) -> io::Result<Self> {
         let mut secret = [0; 32];
         OsRng.try_fill_bytes(&mut secret).map_err(|_| rejected())?;
@@ -209,14 +322,51 @@ impl Listener {
         let stop = Arc::new(AtomicBool::new(false));
         let stopping = stop.clone();
         let thread = thread::spawn(move || {
+            #[cfg(feature = "product-pack-pins")]
+            let mut recheck = Instant::now();
+
             while !stopping.load(Ordering::Acquire) && Instant::now() < until {
+                #[cfg(feature = "product-pack-pins")]
+                if let Some(b) = &budget {
+                    if !b.active.load(Ordering::Acquire) {
+                        break;
+                    }
+                    if Instant::now() >= recheck {
+                        if b.db
+                            .open()
+                            .and_then(|s| {
+                                s.reserved_code_change_task(&b.service, &b.claim, &grant.run)
+                                    .map_err(|_| ())
+                            })
+                            .is_err()
+                        {
+                            break;
+                        }
+                        recheck = Instant::now() + Duration::from_secs(1);
+                    }
+                }
                 match listener.accept() {
                     Ok((mut client, _)) => {
-                        let deadline = until.min(Instant::now() + Duration::from_secs(1));
-                        let response = read_frame(&mut client, deadline, MAX)
-                            .and_then(|wire| grant.forward(&wire, &policy))
-                            .unwrap_or_else(|_| json!({"error":"denied"}));
-                        let _ = write_frame(&mut client, &response);
+                        let deadline = until.min(Instant::now() + Duration::from_secs(60));
+                        let (response, _attempt) = read_frame(&mut client, deadline, MAX)
+                            .and_then(|wire| {
+                                grant.forward(&wire, &policy, deadline, budget.as_ref())
+                            })
+                            .unwrap_or_else(|_| (json!({"error":"denied"}), None));
+                        if write_frame(&mut client, &response, deadline).is_ok() {
+                            #[cfg(feature = "product-pack-pins")]
+                            if let (Some(b), Some(a)) = (budget.as_ref(), _attempt) {
+                                if read_frame(&mut client, deadline, 256)
+                                    .ok()
+                                    .and_then(|v| serde_json::from_slice::<Value>(&v).ok())
+                                    == Some(json!({"received":response["request_id"]}))
+                                {
+                                    let _ = b.db.open().and_then(|mut s| {
+                                        s.record_model_delivery(&a).map_err(|_| ())
+                                    });
+                                }
+                            }
+                        }
                     }
                     Err(e) if e.kind() == io::ErrorKind::WouldBlock => {
                         thread::sleep(Duration::from_millis(5))
@@ -224,6 +374,9 @@ impl Listener {
                     Err(_) => break,
                 }
             }
+            // Existing check/collect renders retain the inert socket inode as
+            // their sole mount. Closing its listener revokes transport.
+            drop(listener);
         });
         Ok(Self {
             token,
@@ -311,11 +464,12 @@ mod tests {
             until,
             1,
             &address,
+            None,
         )
         .unwrap();
         let call = |token: &str, run: &str, provider: &str, scope: &[String]| {
             let mut client = UnixStream::connect(&gate.path).unwrap();
-            write_frame(&mut client,&json!({"token":token,"request":{"provider":provider,"run":run,"budget_scope":scope,"body":"inert"}})).unwrap();
+            write_frame(&mut client,&json!({"token":token,"request":{"provider":provider,"run":run,"budget_scope":scope,"body":"inert"}}),until).unwrap();
             serde_json::from_slice::<Value>(&read_frame(&mut client, until, MAX).unwrap()).unwrap()
         };
         for reply in [
@@ -338,7 +492,7 @@ mod tests {
             let bytes = read_frame(&mut conn, until, MAX).unwrap();
             let frame: Value = serde_json::from_slice(&bytes).unwrap();
             assert_eq!(frame["request"]["body"], "inert");
-            write_frame(&mut conn, &json!({"status":200,"body":"test"})).unwrap();
+            write_frame(&mut conn, &json!({"status":200,"body":"test"}), until).unwrap();
             frame["request_id"].clone()
         });
         let response = call(&gate.token, "fixture-run", "test", &scope);

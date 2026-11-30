@@ -450,6 +450,30 @@ fn hold_host(
     )
     .map_err(|_| ())?
     .with_product_registry(configured);
+    if let Some((key, deadline)) = &held.code_change_inspector {
+        let hex = key.strip_prefix("w3-").ok_or(())?;
+        if hex.len() != 64 || !hex.bytes().all(|c| c.is_ascii_hexdigit()) {
+            return Err(());
+        }
+        let artifact = PathBuf::from(std::env::var_os("FOUNDRY_PRODUCT_ARTIFACT_ROOT").ok_or(())?);
+        let bytes = std::fs::read(
+            artifact
+                .join("w3-producers")
+                .join(key)
+                .join("decision.json"),
+        )
+        .map_err(|_| ())?;
+        if sha256_hex(&bytes) != hex {
+            return Err(());
+        }
+        let decision: Value = serde_json::from_slice(&bytes).map_err(|_| ())?;
+        return crate::isolation::dispatch::inspector_host(
+            backend,
+            &path,
+            decision[2].as_str().ok_or(())?,
+            *deadline,
+        );
+    }
     build_product_review_host(&path, backend, held.commit_review).map_err(|_| ())
 }
 
@@ -637,5 +661,41 @@ pub(super) fn producer(args: ProducerArgs) -> i32 {
                 .map_err(|_| ())?,
         )
         .map_err(|_| ())
+    })())
+}
+
+#[derive(Args)]
+pub(super) struct ResultArgs {
+    #[command(flatten)]
+    database: Database,
+    #[arg(long)]
+    session_file: String,
+    #[arg(long)]
+    order: String,
+    #[arg(long)]
+    result_id: String,
+    /// Human-authored intent being considered for this result.
+    #[arg(long)]
+    intent: String,
+}
+
+pub(super) fn result(args: ResultArgs) -> i32 {
+    report((|| {
+        let mut store = args.database.open()?;
+        let session = sha256_hex(read_private(&args.session_file).map_err(|_| ())?.as_bytes());
+        let root = std::env::var_os("FOUNDRY_PRODUCT_ARTIFACT_ROOT").ok_or(())?;
+        store
+            .configure_product_artifact_root(root)
+            .map_err(|_| ())?;
+        let result = store
+            .read_product_result(&session, &args.order, &args.result_id)
+            .map_err(|_| ())?;
+        let (revision, patch) = store
+            .result_code_change_patch(&session, &result)
+            .map_err(|_| ())?;
+        Ok(
+            json!({"result":result,"artifact_digest":result.result_commit,"collected_patch_sha256":patch,
+            "expected_source_revision":revision,"intent":args.intent}),
+        )
     })())
 }

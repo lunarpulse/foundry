@@ -27,6 +27,7 @@ enum Operation {
     Produce {
         task_sha256: String,
         image: String,
+        grant: Option<foundry_ledger::product::code_change::ModelGrant>,
     },
 }
 #[derive(Deserialize)]
@@ -112,9 +113,20 @@ async fn execute(
                     request_key: &req.request_key,
                 },
             ),
-            Operation::Produce { task_sha256, image } => {
-                produce(store, &session, &service, &req, task_sha256, image)
-            }
+            Operation::Produce {
+                task_sha256,
+                image,
+                grant,
+            } => produce(
+                &db,
+                store,
+                &session,
+                &service,
+                &req,
+                task_sha256,
+                image,
+                grant.as_ref(),
+            ),
         }
     })
     .await
@@ -130,12 +142,14 @@ async fn execute(
 }
 
 fn produce(
+    db: &Database,
     mut store: ProductStore,
     session: &str,
     service: &ProductServiceContext,
     req: &Request,
     task_sha: &str,
     image: &str,
+    grant: Option<&foundry_ledger::product::code_change::ModelGrant>,
 ) -> Result<Value, ()> {
     let receipt = store
         .code_change_for_producer(service, &req.order)
@@ -162,13 +176,28 @@ fn produce(
     if fresh != receipt {
         return Err(());
     }
-    let decision = json!(["isolated-produce-v1", receipt, image, req.request_key]);
+    let mut decision = json!(["isolated-produce-v1", receipt, image, req.request_key]);
+    if let Some(g) = grant {
+        decision = json!(["isolated-produce-v2", receipt, image, req.request_key, g]);
+    }
     let key = format!(
         "w3-{:x}",
         Sha256::digest(serde_json::to_vec(&decision).map_err(|_| ())?)
     );
     if let Ok(existing) = store.code_change_status(service, &req.order, &key) {
-        return serde_json::to_value(existing).map_err(|_| ());
+        if existing.state != "collected" {
+            return serde_json::to_value(existing).map_err(|_| ());
+        }
+        if let Some((host_key, result)) = store
+            .collected_host_result(service, &req.order, &key)
+            .map_err(|_| ())?
+        {
+            return finish_review(store, service, &key, host_key, result);
+        }
+        let handoff = store
+            .collect_code_change(service, &req.order, &key)
+            .map_err(|_| ())?;
+        return review_collected(db, service, image, &key, handoff);
     }
     let artifacts = PathBuf::from(std::env::var_os("FOUNDRY_PRODUCT_ARTIFACT_ROOT").ok_or(())?);
     let sessions = PathBuf::from(std::env::var_os("FOUNDRY_PRODUCT_SESSION_ROOT").ok_or(())?);
@@ -179,14 +208,26 @@ fn produce(
     launcher.ensure_available().map_err(|_| ())?;
     require_local_commit(&receipt.base_commit)?;
     let configured = registry()?;
-    if !configured.snapshots.contains_key(&receipt.pack_digest) {
-        return Err(());
+    let selected = configured.snapshots.get(&receipt.pack_digest).ok_or(())?;
+    if grant.is_some() {
+        validate_inspection_pack(selected)?;
     }
     store = store.with_product_registry(configured);
-    let claim = store
-        .reserve_code_change(service, &req.order, &key)
-        .map_err(|_| ())?;
-    let run: Result<(), ()> = (|| {
+    let claim = match grant {
+        Some(g) => store.reserve_model_producer(service, session, &receipt, image, &key, g),
+        None => store.reserve_code_change(service, &req.order, &key),
+    }
+    .map_err(|_| ())?;
+    launcher.budget = grant.map(|g| super::listener::Budget {
+        active: std::sync::Arc::new(std::sync::atomic::AtomicBool::new(true)),
+        db: db.clone(),
+        service: service.clone(),
+        claim: claim.clone(),
+        image: image.to_owned(),
+        grant: g.clone(),
+    });
+
+    let run: Result<_, ()> = (|| {
         let dir = artifacts.join("w3-producers").join(&key);
         fs::create_dir_all(dir.parent().ok_or(())?).map_err(|_| ())?;
         fs::create_dir(&dir).map_err(|_| ())?;
@@ -239,16 +280,155 @@ fn produce(
         }
         store
             .collect_code_change(service, &req.order, &key)
-            .map_err(|_| ())?;
-        Ok(())
+            .map_err(|_| ())
     })();
-    let status = if run.is_ok() {
-        store.code_change_status(service, &req.order, &key)
-    } else {
-        store.mark_code_change_uncertain(service, &req.order, &key)
+    match run {
+        Ok(handoff) => review_collected(db, service, image, &key, handoff),
+        Err(()) => serde_json::to_value(
+            store
+                .mark_code_change_uncertain(service, &req.order, &key)
+                .map_err(|_| ())?,
+        )
+        .map_err(|_| ()),
     }
+}
+
+fn validate_inspection_pack(path: &std::path::Path) -> Result<(), ()> {
+    let snapshot = foundry_pack::load_pack(path).map_err(|_| ())?;
+    let mut supported = false;
+    for node in snapshot.nodes() {
+        if node.value.get("kind").and_then(|v| v.as_str()) == Some("redrive") {
+            return Err(());
+        }
+        if let Some(stages) = node.value.get("stages").and_then(|v| v.as_array()) {
+            for stage in stages {
+                if !matches!(
+                    stage.get("role").and_then(|v| v.as_str()),
+                    Some("verify" | "lens")
+                ) {
+                    return Err(());
+                }
+                let lenses = stage.get("lenses").and_then(|v| v.as_array()).ok_or(())?;
+                if lenses.len() != 1
+                    || snapshot
+                        .files()
+                        .get(lenses[0].as_str().ok_or(())?)
+                        .map(Vec::as_slice)
+                        != Some(b"git diff --check HEAD^ HEAD\n")
+                {
+                    return Err(());
+                }
+                supported = true;
+            }
+        }
+    }
+    if !supported {
+        return Err(());
+    }
+    Ok(())
+}
+
+pub(crate) fn inspector_host(
+    store: ProductStore,
+    path: &std::path::Path,
+    image: &str,
+    deadline: chrono::DateTime<chrono::Utc>,
+) -> Result<foundry_line::PackReviewHost, ()> {
+    let root = |key| std::env::var_os(key).map(PathBuf::from).ok_or(());
+    let artifacts = root("FOUNDRY_PRODUCT_ARTIFACT_ROOT")?;
+    let sessions = root("FOUNDRY_PRODUCT_SESSION_ROOT")?;
+    let mut launcher = ProductLauncher::configured(&artifacts, &sessions, true).map_err(|_| ())?;
+    if launcher.image != image || deadline <= chrono::Utc::now() {
+        return Err(());
+    }
+    validate_inspection_pack(path)?;
+    launcher.deadline = Some(deadline);
+    launcher.collected_inspector = true;
+    foundry_line::PackReviewHost::with_selected_product_pack(
+        path,
+        launcher,
+        store,
+        artifacts,
+        sessions,
+        root("FOUNDRY_PRODUCT_CLAIM_ROOT")?,
+    )
+    .map_err(|_| ())
+}
+
+fn review_collected(
+    db: &Database,
+    service: &ProductServiceContext,
+    image: &str,
+    key: &str,
+    (intent, claim, binding): (
+        foundry_exec::ExecutionIntent,
+        foundry_ledger::ProductWorkClaim,
+        foundry_exec::ProductSelectionBinding,
+    ),
+) -> Result<Value, ()> {
+    let registry = registry()?;
+    let path = registry
+        .snapshots
+        .get(&binding.pack_digest)
+        .ok_or(())?
+        .clone();
+    let mut host = inspector_host(
+        db.open()?.with_product_registry(registry),
+        &path,
+        image,
+        claim.lease_until(),
+    )?;
+    host.ensure_commit_review_available().map_err(|_| ())?;
+    let result = host
+        .try_dispatch_selected_product_work(&intent, &claim, binding, key)
+        .map_err(|_| ())?;
+    finish_review(
+        db.open()?,
+        service,
+        key,
+        foundry_exec::HostKey {
+            order: intent.order.0,
+            attempt: intent.attempt.0 as u64,
+            run: intent.run.0 as u64,
+            activation: intent.activation as u64,
+        },
+        result,
+    )
+}
+
+fn finish_review(
+    mut store: ProductStore,
+    service: &ProductServiceContext,
+    key: &str,
+    host_key: foundry_exec::HostKey,
+    result: foundry_exec::HostResult,
+) -> Result<Value, ()> {
+    let mut response = serde_json::to_value(
+        store
+            .code_change_status(service, &host_key.order, key)
+            .map_err(|_| ())?,
+    )
     .map_err(|_| ())?;
-    serde_json::to_value(status).map_err(|_| ())
+    response["hold"] = json!(result.held);
+    response["exit_code"] = json!(result.exit_code);
+    if result.held.is_none() && result.exit_code == 0 {
+        let expect = foundry_ledger::ProductResultExpectation {
+            host_key,
+            host_result_digest: foundry_ledger::product_host_result_digest(&result)
+                .map_err(|_| ())?,
+        };
+        store
+            .configure_product_artifact_root(
+                std::env::var_os("FOUNDRY_PRODUCT_ARTIFACT_ROOT").ok_or(())?,
+            )
+            .map_err(|_| ())?;
+        response["result"] = json!(
+            store
+                .finalize_product_review_result(service, &expect)
+                .map_err(|_| ())?
+        );
+    }
+    Ok(response)
 }
 
 #[cfg(test)]

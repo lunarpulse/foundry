@@ -5,7 +5,9 @@ use rusqlite::Transaction;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
+mod model;
 mod retained_git;
+pub use model::ModelGrant;
 
 #[derive(Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
@@ -25,9 +27,11 @@ struct CodeChangeTask {
     allowed_paths: Vec<String>,
     checks: Vec<TaskCheck>,
     total_timeout_secs: u32,
-    model: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    model: Option<String>,
     max_model_calls: u32,
-    max_cost_microusd: u64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    max_cost_microusd: Option<u64>,
     max_fix_generations: u32,
 }
 
@@ -60,7 +64,35 @@ fn normalize(snapshot: &str) -> Result<CodeChangeTask, ProductError> {
     }
     let mut t: CodeChangeTask = serde_json::from_str(&issue.body).map_err(|_| denied())?;
     let text = |s: &str, limit| !s.trim().is_empty() && s.len() <= limit && !s.contains('\0');
-    if t.kind != "code-change-v1"
+    let profile_ok = match t.kind.as_str() {
+        "code-change-v1" => {
+            t.model.as_deref() == Some("none")
+                && t.max_model_calls == 0
+                && t.max_cost_microusd == Some(0)
+        }
+        "code-change-v2" => {
+            t.model.is_none()
+                && t.max_cost_microusd.is_none()
+                && t.max_model_calls == 2
+                && t.total_timeout_secs == 600
+                && t.checks.first().is_some_and(|c| c.timeout_secs == 30)
+                && t.allowed_paths.iter().all(|p| {
+                    !matches!(
+                        p.split('/').next(),
+                        Some(
+                            ".w23"
+                                | "die-output.json"
+                                | "code-change-task.json"
+                                | "stage-input.json"
+                                | "input-manifest.json"
+                                | ".die-session"
+                        )
+                    ) && !p.starts_with("input-")
+                })
+        }
+        _ => false,
+    };
+    if !profile_ok
         || !text(&t.request, 16384)
         || !(1..=64).contains(&t.acceptance.len())
         || t.acceptance.iter().any(|s| !text(s, 4096))
@@ -81,9 +113,6 @@ fn normalize(snapshot: &str) -> Result<CodeChangeTask, ProductError> {
         || t.checks.len() != 1
         || t.checks[0].argv != ["git", "diff", "--check"]
         || !(1..=t.total_timeout_secs).contains(&t.checks[0].timeout_secs)
-        || t.model != "none"
-        || t.max_model_calls != 0
-        || t.max_cost_microusd != 0
         || t.max_fix_generations != 0
     {
         return Err(denied());
@@ -459,7 +488,10 @@ fn claim_in(
     p: &ProducerStatus,
     now: DateTime<Utc>,
 ) -> Result<ProductWorkClaim, ProductError> {
-    let (r, _) = load_task(tx, &p.order_id)?;
+    let (r, task) = load_task(tx, &p.order_id)?;
+    if task.kind == "code-change-v2" {
+        live_model_grant(tx, &r, p, now)?;
+    }
     if (
         r.source.as_str(),
         r.generation,
@@ -525,6 +557,16 @@ impl ProductStore {
         order: &str,
         key: &str,
     ) -> Result<ProductWorkClaim, ProductError> {
+        self.reserve_code_change_inner(service, order, key, None)
+    }
+
+    fn reserve_code_change_inner(
+        &mut self,
+        service: &ProductServiceContext,
+        order: &str,
+        key: &str,
+        paid: Option<(&str, &TaskReceipt, &str, &ModelGrant)>,
+    ) -> Result<ProductWorkClaim, ProductError> {
         if !w1_text(key) {
             return Err(denied());
         }
@@ -539,6 +581,17 @@ impl ProductStore {
             || !registered_pack_snapshot(self.product_registry.as_ref(), &r.pack_digest)
         {
             return Err(denied());
+        }
+        match (t.kind.as_str(), paid) {
+            ("code-change-v1", None) => (),
+            ("code-change-v2", Some((session, original, image, grant))) => {
+                let owner = resolve_session_in(&tx, session, now)?;
+                if original != &r || owner.actor_id != r.actor || owner.role != "owner" {
+                    return Err(denied());
+                }
+                grant.install(&tx, &r, image, key, now)?;
+            }
+            _ => return Err(denied()),
         }
         let n=tx.execute("UPDATE product_work_backlog_v1 SET state='ready' WHERE order_id=?1 AND lifecycle=?2 AND delivery_id=?3 AND state='waiting_unsupported' AND attempts=0",params![order,r.lifecycle,r.delivery_id])?;
         if n != 1 {
@@ -721,11 +774,56 @@ impl ProductStore {
     }
 }
 
-pub(super) fn enabled_for(tx: &Transaction<'_>, order: &str) -> Result<bool, ProductError> {
+fn profile_for(tx: &Transaction<'_>, order: &str) -> Result<Option<String>, ProductError> {
     // The immutable admission kind and body identify the profile even if
     // someone removes the task sidecar. Missing collection then fails closed.
     let item:Option<String>=tx.query_row("SELECT payload_snapshot FROM product_orders_v1 WHERE order_id=?1 AND task_kind='github-issue' AND (SELECT schema_version FROM product_meta_v1 WHERE singleton=1)=4",[order],|r|r.get(0)).optional()?;
-    Ok(item.is_some_and(|snapshot| normalize(&snapshot).is_ok()))
+    Ok(item.and_then(|snapshot| normalize(&snapshot).ok().map(|task| task.kind)))
+}
+
+pub(super) fn enabled_for(tx: &Transaction<'_>, order: &str) -> Result<bool, ProductError> {
+    Ok(profile_for(tx, order)?.is_some())
+}
+
+/// Only a collected v2 task can continue inspection under its original grant.
+pub(super) fn check_inspector_authority(
+    tx: &Transaction<'_>,
+    order: &str,
+    now: DateTime<Utc>,
+    resume: bool,
+) -> Result<(), ProductError> {
+    match profile_for(tx, order)?.as_deref() {
+        Some("code-change-v2") => {}
+        Some(_) if resume => return Err(denied()),
+        _ => return Ok(()),
+    }
+    let (receipt, producer) = collected(tx, order)?;
+    live_model_grant(tx, &receipt, &producer, now)
+}
+
+fn live_model_grant(
+    tx: &Transaction<'_>,
+    receipt: &TaskReceipt,
+    producer: &ProducerStatus,
+    now: DateTime<Utc>,
+) -> Result<(), ProductError> {
+    let policy: String = tx.query_row(
+        "SELECT g.policy FROM product_model_grants_v2 g JOIN product_work_claims_v1 c ON c.order_id=g.order_id
+         WHERE g.order_id=?1 AND g.operation_key=?2 AND g.receipt=?3 AND c.lifecycle=?4 AND c.state='claimed'
+           AND c.owner_id=?5 AND c.epoch=?6 AND c.fence=?7 AND c.lease_until=?8",
+        params![receipt.order_id,producer.operation_key,serde_json::to_string(receipt).map_err(|_| denied())?,
+                receipt.lifecycle,producer.worker,producer.epoch,producer.fence,producer.deadline],|row| row.get(0))?;
+    let grant: ModelGrant = serde_json::from_str(&policy).map_err(|_| denied())?;
+    if now >= grant.expires_at
+        || now
+            >= producer
+                .deadline
+                .parse::<DateTime<Utc>>()
+                .map_err(|_| denied())?
+    {
+        return Err(denied());
+    }
+    Ok(())
 }
 
 pub(super) fn collected(
@@ -736,7 +834,7 @@ pub(super) fn collected(
     let p=tx.query_row("SELECT p.order_id,t.lifecycle,p.operation_key,p.state,p.worker,p.epoch,p.fence,p.deadline,p.result_commit,p.artifact_sha256,p.artifact
         FROM product_producers_v1 p JOIN product_code_tasks_v1 t USING(order_id)
         JOIN product_producer_events_v1 e ON e.order_id=p.order_id AND e.state='collected'
-        JOIN product_work_claims_v1 c ON c.order_id=p.order_id AND c.lifecycle=t.lifecycle AND c.owner_id=p.worker AND c.epoch=p.epoch AND c.fence=p.fence
+        JOIN product_work_claims_v1 c ON c.order_id=p.order_id AND c.lifecycle=t.lifecycle AND c.owner_id=p.worker AND c.epoch=p.epoch AND c.fence=p.fence AND (c.state='completed' OR c.lease_until=p.deadline)
         JOIN product_service_work_bindings_v1 sb ON sb.order_id=c.order_id AND sb.lifecycle=c.lifecycle AND sb.service_id=p.service AND sb.service_revision=p.service_revision AND sb.credential_revision=p.credential_revision
         WHERE p.order_id=?1 AND p.state='collected' AND EXISTS(SELECT 1 FROM ledger l JOIN product_transition_receipts_v1 tr ON tr.seq=l.seq AND tr.event_hash=l.hash
          WHERE tr.order_id=p.order_id AND tr.lifecycle=t.lifecycle AND tr.operation='code-change-collected'
@@ -831,4 +929,67 @@ pub(super) fn require_approval_collection(
         return Err(denied());
     }
     Ok(())
+}
+
+impl ProductStore {
+    pub fn result_code_change_patch(
+        &self,
+        session: &str,
+        result: &ProductResultInfo,
+    ) -> Result<(i64, String), ProductError> {
+        let tx = self.conn.unchecked_transaction()?;
+        let user = resolve_session_in(&tx, session, self.clock.now())?;
+        require_order_capability_in(
+            &tx,
+            &user,
+            &result.order_id,
+            ProductCapability::ReadArtifact,
+            false,
+        )?;
+        let (revision,bytes,digest):(i64,Vec<u8>,String)=tx.query_row(
+            "SELECT json_extract(t.receipt,'$.source_revision'), p.artifact, p.artifact_sha256
+             FROM product_producers_v1 p JOIN product_code_tasks_v1 t USING(order_id)
+             JOIN product_result_bindings_v1 b ON b.order_id=t.order_id AND b.lifecycle=t.lifecycle
+             WHERE p.order_id=?1 AND b.result_id=?2 AND b.tuple_digest=?3 AND t.lifecycle=?4
+             AND p.state='collected' AND p.result_commit=?5 AND json_extract(t.receipt,'$.base_commit')=?6",
+             params![result.order_id,result.result_id,result.tuple_digest,result.lifecycle,result.result_commit,result.base_commit],
+             |r|Ok((r.get(0)?,r.get(1)?,r.get(2)?)))?;
+        if sha(&bytes) != digest {
+            return Err(denied());
+        }
+        Ok((revision, digest))
+    }
+}
+
+impl ProductStore {
+    /// A completed host shortens the claim lease. Recover the exact pinned
+    /// terminal coordinates without claiming permission for another stage.
+    pub fn collected_host_result(
+        &self,
+        service: &ProductServiceContext,
+        order: &str,
+        key: &str,
+    ) -> Result<Option<(foundry_exec::HostKey, foundry_exec::HostResult)>, ProductError> {
+        let tx = self.conn.unchecked_transaction()?;
+        let p = status_in(&tx, service, order, key, self.clock.now())?;
+        let (_, current) = collected(&tx, order)?;
+        if current != p {
+            return Err(denied());
+        }
+        let row:Option<(String,String)>=tx.query_row("SELECT a.key_json,h.result_json FROM product_review_active_v1 a
+            JOIN product_review_runs_v1 r ON r.order_id=a.order_id AND r.run_id=a.journal_run
+            JOIN product_w1_lifecycle_pins_v1 pin ON pin.order_id=r.order_id AND pin.lifecycle=r.product_lifecycle
+            JOIN product_review_host_results_v1 h ON h.order_id=r.order_id AND h.attempt=r.attempt
+              AND h.run_id=json_extract(a.key_json,'$.run') AND h.activation=json_extract(a.key_json,'$.activation')
+            WHERE a.order_id=?1 AND pin.request_key=?2 AND pin.claim_epoch=?3 AND pin.claim_fence=?4
+            AND r.result_commit=?5 AND pin.pack_digest=r.pack_digest AND h.result_json=r.result_json",
+            params![order,key,p.epoch,p.fence,p.result_commit],|r|Ok((r.get(0)?,r.get(1)?))).optional()?;
+        row.map(|(k, r)| {
+            Ok((
+                serde_json::from_str(&k).map_err(|_| denied())?,
+                serde_json::from_str(&r).map_err(|_| denied())?,
+            ))
+        })
+        .transpose()
+    }
 }

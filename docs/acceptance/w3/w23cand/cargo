@@ -1,0 +1,20 @@
+#!/bin/bash
+set -eu
+umask 077
+log=$1
+shift
+scratch=$(mktemp -d /tmp/w23-cargo.XXXXXXXX)
+trap 'rm -rf -- "$scratch"' EXIT
+export TMPDIR="$scratch" CARGO_NET_OFFLINE=true CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=1
+export CARGO_PROFILE_TEST_DEBUG=0 CARGO_PROFILE_DEV_DEBUG=0 CARGO_TARGET_DIR="$PWD/target/w31"
+set +e
+(
+    set -ex
+    rustfmt --edition 2024 --config skip_children=true --check crates/foundry/src/{selected_review,isolation,isolation/{dispatch,listener,phases,w31_test}}.rs crates/foundry/tests/w2.rs crates/foundry-ledger/src/product/{code_change,code_change/model,commit_review}.rs
+    python3 -I docs/acceptance/w3/w23cand/fmt.py
+    git diff --check
+    cargo test --locked --offline -j1 "$@"
+) >"$log" 2>&1
+code=$?
+echo "exit=$code" >> "$log"
+exit "$code"

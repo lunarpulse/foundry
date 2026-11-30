@@ -1,0 +1,3 @@
+Stock SHA-256 22086c623e344bd4e0f82b1892aed11042cea86852909e4017c3d0f4c82dc13b
+Effective stock config: coding, model inert, w3 only, keyless custom Chat, pinned loopback, discovery off.
+HTTP handler, tool and final SSE, cap, peer/route refusal, request identity and ACK checks passed with memory doubles.

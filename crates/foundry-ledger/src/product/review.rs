@@ -1925,7 +1925,10 @@ impl ReviewHostStore for ProductStore {
         ).map_err(db_error)?;
         #[cfg(feature = "product-pack-pins")]
         let inspection_only = conn.query_row(
-            "SELECT o.task_kind=?4 AND (SELECT schema_version FROM product_meta_v1 WHERE singleton=1)=4 FROM product_review_runs_v1 r JOIN product_orders_v1 o ON o.order_id=r.order_id AND o.lifecycle=r.product_lifecycle WHERE r.order_id=?1 AND r.attempt=?2 AND r.run_id=?3",
+            "SELECT (o.task_kind=?4 OR (o.task_kind='github-issue' AND w.worker_id GLOB 'code-change-*')) AND (SELECT schema_version FROM product_meta_v1 WHERE singleton=1)=4
+             FROM product_review_runs_v1 r JOIN product_orders_v1 o ON o.order_id=r.order_id AND o.lifecycle=r.product_lifecycle
+             JOIN product_review_work_bindings_v1 w ON w.order_id=r.order_id AND w.attempt=r.attempt AND w.run_id=r.run_id
+             WHERE r.order_id=?1 AND r.attempt=?2 AND r.run_id=?3",
             params![order, attempt, run, super::COMMIT_REVIEW_KIND], |row| row.get(0),
         ).map_err(db_error)?;
         #[cfg(not(feature = "product-pack-pins"))]
@@ -3203,6 +3206,9 @@ fn ensure_new_work(
 ) -> Result<(), HostError> {
     let binding = ensure_active_fence(tx, intent, run, pack)?;
     #[cfg(feature = "product-pack-pins")]
+    super::code_change::check_inspector_authority(tx, &intent.order.0, now, false)
+        .map_err(db_error)?;
+    #[cfg(feature = "product-pack-pins")]
     ensure_pinned_product_authority(tx, &intent.order.0, &binding, pack)?;
     let order: Option<(i64,i64,i64,String,String,i64)> = tx.query_row(
         "SELECT o.lifecycle,o.source_revision,o.admission_seq,o.admission_hash,o.repository_id,s.revision FROM product_orders_v1 o JOIN product_sources_v1 s ON s.connector_id=o.connector_id WHERE o.order_id=?1 AND s.enabled=1",
@@ -3424,6 +3430,8 @@ fn ensure_product_source_for_new_stage(
     binding: &ActiveRunBinding,
     now: chrono::DateTime<chrono::Utc>,
 ) -> Result<(), HostError> {
+    #[cfg(feature = "product-pack-pins")]
+    super::code_change::check_inspector_authority(tx, order, now, true).map_err(db_error)?;
     let row:Option<(i64,i64,i64,String,String,i64)>=tx.query_row("SELECT o.lifecycle,o.source_revision,o.admission_seq,o.admission_hash,o.repository_id,s.revision FROM product_orders_v1 o JOIN product_sources_v1 s ON s.connector_id=o.connector_id WHERE o.order_id=?1 AND s.enabled=1",[order],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?,r.get(4)?,r.get(5)?))).optional().map_err(db_error)?;
     let Some((lifecycle, revision, seq, hash, repository, current_revision)) = row else {
         return Err(HostError::Acceptance("product source is disabled".into()));
@@ -3682,16 +3690,12 @@ pub(super) fn check_commit_review_resume(
     run: &str,
     now: chrono::DateTime<chrono::Utc>,
 ) -> Result<(), HostError> {
-    if super::code_change::enabled_for(tx, order).map_err(db_error)? {
-        return Err(HostError::Acceptance(
-            "offline task cannot launch a continuation".into(),
-        ));
-    }
+    let code_change = super::code_change::enabled_for(tx, order).map_err(db_error)?;
     let selected: bool = tx.query_row(
         "SELECT EXISTS(SELECT 1 FROM product_orders_v1 WHERE order_id=?1 AND task_kind=?2) AND (SELECT schema_version FROM product_meta_v1 WHERE singleton=1)=4",
         params![order,super::COMMIT_REVIEW_KIND],|row|row.get(0),
     ).map_err(db_error)?;
-    if !selected {
+    if !selected && !code_change {
         return Ok(());
     }
     let (binding, pack) = tx.query_row(

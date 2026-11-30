@@ -2,6 +2,8 @@
 #[cfg(feature = "product-pack-pins")]
 pub(crate) mod dispatch;
 mod listener;
+#[cfg(feature = "product-pack-pins")]
+mod phases;
 
 use foundry_exec::{ExecutionIntent, ReviewInputManifest, ReviewRedriveArtifact};
 use foundry_line::{StageExecutor, StageOutput, StageTask};
@@ -33,6 +35,9 @@ pub(super) struct ProductLauncher {
     cache: PathBuf,
     timeout: Duration,
     inspection_only: bool,
+    collected_inspector: bool,
+    #[cfg(feature = "product-pack-pins")]
+    budget: Option<listener::Budget>,
     producer_task: Option<String>,
     deadline: Option<chrono::DateTime<chrono::Utc>>,
 }
@@ -42,6 +47,12 @@ fn reject() -> String {
 }
 
 impl ProductLauncher {
+    fn configured_timeout() -> Result<u64, String> {
+        if std::env::var_os("FOUNDRY_DIE_TIMEOUT").is_none() {
+            return Ok(480);
+        }
+        foundry_line::DieStageExecutor::configured_timeout().map(|v| v.min(480))
+    }
     pub fn configured(
         artifacts: &Path,
         sessions: &Path,
@@ -63,8 +74,11 @@ impl ProductLauncher {
             repo,
             artifacts: artifacts.to_owned(),
             cache: sessions.join("w3-objects"),
-            timeout: Duration::from_secs(foundry_line::DieStageExecutor::configured_timeout()?),
+            timeout: Duration::from_secs(Self::configured_timeout()?),
             inspection_only,
+            collected_inspector: false,
+            #[cfg(feature = "product-pack-pins")]
+            budget: None,
             producer_task: None,
             deadline: None,
         })
@@ -191,6 +205,11 @@ struct DieOutput {
 }
 
 impl StageExecutor for ProductLauncher {
+    #[cfg(feature = "product-pack-pins")]
+    fn offline_inspector(&self) -> bool {
+        self.inspection_only && self.collected_inspector
+    }
+
     fn ensure_available(&self) -> Result<(), String> {
         let status = Command::new("/usr/bin/timeout")
             .args([
@@ -247,13 +266,25 @@ impl StageExecutor for ProductLauncher {
             return Err(reject());
         }
         self.ensure_available()?;
+        let entered = chrono::Utc::now();
         let timeout = match self.deadline {
-            Some(deadline) => self.timeout.min(
-                (deadline - chrono::Utc::now())
-                    .to_std()
-                    .map_err(|_| reject())?,
-            ),
+            Some(deadline) => self
+                .timeout
+                .min((deadline - entered).to_std().map_err(|_| reject())?),
             None => self.timeout,
+        };
+        #[cfg(feature = "product-pack-pins")]
+        let timeout = if self.budget.is_some() {
+            let lease_left = (self.deadline.ok_or_else(reject)? - entered)
+                .to_std()
+                .map_err(|_| reject())?;
+            timeout.min(
+                lease_left
+                    .checked_sub(Duration::from_secs(120))
+                    .ok_or_else(reject)?,
+            )
+        } else {
+            timeout
         };
         if timeout.as_secs() == 0 {
             return Err(reject());
@@ -265,12 +296,87 @@ impl StageExecutor for ProductLauncher {
             journal.to_owned(),
         ];
         let dir = SocketDir::new()?;
-        let listener = listener::Listener::offline(
-            dir.0.join("model.sock"),
-            journal,
-            &scope,
-            Instant::now() + timeout,
-        )
+        let path = dir.0.join("model.sock");
+        let mut provider = "none".to_owned();
+        let mut model = "none".to_owned();
+        let mut calls = 0;
+        let mut ceiling = 0;
+        let mut stage_limit = timeout;
+        #[cfg(feature = "product-pack-pins")]
+        let paid = self.budget.take();
+        #[cfg(not(feature = "product-pack-pins"))]
+        let paid: Option<listener::Budget> = None;
+        #[cfg(feature = "product-pack-pins")]
+        let token_limits = paid
+            .as_ref()
+            .map(|b| [b.grant.max_input_tokens, b.grant.max_output_tokens]);
+        #[cfg(not(feature = "product-pack-pins"))]
+        let token_limits: Option<[u32; 2]> = None;
+        #[cfg(feature = "product-pack-pins")]
+        let phase_gate = paid
+            .as_ref()
+            .map(|b| {
+                phases::Phases::start(
+                    &dir.0,
+                    b.clone(),
+                    journal.to_owned(),
+                    Instant::now() + timeout,
+                )
+            })
+            .transpose()
+            .map_err(|_| reject())?;
+        #[cfg(feature = "product-pack-pins")]
+        let phase_socket = phase_gate.as_ref().map(|g| g.path.clone());
+        #[cfg(not(feature = "product-pack-pins"))]
+        let phase_socket: Option<PathBuf> = None;
+        let listener = match paid {
+            #[cfg(feature = "product-pack-pins")]
+            Some(budget) => {
+                if task.role != "producer"
+                    || task.stage_id != "authorized-producer"
+                    || inspect
+                    || journal != task.session_id
+                    || self.inspection_only
+                {
+                    return Err(reject());
+                }
+                let remaining = (budget.grant.expires_at - chrono::Utc::now())
+                    .to_std()
+                    .map_err(|_| reject())?;
+                stage_limit = timeout
+                    .checked_sub(Duration::from_secs(120))
+                    .ok_or_else(reject)?
+                    .min(Duration::from_secs(360));
+                // Leave Cargo and commit time after the last eligible forward.
+                let transport = stage_limit
+                    .checked_sub(Duration::from_secs(180))
+                    .ok_or_else(reject)?
+                    .min(remaining);
+                if transport < Duration::from_secs(65) {
+                    return Err(reject());
+                }
+                provider = budget.grant.provider.clone();
+                model = budget.grant.model.clone();
+                calls = budget.grant.max_calls;
+                ceiling = budget.grant.max_cost_microusd;
+                let broker = PathBuf::from("/run/foundry/providers/broker.sock");
+                #[cfg(test)]
+                let broker = std::env::var_os("W32_FIXTURE_BROKER")
+                    .map(PathBuf::from)
+                    .unwrap_or(broker);
+                listener::Listener::start(
+                    path,
+                    journal,
+                    &provider,
+                    &scope,
+                    Instant::now() + transport,
+                    calls,
+                    &broker,
+                    Some(budget),
+                )
+            }
+            _ => listener::Listener::offline(path, journal, &scope, Instant::now() + timeout),
+        }
         .map_err(|_| reject())?;
         let previous = self.previous(&intent.order.0, &task.session_id)?;
         let mut manifest = ReviewInputManifest {
@@ -291,12 +397,13 @@ impl StageExecutor for ProductLauncher {
                 .push("previous_die_output=/work/.die-session/die-output.json".into());
         }
         let image_files = json!({
+            "die":hex::encode(Sha256::digest(include_bytes!("../../../deploy/die.py"))),
             "worker.py":hex::encode(Sha256::digest(include_bytes!("../../../deploy/worker.py"))),
             "model-client":hex::encode(Sha256::digest(include_bytes!("../../../deploy/model-client.py"))),
         });
-        let spec = json!({"image_files":image_files,"workdir":task.workdir,"cache":self.cache,"repo":self.repo,"image":self.image,
+        let spec = json!({"phase_socket":phase_socket,"token_limits":token_limits,"image_files":image_files,"workdir":task.workdir,"cache":self.cache,"repo":self.repo,"image":self.image,
             "profile":serde_json::from_str::<Value>(PROFILE).map_err(|_|reject())?, "socket":listener.path,
-            "intent":intent,"run":journal,"order":intent.order.0,"provider":"none","budget_scope":scope,"token":listener.token,
+            "intent":intent,"run":journal,"order":intent.order.0,"provider":provider,"model":model,"calls":calls,"max_cost_microusd":ceiling,"launcher_end_ms":entered.timestamp_millis()+timeout.as_millis() as i64,"stage_end_ms":entered.timestamp_millis()+stage_limit.as_millis() as i64,"budget_scope":scope,"token":listener.token,
             "timeout":timeout.as_secs(),"lease_end_ms":self.deadline.map(|t|t.timestamp_millis()),"task":self.producer_task,"inputs":files, "manifest":manifest,"previous":previous,
             "stage":{"version":1,"role":task.role,"stage_id":task.stage_id,"artifact_commit":task.artifact_commit,
             "lens_bytes":task.lens_bytes,"inputs":inputs}});
@@ -307,7 +414,7 @@ impl StageExecutor for ProductLauncher {
             python
                 .arg(concat!(
                     env!("CARGO_MANIFEST_DIR"),
-                    "/../../docs/acceptance/w3/w31/witness.py"
+                    "/../../docs/acceptance/w3/w23cand/witness.py"
                 ))
                 .arg(out)
                 .arg(std::env::var_os("W31_FIXTURE").ok_or_else(reject)?)

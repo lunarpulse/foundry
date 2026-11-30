@@ -1,0 +1,30 @@
+{
+  "absent": true,
+  "deadline_expired": false,
+  "deadline_monotonic_ns": 1063936301515579,
+  "error": "ValueError",
+  "inspect_exit": 1,
+  "join": {
+    "container": "09864e2930acb3dd19bf2ef2b1cfe1526d92d47074e51c1a2d3b8372906f4baa",
+    "epoch": 1,
+    "fence": 1,
+    "image": "sha256:a2aa7a524ce8295890acaeaadeb6abc60cee9600cad38d70bac0cc5d7c85a407",
+    "order": "w31-subject",
+    "render_sha256": "52b5f6146929e530e0781c3223fab6f1dc296c0e5642269d82d5c509ae152d81",
+    "run": "w3-a14495ad60a5f032778564e0e42e89ebf115ae2d575e4347d22b7cc6a457d7d9",
+    "source_sha256": "e26421e8baed32d09b537d75dd8cb4b28a80d1d5246974203c580bf0fe2f9f03",
+    "stage": "authorized-producer"
+  },
+  "observed_reap_ns": 1063578461223743,
+  "pre_rm": {
+    "ExitCode": 1,
+    "OOMKilled": false,
+    "Running": false,
+    "Status": "exited"
+  },
+  "pre_rm_bytes": null,
+  "removed": "09864e2930acb3dd19bf2ef2b1cfe1526d92d47074e51c1a2d3b8372906f4baa",
+  "start_monotonic_ns": 1063576836825826,
+  "writer_active": null,
+  "writer_exit": null
+}

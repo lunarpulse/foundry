@@ -1,0 +1,8 @@
+diff --git a/README b/README
+index 66a52ee7a1d803dc57859c3e95ac9dcdc87c0164..84a9b1545150c21988a182bca91178024ae4f87c 100644
+--- a/README
++++ b/README
+@@ -1,2 +1 @@
+-first
+-second
++bounded inert Git fixture

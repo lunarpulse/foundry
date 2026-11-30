@@ -1,0 +1,22 @@
++ rustfmt --edition 2024 --config skip_children=true --check crates/foundry/src/selected_review.rs crates/foundry/src/isolation.rs crates/foundry/src/isolation/dispatch.rs crates/foundry/src/isolation/listener.rs crates/foundry/src/isolation/phases.rs crates/foundry/src/isolation/w31_test.rs crates/foundry/tests/w2.rs crates/foundry-ledger/src/product/code_change.rs crates/foundry-ledger/src/product/code_change/model.rs crates/foundry-ledger/src/product/commit_review.rs
++ python3 -I docs/acceptance/w3/w23cand/fmt.py
++ git diff --check
++ cargo test --locked --offline -j1 -p foundry-ledger --no-default-features --test b1_product_results -- --test-threads=1
+   Compiling rusqlite v0.32.1
+   Compiling foundry-approval v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-approval)
+   Compiling foundry-exec v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-exec)
+   Compiling foundry-ledger v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-ledger)
+    Finished `test` profile [unoptimized] target(s) in 13.07s
+     Running tests/b1_product_results.rs (target/w31/debug/deps/b1_product_results-ef318aa2e652729f)
+
+running 6 tests
+test explicit_v2_migration_censuses_history_and_is_idempotent ... ok
+test fresh_v3_is_sealed_and_read_only_validation_does_not_repair ... ok
+test single_generation_digest_uses_exec_struct_bytes_not_historical_value_bytes ... ok
+test typed_tuple_digest_uses_nonempty_exec_generation_encoding ... ok
+test v2_migration_cas_and_missing_table_failures_leave_zero_partial_state ... ok
+test v2_migration_seals_legacy_census_with_exact_rows ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+exit=0

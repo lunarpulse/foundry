@@ -37,3 +37,5 @@ All Cargo invocations used the private-TMPDIR wrapper. Each invocation logged ru
 The offline components also reproduced the 181-byte Git patch, the three normal CLI configuration refusals and the six recording-client ownership/timeout paths. Python and runbook shell syntax, the named host entry points, private file-open controls, formatting, whitespace and evidence hashes were checked. Graphify's AST update and its exit are recorded locally. [Components](w31-local/components.log) · [Checks and binary fingerprints](w31-local/verification.log) · [Graph update](w31-local/graph-update.log) · [Evidence checksums](w31-local/SHA256SUMS)
 
 The sandbox used private fixtures and read the specified archives. Docker execution, image acquisition/build, Die, provider traffic, production data and external publication were outside this run. The parent owns the host captures and later W31 adjudication.
+
+The 30 November W23 candidate changes the image inputs, model route and budgets. Its source identities, local verification and required reacquisition appear in the [W23 candidate handoff](w23cand-handoff.md).

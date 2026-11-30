@@ -82,21 +82,26 @@ def perform(job):
             json.dump(value, target)
     if os.path.lexists("die-output.json"):
         raise ValueError("preexisting result")
-    env = dict(os.environ, FOUNDRY_ORDER_ID=manifest["order_id"], FOUNDRY_ATTEMPT="0",
-               FOUNDRY_MODEL_CLIENT="/opt/foundry/model-client", FOUNDRY_PROXY_ADDR="/run/foundry-model.sock",
-               FOUNDRY_PROXY_TOKEN=job["token"], FOUNDRY_PROXY_RUN=job["run"],
-               FOUNDRY_PROXY_PROVIDER=job["provider"],
-               FOUNDRY_PROXY_BUDGET_SCOPE=json.dumps(job["budget_scope"]))
+    env = dict(os.environ, FOUNDRY_ORDER_ID=manifest["order_id"], FOUNDRY_ATTEMPT="0")
+    binding = b""
+    if job.get("token_limits") is not None and stage["role"] == "producer":
+        binding = json.dumps({key: job[key] for key in (
+            "token", "run", "provider", "model", "budget_scope", "token_limits", "stage_end_ms"
+        )}).encode()
     args = ["/opt/foundry/die", "--profile", manifest["profile"], "--task", manifest["task"]]
     if manifest["fix_context"]:
         args.append("--fix-context")
-    subprocess.run([*args, "--base", base], env=env, check=True, stdin=subprocess.DEVNULL,
+    subprocess.run([*args, "--base", base], env=env, check=True, input=binding,
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     with open("die-output.json", "rb") as result:
         raw = result.read((1 << 20) + 1)
+    if job.get("task") is not None and Path("code-change-task.json").read_bytes() != job["task"].encode():
+        raise ValueError("canonical task changed")
     if len(raw) > 1 << 20 or json.loads(Path("input-manifest.json").read_bytes()) != manifest or json.loads(Path("stage-input.json").read_bytes()) != stage:
         raise ValueError("stage result or input rejected")
     output = json.loads(raw)
+    if type(output.get("findings")) is not bool:
+        raise ValueError("missing findings")
     head = oid(git("rev-parse", "HEAD^{commit}").decode().strip())
     if stage["role"] in ("verify", "lens"):
         if head != base or output.get("inspected_commit") != base or output.get("produced_commit") is not None or not isinstance(output.get("verdict_categories"), list):
@@ -114,7 +119,13 @@ def main():
     raw = sys.stdin.buffer.read((32 << 20) + 1)
     if len(raw) > 32 << 20:
         raise ValueError("request limit")
-    print(json.dumps(perform(json.loads(raw))))
+    job = json.loads(raw)
+    if job.get("token_limits") is not None:
+        # The job and pipe contain a bearer. Protect the worker from same-UID tools.
+        import ctypes
+        if ctypes.CDLL(None).prctl(4, 0, 0, 0, 0) != 0:  # Linux PR_SET_DUMPABLE
+            raise OSError("worker custody")
+    print(json.dumps(perform(job)))
 
 
 if __name__ == "__main__":

@@ -6,6 +6,7 @@ import io
 import tarfile
 import os
 import selectors
+import socket as unix_socket
 import subprocess
 import sys
 import threading
@@ -162,6 +163,8 @@ def dispatch(spec):
     remaining = spec["timeout"]
     if spec.get("lease_end_ms") is not None:
         remaining = min(remaining, spec["lease_end_ms"] / 1000 - time.time())
+    if "launcher_end_ms" in spec:
+        remaining = min(remaining, spec["launcher_end_ms"] / 1000 - time.time())
     until = time.monotonic() + remaining
     if remaining <= 0:
         raise TimeoutError("expired lease")
@@ -170,7 +173,7 @@ def dispatch(spec):
     (root / "binding.json").write_text(json.dumps({
         "intent": spec["intent"], "run": spec["run"], "stage": spec["stage"]["stage_id"],
         "role": spec["stage"]["role"], "provider": spec["provider"], "budget_scope": spec["budget_scope"],
-        "calls": 0, "max_cost_microusd": 0, "timeout_secs": spec["timeout"]
+        "calls": spec.get("calls", 0), "max_cost_microusd": spec.get("max_cost_microusd", 0), "timeout_secs": spec["timeout"]
     }, sort_keys=True))
     base = spec["stage"]["artifact_commit"]
     if not re.fullmatch("[0-9a-f]{40}", base) or spec["manifest"]["base"] != base:
@@ -186,10 +189,22 @@ def dispatch(spec):
         pack = command(["/usr/bin/git", "-C", spec["repo"], "pack-objects", "--stdout", "--revs"],
                        until, (base + "\n").encode(), 16 << 20)
     common = {"run": spec["run"], "base": base}
+    def authorize_phase(phase):
+        if spec.get("phase_socket"):
+            with unix_socket.socket(unix_socket.AF_UNIX) as control:
+                control.settimeout(min(2, until - time.monotonic()))
+                control.connect(spec["phase_socket"])
+                control.sendall(phase)
+                if control.recv(1) != b"Y":
+                    raise ValueError("phase authority expired")
+
+    authorize_phase(b"S")
+    stage_end = spec.get("stage_end_ms", int((time.time() + remaining) * 1000))
+    stage_until = min(until, time.monotonic() + stage_end / 1000 - time.time())
     result = launch(profile, dict(common, phase="stage", pack=base64.b64encode(pack).decode(),
                                   stage=spec["stage"], manifest=spec["manifest"], inputs=spec["inputs"], task=spec["task"], previous=spec["previous"],
-                                  provider=spec["provider"], budget_scope=spec["budget_scope"],
-                                  token=spec["token"]), root, until, spec["run"], spec["image_files"])
+                                  provider=spec["provider"], model=spec.get("model", "none"), budget_scope=spec["budget_scope"],
+                                  token=spec["token"], token_limits=spec.get("token_limits"), stage_end_ms=stage_end), root, stage_until, spec["run"], spec["image_files"])
     output = result["output"]
     if spec["stage"]["role"] not in ("verify", "lens"):
         head = output["produced_commit"]
@@ -202,7 +217,9 @@ def dispatch(spec):
         approved = json.loads(spec["task"]) if spec["task"] is not None else None
         check_until = min(until, time.monotonic() + approved["checks"][0]["timeout_secs"]) if approved else until
         paths = approved["allowed_paths"] if approved else None
+        authorize_phase(b"K")
         checked = launch(profile, dict(payload, phase="checks", allowed_paths=paths), root, check_until, spec["run"], spec["image_files"])
+        authorize_phase(b"C")
         collected = launch(profile, dict(payload, phase="collect"), root, until, spec["run"], spec["image_files"])
         if checked != {"checked": head} or collected["head"] != head:
             raise ValueError("collector binding")

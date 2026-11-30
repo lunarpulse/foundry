@@ -20,6 +20,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument("binary", type=Path)
 parser.add_argument("--retain", type=Path)
 parser.add_argument("--race-worker", type=Path)
+parser.add_argument("--w23-inspections", type=Path, help="host-only, fresh evidence directory")
 args = parser.parse_args()
 binary = args.binary.resolve(strict=True)
 repo = Path(__file__).resolve().parents[4]
@@ -46,8 +47,14 @@ environment.update({
     "FOUNDRY_REVIEW_PACK_REGISTRY": str(registry),
     "FOUNDRY_DIE_BINARY": str(Path(__file__).with_name("commit-review-inspector.py").resolve()),
 })
+if args.w23_inspections:
+    args.w23_inspections.mkdir(mode=0o700)
+    environment.pop("FOUNDRY_DIE_BINARY")
+    environment["FOUNDRY_W3_IMAGE"] = os.environ["FOUNDRY_W3_IMAGE"]
 for cmd in (["init","-q"], ["config","user.name","Review fixture"], ["config","user.email","review@example.invalid"]):
     subprocess.run(["git","-C",git,*cmd],env=environment,check=True)
+if args.w23_inspections:
+    subprocess.run(["git","-C",git,"commit","--allow-empty","-qm","Parent"],env=environment,check=True)
 (git/"README").write_text("first requirement\nsecond requirement\n")
 subprocess.run(["git","-C",git,"add","README"],env=environment,check=True)
 subprocess.run(["git","-C",git,"commit","-qm","Review input"],env=environment,check=True)
@@ -56,7 +63,7 @@ commit = subprocess.check_output(["git","-C",git,"rev-parse","HEAD"],text=True).
 def make_pack(letter, needle, held):
     path = root / ("pack-" + letter)
     shutil.copytree(repo/"skills/fixture-min/v1", path)
-    (path/"lens-a.md").write_text(needle+"\n")
+    (path/"lens-a.md").write_text(("git diff --check HEAD^ HEAD" if args.w23_inspections else needle)+"\n")
     policy = path / "policy.toml"
     graph = policy.read_text().replace('role = "lens"', 'role = "verify"')
     if held:
@@ -233,6 +240,12 @@ if args.race_worker:
 
 a=dispatch("order-a",1)
 b=dispatch("order-b",2)
+if args.w23_inspections:
+    import runpy
+    observer = runpy.run_path(str(repo/"docs/acceptance/w3/w23cand/inspect_success.py"))
+    observer["measure"](args.w23_inspections, root, environment, a, b, run, rows, commit, session)
+    raise SystemExit(0)
+
 def denied_dispatches():
     for changes in ({"order":"order-b"},{"repository-id":"43"},{"session-file":viewer},{"admission-hash":admissions["order-b"]["admission_hash"]},{"service-file":read_only}):
         unchanged("product-review-dispatch",{**a,**changes})

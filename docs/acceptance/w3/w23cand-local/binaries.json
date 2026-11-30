@@ -1,0 +1,71 @@
+{
+  "target/w31/debug/deps/b1_product_results-ef318aa2e652729f": {
+    "logs": [
+      "result-v3.log"
+    ],
+    "sha256": "c3d4c45b48e8a88b9660c2c907f97637472a4ea0713e3b992be9fbf04f5015e2"
+  },
+  "target/w31/debug/deps/b1_product_results-efc27ca66c17b83c": {
+    "logs": [
+      "result-contract.log"
+    ],
+    "sha256": "8967d1cd0ac7daac8503b347731e5aee14b9674862006bfa36ed9ab0620a19d8"
+  },
+  "target/w31/debug/deps/foundry-4da877a18ef22f7a": {
+    "logs": [
+      "default-final.log"
+    ],
+    "sha256": "f664bcb042bc66bf77c12567d3992c4241bf4f4f4024fb81253d4d4b6c36e807"
+  },
+  "target/w31/debug/deps/foundry-5b655f659b7c3fb2": {
+    "logs": [
+      "unit-final.log",
+      "wire-final.log"
+    ],
+    "sha256": "1a6f9a7c3d43a4f70452cd12ffde4052456aef9098e4268785bb67a850c65eb4"
+  },
+  "target/w31/debug/deps/foundry-ad88af93b1442e04": {
+    "logs": [
+      "build-final.log"
+    ],
+    "sha256": "767c096a8dc497149786eab7a268afa674ee08914461fa46f122d79dfa690b2c"
+  },
+  "target/w31/debug/deps/foundry_line-922342b8b02a979e": {
+    "logs": [
+      "review-host.log"
+    ],
+    "sha256": "c0f4e0503ddf49513e5f8857b669a7ae0eb00326cbf3dc48e69b69672a9019f1"
+  },
+  "target/w31/debug/deps/foundry_watch-e69c91d39a7e7241": {
+    "logs": [
+      "proxy-policy.log"
+    ],
+    "sha256": "ba1e3c086f2c61e4deb34d098457127217fa32526626d3387ca140ad15bd6f14"
+  },
+  "target/w31/debug/deps/selected_review_cli-1f15fa42dc5f27ab": {
+    "logs": [
+      "selected-final.log"
+    ],
+    "sha256": "2072d4f9bfa50c364db951077006f64f5e1d6b468200ac8fdef87c980b9cc22f"
+  },
+  "target/w31/debug/deps/selected_review_races-4b19aae36024a019": {
+    "logs": [
+      "selected-final.log"
+    ],
+    "sha256": "70b2edc00d5d7459b56276209274e380299ef59bc6e47b1af87a16de2dfee18b"
+  },
+  "target/w31/debug/deps/w2-6c3992339f29af01": {
+    "logs": [
+      "build-final.log",
+      "fixture.log",
+      "rows.log"
+    ],
+    "sha256": "f4874abbbce4b87c148d8f716a74798c94dc74ba77de7e7bc14b1759914e7fba"
+  },
+  "target/w31/debug/foundry": {
+    "logs": [
+      "build-final.log"
+    ],
+    "sha256": "37ff2e709d7b21b3dd251c56814e31e69eb268fd96ddbc8031f8e2cfe4cfebb8"
+  }
+}

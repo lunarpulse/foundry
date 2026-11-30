@@ -1,0 +1,90 @@
++ rustfmt --edition 2024 --config skip_children=true --check crates/foundry/src/selected_review.rs crates/foundry/src/isolation.rs crates/foundry/src/isolation/dispatch.rs crates/foundry/src/isolation/listener.rs crates/foundry/src/isolation/phases.rs crates/foundry/src/isolation/w31_test.rs crates/foundry/tests/w2.rs crates/foundry-ledger/src/product/code_change.rs crates/foundry-ledger/src/product/code_change/model.rs crates/foundry-ledger/src/product/commit_review.rs
++ python3 -I docs/acceptance/w3/w23cand/fmt.py
++ git diff --check
++ cargo test --locked --offline -j1 -p foundry-line --features p2-test-support,product-pack-pins --lib review_host:: -- --test-threads=1
+   Compiling syn v3.0.6
+   Compiling serde_derive v1.0.229
+   Compiling serde v1.0.229
+   Compiling thiserror-impl v2.0.21
+   Compiling thiserror v2.0.21
+   Compiling chrono v0.4.45
+   Compiling toml_datetime v0.6.11
+   Compiling serde_spanned v0.6.9
+   Compiling toml_edit v0.22.27
+   Compiling foundry-domain v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-domain)
+   Compiling rusqlite v0.32.1
+   Compiling parking_lot_core v0.9.12
+   Compiling toml v0.8.23
+   Compiling foundry-pack v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-pack)
+   Compiling parking_lot v0.12.5
+   Compiling tokio-macros v2.7.2
+   Compiling tokio v1.53.1
+   Compiling foundry-exec v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-exec)
+   Compiling foundry-approval v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-approval)
+   Compiling foundry-ledger v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-ledger)
+   Compiling foundry-harness-cli v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-harness-cli)
+   Compiling foundry-furnace v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-furnace)
+warning: function `nothing` is never used
+ --> crates/foundry-furnace/src/lib.rs:2:4
+  |
+2 | fn nothing() {}
+  |    ^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `foundry-furnace` (lib) generated 1 warning
+   Compiling foundry-line v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-line)
+error[E0061]: this function takes 6 arguments but 5 arguments were supplied
+    --> crates/foundry-line/src/review_host.rs:4258:24
+     |
+4258 |         let mut host = PackReviewHost::with_store(pack_path, NoDispatchExecutor, Box::new(store), None, false).unwrap();
+     |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^------------------------------------------------------------- argument #6 of type `bool` is missing
+     |
+note: associated function defined here
+    --> crates/foundry-line/src/review_host.rs:795:8
+     |
+ 795 |     fn with_store(
+     |        ^^^^^^^^^^
+...
+ 801 |         allow_selected_pack: bool,
+     |         -------------------------
+help: provide the argument
+     |
+4258 |         let mut host = PackReviewHost::with_store(pack_path, NoDispatchExecutor, Box::new(store), None, false, /* bool */).unwrap();
+     |                                                                                                              ++++++++++++
+
+error[E0061]: this function takes 6 arguments but 5 arguments were supplied
+    --> crates/foundry-line/src/review_host.rs:4322:28
+     |
+4322 |               let mut host = PackReviewHost::with_store(
+     |  ____________________________^^^^^^^^^^^^^^^^^^^^^^^^^^-
+4323 | |                 pack, ResumeExecutor(tasks.clone()),
+4324 | |                 Box::new(RecordingReviewStore {
+4325 | |                     inner: store,
+...    |
+4330 | |                 }), None, false,
+4331 | |             ).unwrap().with_source_commit("a".repeat(40)).unwrap();
+     | |_____________- argument #6 of type `bool` is missing
+     |
+note: associated function defined here
+    --> crates/foundry-line/src/review_host.rs:795:8
+     |
+ 795 |     fn with_store(
+     |        ^^^^^^^^^^
+...
+ 801 |         allow_selected_pack: bool,
+     |         -------------------------
+help: provide the argument
+     |
+4322 ~             let mut host = PackReviewHost::with_store(pack, ResumeExecutor(tasks.clone()), Box::new(RecordingReviewStore {
+4323 +                     inner: store,
+4324 +                     calls: Arc::new(Mutex::new(Vec::new())),
+4325 +                     reject_admission: false,
+4326 +                     resume_swap: Some(swap.clone()),
+4327 +                     accepted_fixture: None,
+4328 ~                 }), None, false, /* bool */).unwrap().with_source_commit("a".repeat(40)).unwrap();
+     |
+
+For more information about this error, try `rustc --explain E0061`.
+error: could not compile `foundry-line` (lib test) due to 2 previous errors
+exit=101

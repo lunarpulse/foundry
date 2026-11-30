@@ -1,0 +1,6 @@
+docs/acceptance/w3/w32-oracle.md: OK
+Python source compilation 22 files
+Host Bash blocks parsed 6
+synthetic context staged, adapter bytes match, substituted input rejected; zero image builds
+exit=0
+Final host Bash blocks and all candidate Python helpers including binaries.py parsed; exit=0

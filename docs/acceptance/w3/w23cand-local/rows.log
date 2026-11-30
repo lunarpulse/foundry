@@ -1,0 +1,101 @@
++ rustfmt --edition 2024 --config skip_children=true --check crates/foundry/src/selected_review.rs crates/foundry/src/isolation.rs crates/foundry/src/isolation/dispatch.rs crates/foundry/src/isolation/listener.rs crates/foundry/src/isolation/phases.rs crates/foundry/src/isolation/w31_test.rs crates/foundry/tests/w2.rs crates/foundry-ledger/src/product/code_change.rs crates/foundry-ledger/src/product/code_change/model.rs crates/foundry-ledger/src/product/commit_review.rs
++ python3 -I docs/acceptance/w3/w23cand/fmt.py
++ git diff --check
++ cargo test --locked --offline -j1 -p foundry --features p2-test-support,product-pack-pins --test w2 -- --test-threads=1 --nocapture
+   Compiling foundry-ledger v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-ledger)
+warning: function `nothing` is never used
+ --> crates/foundry-furnace/src/lib.rs:2:4
+  |
+2 | fn nothing() {}
+  |    ^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `foundry-furnace` (lib) generated 1 warning
+   Compiling foundry-line v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-line)
+   Compiling foundry-watch v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-watch)
+warning: unused import: `CostFields`
+  --> crates/foundry-watch/src/benchmark.rs:22:37
+   |
+22 | use crate::corpus::{CorpusManifest, CostFields};
+   |                                     ^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `foundry_domain::OrderState`
+  --> crates/foundry-watch/src/corpus_emit.rs:15:5
+   |
+15 | use foundry_domain::OrderState;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `Sha256`
+   --> crates/foundry-watch/src/dry_die.rs:101:28
+    |
+101 |         use sha2::{Digest, Sha256};
+    |                            ^^^^^^
+
+warning: unused import: `Sha256`
+   --> crates/foundry-watch/src/dry_die.rs:145:24
+    |
+145 |     use sha2::{Digest, Sha256};
+    |                        ^^^^^^
+
+warning: unused import: `std::os::unix::ffi::OsStrExt`
+  --> crates/foundry-watch/src/gc.rs:58:9
+   |
+58 |     use std::os::unix::ffi::OsStrExt;
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `foundry-watch` (lib) generated 5 warnings (run `cargo fix --lib -p foundry-watch` to apply 4 suggestions)
+   Compiling foundry-workflow v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-workflow)
+   Compiling foundry-serve v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-serve)
+warning: unused imports: `IdentityError` and `Role`
+  --> crates/foundry-serve/src/scope.rs:16:54
+   |
+16 | use crate::identity::{AuthenticatedUser, Capability, IdentityError, Role};
+   |                                                      ^^^^^^^^^^^^^  ^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `foundry-serve` (lib) generated 1 warning (run `cargo fix --lib -p foundry-serve` to apply 1 suggestion)
+   Compiling foundry-orch v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-orch)
+warning: unused import: `foundry_domain::order as _`
+ --> crates/foundry-blueprint/src/lib.rs:3:5
+  |
+3 | use foundry_domain::order as _; // reserve: line→Order factory comes in T7
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `foundry-blueprint` (lib) generated 1 warning (run `cargo fix --lib -p foundry-blueprint` to apply 1 suggestion)
+   Compiling foundry v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry)
+    Finished `test` profile [unoptimized] target(s) in 38.28s
+     Running tests/w2.rs (target/w31/debug/deps/w2-6c3992339f29af01)
+
+running 6 tests
+test w20_contract::canonical_bytes_and_owner_coordinates ... W20 canonical_bytes=417 raw_body_bytes=550 receipt={"order_id":"w20","lifecycle":1,"source":"b2-w1-source","installation":"b2-w1-runtime-install","database":"b2-w1-runtime-database","connector":"github-primary","repository":"repo:1","issue":"w20","generation":1,"source_revision":1,"instance_revision":1,"delivery_id":"962604188dc03041532694bfd7f857e7177bd6ef923f8bf6873357b7932a1a1f","admission_sequence":1,"admission_hash":"87fef7d1dd4df0328104872400342fb08cdbeefb36552cb3f8c29636b4d69d8e","snapshot_sha256":"e90b396168400400016e32a84a4dc34b174ea013c0a3bac4065445f0e2b3c175","task_sha256":"df895bd2d7d6677de6234016aba1d74290ead5749403bead68958657b771db4b","base_commit":"ef3c14de78b329dac0a0abf2b70c9af8dd98ba02","pack_digest":"5f28e6c41d834462a93c1d77541b4d122baf58ac9c85c7674c9753d23436d8fc","actor":"owner","authority_revision":1,"scope_revision":4,"grant_revision":1,"selection_revision":1,"approval_revision":1,"request_key":"approve-w20"}
+ok
+test w21_intake::disallowed_and_edited_observations ... E02b valid-first receipt={"actor":"owner","admission_hash":"3eaf31bec5d98c17727d3873c0d1b2e7244263b9f09e1d9e003199b4436247ec","admission_sequence":12,"approval_revision":1,"authority_revision":1,"base_commit":"8caa06253e198aa6fedd47c1bc2085d20a49d9d7","connector":"github-primary","database":"b2-w1-runtime-database","delivery_id":"ccd7b364ac4c852bc747e62dd5e6478be765eb32e85b7671d9ea2e279d33f7fa","generation":1,"grant_revision":1,"installation":"b2-w1-runtime-install","instance_revision":1,"issue":"valid-first","lifecycle":1,"order_id":"p-05632b07fe3b8d46bfd93e970a77c06c616b36b4ca0bf472c4a62e277279c200","pack_digest":"5f28e6c41d834462a93c1d77541b4d122baf58ac9c85c7674c9753d23436d8fc","repository":"repo:1","request_key":"owner-p-05632b07fe3b8d46bfd93e970a77c06c616b36b4ca0bf472c4a62e277279c200","scope_revision":4,"selection_revision":1,"snapshot_sha256":"f9c30665c9c902ec53f7ceda416286e2a1f03353042543d9725fd6a3bae7891a","source":"b2-w1-source","source_revision":1,"task_sha256":"f7c8359fc777560088195977f31fa6a386252b4c3c7b0c9ddc2c4133e14f515b"}
+E02b valid-first deliveries=["ccd7b364ac4c852bc747e62dd5e6478be765eb32e85b7671d9ea2e279d33f7fa", "4716d5bf6a02a70ef57c18950ba93c65f8730476fd74e6350821e1b80b863b02"] admission=3eaf31bec5d98c17727d3873c0d1b2e7244263b9f09e1d9e003199b4436247ec order=p-05632b07fe3b8d46bfd93e970a77c06c616b36b4ca0bf472c4a62e277279c200
+E02b unsupported-first deliveries=["f4f193841bcdabb15093428d64e41b90348486688b287f1985252ca95104a952", "2f57e0c64bd23bfbcc6d5860070dbbe91e5dbe836520bcc2956936ad763b41ab"] admission=9efe69e28119d0d77a37572c05f50c76630236ea1902232f1379802634888df8 order=p-28c842e3f49eb2eb9c2bdf0c51fbec45696f00c001c88f2f3ea6139b31aec1c4
+E02 disallowed=11 claims=0 producer=0 review=0 grant=0 approval=0 canary_absent=true
+ok
+test w22_code_change::fenced_producer_and_loss_boundaries ... E04 six missing/partial config denials, three serve timeout denials, valid reserve, injected pre-seal loss; Die entries=0
+E03 independent reader base=d59534dc53ba9877b52142371704b247a5bb29d4 head=42cbabe78db9cde1f907a058f7134de5278a3b20 pack=5f28e6c41d834462a93c1d77541b4d122baf58ac9c85c7674c9753d23436d8fc epoch=1 fence=2 admission=dc6c6d408a0111ca077714d38f4817f0a687afe68be16aa58424908959541b02 sealed_patch_bytes=180 sealed_sha256=0f814fe1d98112eddcecef676c8202038c2b45564dede044fe5921e1bf093217 finalized={"result_id":"c149d3072b0a47a011414126cf6575e066f9fdf16f04d3b6cf27cfc108b7df1b","order_id":"good","lifecycle":1,"attempt":1,"run_id":1,"activation":1,"generation":0,"base_commit":"d59534dc53ba9877b52142371704b247a5bb29d4","result_commit":"42cbabe78db9cde1f907a058f7134de5278a3b20","host_result_digest":"f9d4c387a4b965b87f72b480723d041e656442deee811eda1819f6835b34a112","tuple_digest":"d86d6d141c803ceedc8ab91e21accb35c946b5cc1a0e3bcca39d5ddda90d87fe","binding_digest":"3be883ce6ddf079a310eab60b3184610040960ccd0bf9c3558c2ef712edb372f","final_artifact_id":"aecf5c11d7f3a739b7958cd8c044d51de559fcd7f02dc0698bebb52eaa489e47","artifact_ids":["aecf5c11d7f3a739b7958cd8c044d51de559fcd7f02dc0698bebb52eaa489e47"],"finalized_at":"2026-11-30T02:06:44.744362285+00:00"}
+
+running 1 test
+E04 retry=1 tables_equal=82 git_object_files_equal=6 host_files_equal=5 producer_file_equal=1 schema_equal=true
+E04 retry=2 tables_equal=82 git_object_files_equal=6 host_files_equal=5 producer_file_equal=1 schema_equal=true
+E04 owned_child_signal=9 changed=["product_producer_events_v1", "product_producers_v1"] operation={"order_id":"loss","lifecycle":1,"operation_key":"lost-producer","state":"uncertain","worker":"code-change-598cbe934c86f855a3c4d05428c69b572c725ed0a533b267e400b631ea322014","epoch":1,"fence":3,"deadline":"2026-11-30T02:08:44.940138932+00:00","result_commit":"a3ee456658bbcd95b580755f7997f53c4c1ac96e","artifact_sha256":"8c9a7e107e4b9767d034624c1b7aeecfa2a78c5e0aef8443fbbf4eaad7856a21"}
+E03 exact live lease mismatch refused; expired and reassigned reserve/seal/collect refused with equal database snapshots
+E03 service revoke/ABA, lease expiry, reassignment and owner revoke/ABA rejected; retained finalized result=1 approval=0
+ok
+test w23_grant_is_first_admission_scoped_and_loss_survives_reopen ... reopened v2 handoff passed with local fixture inspector; final tuple e488719132c4c4de68d7bdabe6140e7cedefc3fe164f8000e4368119783c1f27
+v2 first receipt=7cd37e8ddf08eff75bcc01d2c82c58d580921554101c27bb18b892d0b0fa87fc unknown charge held 8 across store reopen; authoritative 1 leaves 7 with one slot; zero transport
+ok
+test w30b_launcher_reads_exact_reserved_task ... ok
+test w31_private_fixture ... ignored, host W31 witness or explicit fixture-only verification
+
+test result: ok. 5 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 75.81s
+
+exit=0

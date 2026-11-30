@@ -1,0 +1,20 @@
+{
+  "target/w31/host3.DpvdQuRl/debug/deps/foundry-ad88af93b1442e04": {
+    "logs": [
+      "build.log"
+    ],
+    "sha256": "63163e5b877ec365d90b4a7281ec9bd0d7f731c0a529fa66f02f5dce65dfcb11"
+  },
+  "target/w31/host3.DpvdQuRl/debug/deps/w2-6c3992339f29af01": {
+    "logs": [
+      "build.log"
+    ],
+    "sha256": "44e1cc1dd5804e60bc07dcd3a7970f27f488fc95d1358072af1b0a9e25a76aa0"
+  },
+  "target/w31/host3.DpvdQuRl/debug/foundry": {
+    "logs": [
+      "build.log"
+    ],
+    "sha256": "965777c209e770f980659192d67e33bfd718f05b3fdd59686505a78d250576fe"
+  }
+}

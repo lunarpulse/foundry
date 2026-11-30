@@ -15,7 +15,7 @@ async fn owned_producer() {
     let config = json!({
         "image":setting("FOUNDRY_W3_IMAGE"),
         "timeout_env":setting("FOUNDRY_DIE_TIMEOUT"),
-        "timeout_secs":foundry_line::DieStageExecutor::configured_timeout().unwrap(),
+        "timeout_secs":super::ProductLauncher::configured_timeout().unwrap(),
         "repo":setting("FOUNDRY_REPO_PATH"), "pack":setting("FOUNDRY_REVIEW_PACK"),
         "artifacts":setting("FOUNDRY_PRODUCT_ARTIFACT_ROOT"), "sessions":setting("FOUNDRY_PRODUCT_SESSION_ROOT"),
         "claims":setting("FOUNDRY_PRODUCT_CLAIM_ROOT")
@@ -38,6 +38,38 @@ async fn owned_producer() {
             .parse()
             .unwrap(),
     );
+    if std::env::var_os("W23_HANDOFF").is_some() {
+        let (status, Json(value)) = execute(State(db), headers, Json(request)).await.unwrap();
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(value["state"], "collected");
+        assert_eq!(value["exit_code"], 0);
+        assert_eq!(value["result"]["result_commit"], value["result_commit"]);
+        assert!(
+            value["result"]["tuple_digest"]
+                .as_str()
+                .is_some_and(|s| s.len() == 64)
+        );
+        let original = out.join("observed.json");
+        if std::env::var_os("W23_REPLAY").is_some() {
+            assert_eq!(
+                serde_json::from_slice::<Value>(&fs::read(original).unwrap()).unwrap(),
+                value
+            );
+            fs::write(out.join("replayed.json"), value.to_string()).unwrap();
+        } else {
+            fs::write(original, value.to_string()).unwrap();
+        }
+        return;
+    }
+    if std::env::var_os("W32_RESTART").is_some() {
+        let (code, Json(value)) = execute(State(db), headers, Json(request)).await.unwrap();
+        let prior: Value =
+            serde_json::from_slice(&fs::read(out.join("controller-result.json")).unwrap()).unwrap();
+        assert_eq!(code, StatusCode::CONFLICT);
+        assert_eq!(prior, value);
+        fs::write(out.join("restart-result.json"), value.to_string()).unwrap();
+        return;
+    }
     let calls = Arc::new(AtomicUsize::new(0));
     let count = calls.clone();
     let app = foundry_serve::http::product_router(foundry_serve::auth_http::ProductHttpState::new(

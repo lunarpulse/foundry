@@ -1,0 +1,13 @@
+Updating code graph in . (no LLM needed)...
+[graphify watch] 246 file(s) not classified (no supported extension or shebang), skipped: .git, .gitignore, Dockerfile, SHA256SUMS, accepted-output, active-hashes.jsonl (+240 more)
+[graphify watch] warning: 246 of 827 files seen (30%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
+[graphify watch] Incremental: re-extracting 4 of 581 scanned files that changed since the last build.
+  AST cache: 0/4 files served from cache (0%); 4 to extract
+[graphify watch] community set changed since labeling (0 saved labels, 456 communities now; renamed 25 community(ies) by their hub). Run `graphify label` to refresh names with the LLM.
+Graph has 7654 nodes (above 5000 limit). Building aggregated community view...
+graph.html written (aggregated: 456 community nodes, 889 cross-community edges)
+Tip: run with --obsidian for full node-level detail.
+[graphify watch] Rebuilt: 7654 nodes, 17468 edges, 456 communities
+[graphify watch] graph.json, graph.html and GRAPH_REPORT.md updated in graphify-out
+Code graph updated. For doc/paper/image changes run /graphify --update in your AI assistant.
+Tip: set GEMINI_API_KEY or GOOGLE_API_KEY to use Gemini for semantic extraction.

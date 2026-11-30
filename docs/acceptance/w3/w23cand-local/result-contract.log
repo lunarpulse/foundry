@@ -1,0 +1,61 @@
++ rustfmt --edition 2024 --config skip_children=true --check crates/foundry/src/selected_review.rs crates/foundry/src/isolation.rs crates/foundry/src/isolation/dispatch.rs crates/foundry/src/isolation/listener.rs crates/foundry/src/isolation/phases.rs crates/foundry/src/isolation/w31_test.rs crates/foundry/tests/w2.rs crates/foundry-ledger/src/product/code_change.rs crates/foundry-ledger/src/product/code_change/model.rs crates/foundry-ledger/src/product/commit_review.rs
++ python3 -I docs/acceptance/w3/w23cand/fmt.py
++ git diff --check
++ cargo test --locked --offline -j1 -p foundry-ledger --features p2-test-support,product-pack-pins --test b1_product_results -- --test-threads=1
+   Compiling syn v3.0.6
+   Compiling serde_derive v1.0.229
+   Compiling serde v1.0.229
+   Compiling libc v0.2.190
+   Compiling once_cell v1.21.4
+   Compiling ahash v0.8.12
+   Compiling thiserror-impl v2.0.21
+   Compiling thiserror v2.0.21
+   Compiling hashbrown v0.14.5
+   Compiling toml_datetime v0.6.11
+   Compiling serde_spanned v0.6.9
+   Compiling memchr v2.8.3
+   Compiling serde_json v1.0.151
+   Compiling chrono v0.4.45
+   Compiling toml_edit v0.22.27
+   Compiling hashlink v0.9.1
+   Compiling getrandom v0.2.17
+   Compiling smallvec v1.16.2
+   Compiling rusqlite v0.32.1
+   Compiling rand_core v0.6.4
+   Compiling toml v0.8.23
+   Compiling password-hash v0.5.0
+   Compiling foundry-pack v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-pack)
+   Compiling foundry-domain v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-domain)
+   Compiling argon2 v0.5.3
+   Compiling foundry-approval v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-approval)
+   Compiling foundry-exec v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-exec)
+   Compiling foundry-ledger v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-ledger)
+    Finished `test` profile [unoptimized] target(s) in 38.78s
+     Running tests/b1_product_results.rs (target/w31/debug/deps/b1_product_results-efc27ca66c17b83c)
+
+running 6 tests
+test explicit_v2_migration_censuses_history_and_is_idempotent ... ok
+test fresh_v3_is_sealed_and_read_only_validation_does_not_repair ... FAILED
+test single_generation_digest_uses_exec_struct_bytes_not_historical_value_bytes ... ok
+test typed_tuple_digest_uses_nonempty_exec_generation_encoding ... ok
+test v2_migration_cas_and_missing_table_failures_leave_zero_partial_state ... ok
+test v2_migration_seals_legacy_census_with_exact_rows ... ok
+
+failures:
+
+---- fresh_v3_is_sealed_and_read_only_validation_does_not_repair stdout ----
+
+thread 'fresh_v3_is_sealed_and_read_only_validation_does_not_repair' (940) panicked at crates/foundry-ledger/tests/b1_product_results.rs:43:5:
+assertion `left == right` failed
+  left: (4, 1, 0, 0, 0)
+ right: (3, 1, 0, 0, 0)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    fresh_v3_is_sealed_and_read_only_validation_does_not_repair
+
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+error: test failed, to rerun pass `-p foundry-ledger --test b1_product_results`
+exit=101

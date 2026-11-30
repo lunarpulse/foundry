@@ -1,0 +1,9 @@
+/home/cosmo/worktrees/foundry-w3-integration/docs/acceptance/w3/w23cand-host/SHA256SUMS: OK
+deploy/Dockerfile: OK
+deploy/broker.py: OK
+deploy/compose.yaml: OK
+deploy/die.py: OK
+deploy/launcher.py: OK
+deploy/model-client.py: OK
+deploy/profile.py: OK
+deploy/worker.py: OK

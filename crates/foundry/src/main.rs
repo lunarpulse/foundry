@@ -409,6 +409,9 @@ enum Cmd {
     /// Authorize the first acknowledged code-change task.
     #[cfg(feature = "product-pack-pins")]
     ProductTask(selected_review::TaskArgs),
+    /// Read an authenticated finalized code-change result for human approval.
+    #[cfg(feature = "product-pack-pins")]
+    ProductResult(selected_review::ResultArgs),
     /// Inspect or advance an explicit offline producer reservation.
     #[cfg(feature = "product-pack-pins")]
     ProductProducer(selected_review::ProducerArgs),
@@ -2544,6 +2547,8 @@ async fn main() {
         Cmd::ProductIntake(args) => selected_review::intake(args),
         #[cfg(feature = "product-pack-pins")]
         Cmd::ProductProducer(args) => selected_review::producer(args),
+        #[cfg(feature = "product-pack-pins")]
+        Cmd::ProductResult(args) => selected_review::result(args),
         #[cfg(feature = "product-pack-pins")]
         Cmd::ProductTask(args) => selected_review::task(args),
         #[cfg(feature = "product-pack-pins")]

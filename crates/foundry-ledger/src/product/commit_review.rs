@@ -306,6 +306,7 @@ pub struct SelectedReviewHold {
     pub pack_digest: String,
     pub source_instance_id: String,
     pub commit_review: bool,
+    pub code_change_inspector: Option<(String, DateTime<Utc>)>,
     pub active: bool,
     pub expectation: ProductHoldExpectation,
 }
@@ -332,7 +333,7 @@ impl ProductStore {
             ProductCapability::ReadReview,
             true,
         )?;
-        let hold = tx.query_row(
+        let mut hold = tx.query_row(
             "SELECT r.pack_digest,w.task_kind,h.state,h.lifecycle,h.attempt,h.originating_run,h.activation,h.host_epoch,h.hold_revision,h.source_revision,h.expected_predecessor,h.snapshot_digest FROM product_review_holds_v1 h
              JOIN product_review_runs_v1 r ON r.order_id=h.order_id AND r.product_lifecycle=h.lifecycle
                AND r.attempt=h.attempt AND r.run_id=h.order_id||':'||h.attempt||':'||h.originating_run||':'||h.activation
@@ -342,6 +343,7 @@ impl ProductStore {
              WHERE h.order_id=?1 AND h.hold_instance_id=?2 AND h.lifecycle=?3 AND p.source_instance_id=?4",
             params![order,hold,view.lifecycle,view.source_instance_id],|row|Ok(SelectedReviewHold {
                 pack_digest:row.get(0)?, source_instance_id:view.source_instance_id.clone(),
+                code_change_inspector:None,
                 commit_review:row.get::<_,String>(1)?==COMMIT_REVIEW_KIND,
                 active:row.get::<_,String>(2)?=="active",
                 expectation:ProductHoldExpectation{lifecycle:row.get(3)?,attempt:row.get(4)?,originating_run:row.get(5)?,
@@ -349,6 +351,15 @@ impl ProductStore {
                     predecessor_seq:row.get(10)?,snapshot_digest:row.get(11)?},
             }),
         ).optional()?.ok_or_else(w1_authorization_error)?;
+        if super::code_change::enabled_for(&tx, order)? {
+            let (_, producer) = super::code_change::collected(&tx, order)?;
+            let key = producer.operation_key;
+            let deadline = producer
+                .deadline
+                .parse()
+                .map_err(|_| ProductError::InvalidConfig)?;
+            hold.code_change_inspector = Some((key, deadline));
+        }
         tx.commit()?;
         Ok(hold)
     }

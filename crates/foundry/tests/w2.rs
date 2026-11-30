@@ -69,9 +69,13 @@ struct Fixture {
     base: String,
     head: String,
     pack: String,
+    paid: bool,
 }
 impl Fixture {
     fn new() -> Self {
+        Self::with_lens(None)
+    }
+    fn with_lens(lens: Option<&str>) -> Self {
         let mut f = RuntimeFixture::new(&[]);
         let repo = f.root.0.join("repo");
         fs::create_dir(&repo).unwrap();
@@ -94,6 +98,9 @@ impl Fixture {
         fs::create_dir(&verify_pack).unwrap();
         for name in ["manifest.toml", "lens-a.md", "policy.toml"] {
             fs::copy(f.pack.join(name), verify_pack.join(name)).unwrap();
+        }
+        if let Some(content) = lens {
+            fs::write(verify_pack.join("lens-a.md"), content).unwrap();
         }
         let policy = verify_pack.join("policy.toml");
         fs::write(
@@ -145,9 +152,16 @@ impl Fixture {
             base,
             head,
             pack,
+            paid: false,
         }
     }
     fn task(&self) -> String {
+        if self.paid {
+            return format!(
+                r#"{{"kind":"code-change-v2","request":"Add a line","acceptance":["README updated"],"base_commit":"{}","pack_digest":"{}","allowed_paths":["README"],"checks":[{{"argv":["git","diff","--check"],"timeout_secs":30}}],"total_timeout_secs":600,"max_model_calls":2,"max_fix_generations":0}}"#,
+                self.base, self.pack
+            );
+        }
         // Canonical struct field order, independently spelled out by the reader.
         format!(
             r#"{{"kind":"code-change-v1","request":"Add a line","acceptance":["README updated"],"base_commit":"{}","pack_digest":"{}","allowed_paths":["README"],"checks":[{{"argv":["git","diff","--check"],"timeout_secs":5}}],"total_timeout_secs":120,"model":"none","max_model_calls":0,"max_cost_microusd":0,"max_fix_generations":0}}"#,
@@ -572,7 +586,7 @@ mod w22_code_change {
         time::{Duration as Wait, Instant},
     };
     const TEST: &str = "w22_code_change::fenced_producer_and_loss_boundaries";
-    struct Inspect(PathBuf);
+    pub(super) struct Inspect(pub(super) PathBuf);
     impl StageExecutor for Inspect {
         fn offline_inspector(&self) -> bool {
             true
@@ -868,6 +882,12 @@ mod w22_code_change {
         let (intent, claim, binding) = store
             .collect_code_change(service, "good", "produce-good")
             .unwrap();
+        assert!(
+            store
+                .collected_host_result(service, "good", "produce-good")
+                .unwrap()
+                .is_none()
+        );
         let mut unavailable = PackReviewHost::with_selected_product_pack(
             &f.f.pack,
             foundry_line::UnavailableStageExecutor,
@@ -921,6 +941,12 @@ mod w22_code_change {
         let finalized = finalizer
             .finalize_product_review_result(service, &expect)
             .unwrap();
+        let (recorded_key, recorded_result) = finalizer
+            .collected_host_result(service, "good", "produce-good")
+            .unwrap()
+            .unwrap();
+        assert_eq!(recorded_key, expect.host_key);
+        assert_eq!(recorded_result, result);
         let db = reader(&f.f.db_path);
         let (bytes,digest,admission,head,base,epoch,fence,pack,tuple):(Vec<u8>,String,String,String,String,i64,i64,String,String)=db.query_row(
             "SELECT p.artifact,p.artifact_sha256,o.admission_hash,r.result_commit,r.base_commit,p.epoch,p.fence,r.pack_digest,b.tuple_digest FROM product_producers_v1 p JOIN product_orders_v1 o USING(order_id)
@@ -1077,21 +1103,20 @@ mod w22_code_change {
     }
 
     fn at_deadline(f: &Fixture, claim: &foundry_ledger::ProductWorkClaim) -> ProductStore {
+        at_time(f, claim.lease_until())
+    }
+    pub(super) fn at_time(f: &Fixture, when: chrono::DateTime<Utc>) -> ProductStore {
         struct Later(chrono::DateTime<Utc>);
         impl ProductClock for Later {
             fn now(&self) -> chrono::DateTime<Utc> {
                 self.0
             }
         }
-        ProductStore::open_with_clock(
-            &f.f.db_path,
-            f.f.config.clone(),
-            Arc::new(Later(claim.lease_until())),
-        )
-        .unwrap()
-        .with_product_registry(foundry_ledger::PackRegistryConfig {
-            snapshots: [(f.pack.clone(), f.f.pack.clone())].into(),
-        })
+        ProductStore::open_with_clock(&f.f.db_path, f.f.config.clone(), Arc::new(Later(when)))
+            .unwrap()
+            .with_product_registry(foundry_ledger::PackRegistryConfig {
+                snapshots: [(f.pack.clone(), f.f.pack.clone())].into(),
+            })
     }
     fn source_boundaries(f: &Fixture, claim: &foundry_ledger::ProductWorkClaim) {
         let db = f.f.root.0.join("source-control.db");
@@ -1303,6 +1328,31 @@ mod w22_code_change {
             ScopeMutation::Grant,
             "read-result",
         );
+        let actor_file = f.f.root.0.join("result-reader");
+        fs::write(&actor_file, actor.bearer()).unwrap();
+        fs::set_permissions(&actor_file, fs::Permissions::from_mode(0o600)).unwrap();
+        let read = f
+            .cli_command(
+                "product-result",
+                &[
+                    "--order",
+                    "good",
+                    "--result-id",
+                    &finalized.result_id,
+                    "--session-file",
+                    actor_file.to_str().unwrap(),
+                    "--intent",
+                    "approve local result",
+                ],
+            )
+            .env("FOUNDRY_PRODUCT_ARTIFACT_ROOT", f.f.artifact_root())
+            .output()
+            .unwrap();
+        assert!(read.status.success());
+        let metadata: Value = serde_json::from_slice(&read.stdout).unwrap();
+        assert_eq!(metadata["result"]["tuple_digest"], finalized.tuple_digest);
+        assert_eq!(metadata["artifact_digest"], f.head);
+        assert_eq!(metadata["expected_source_revision"], 1);
         let token = sha(b"fixture-one-time-approval");
         store
             .issue_approval_grant(actor.digest(), "grant", &token, "good", Utc::now())
@@ -1453,18 +1503,26 @@ fn w30b_launcher_reads_exact_reserved_task() {
 #[test]
 #[ignore = "host W31 witness or explicit fixture-only verification"]
 fn w31_private_fixture() {
-    let mut f = Fixture::new();
-    // The frozen worker checks this tracked name before it can invoke Die.
-    fs::write(
-        f.repo.join("die-output.json"),
-        b"deliberate pre-Die refusal\n",
-    )
-    .unwrap();
-    git(&f.repo, &["add", "die-output.json"]);
-    git(&f.repo, &["commit", "-qm", "W31 inert base"]);
-    f.base = oid(&f.repo);
+    let mut f = Fixture::with_lens(Some("git diff --check HEAD^ HEAD\n"));
+    let case = std::env::var("W31_CASE").unwrap();
+    let handoff = case == "collected-handoff";
+    if !handoff {
+        // The frozen worker checks this tracked name before it can invoke Die.
+        fs::write(
+            f.repo.join("die-output.json"),
+            b"deliberate pre-Die refusal\n",
+        )
+        .unwrap();
+        git(&f.repo, &["add", "die-output.json"]);
+        git(&f.repo, &["commit", "-qm", "W31 inert base"]);
+        f.base = oid(&f.repo);
+    }
+    f.paid = handoff || case.starts_with("w32-");
     let order = "w31-subject";
     f.approved("w31-other");
+    if case == "w32-zero" {
+        f.paid = false;
+    }
     // The last --issue-snapshot read by product-intake belongs to this order.
     f.approved(order);
     let root = &f.f.root.0;
@@ -1495,21 +1553,106 @@ fn w31_private_fixture() {
         f.f.store()
             .code_change_for_producer(&f.f.service, order)
             .unwrap();
-    let image = "sha256:949511f82f9d8723b68f85c6c23c213a8b9ee0a3aaa5f78cbfce2ab950520a60";
-    let req = json!({"order": order, "lifecycle":receipt.lifecycle, "admission_hash":receipt.admission_hash,
+    let image =
+        std::env::var("FOUNDRY_W3_IMAGE").unwrap_or_else(|_| format!("sha256:{}", "0".repeat(64)));
+    let mut req = json!({"order": order, "lifecycle":receipt.lifecycle, "admission_hash":receipt.admission_hash,
         "connector":"github-primary","repository_id":"repo:1","api_origin":"https://api.github.com",
         "request_key":"w31-inert","operation":{"action":"produce","task_sha256":receipt.task_sha256,"image":image}});
+    if f.paid || case == "w32-zero" {
+        let policy = json!({"grant_id":"w32-private","provider":"fixture","model":"inert",
+            "origin":"https://fixture.invalid","disclosure":"admitted-task-checkout-and-tool-results",
+            "expires_at":Utc::now()+chrono::Duration::seconds(if case=="w32-expiry" || case=="w32-transport-absent"{100}else{1200}),"max_calls":if matches!(case.as_str(),"w32-bind"|"w32-bind-only"){1}else{2},
+            "max_cost_microusd":if matches!(case.as_str(),"w32-cost"|"w32-race"){128}else{256},
+            "max_input_tokens":64,"max_output_tokens":64,"input_microusd_per_token":1,"output_microusd_per_token":1});
+        if case == "w32-zero" {
+            // Install the real, lazily created attempts table on the other order.
+            // The observed v1 subject still has no grant and zero calls.
+            f.f.store()
+                .reserve_model_producer(
+                    &f.f.service,
+                    &f.f.owner_session,
+                    &other_receipt,
+                    &image,
+                    "other-schema-control",
+                    &serde_json::from_value(policy).unwrap(),
+                )
+                .unwrap();
+        } else {
+            req["operation"]["grant"] = policy;
+        }
+    }
     fs::write(root.join("request.json"), req.to_string()).unwrap();
-    assert_eq!(
-        git(&f.repo, &["show", &format!("{}:die-output.json", f.base)]),
-        b"deliberate pre-Die refusal\n"
-    );
+    if handoff {
+        let mut store = f.f.store();
+        let grant: foundry_ledger::product::code_change::ModelGrant =
+            serde_json::from_value(req["operation"]["grant"].clone()).unwrap();
+        let decision = json!([
+            "isolated-produce-v2",
+            receipt,
+            image,
+            req["request_key"],
+            grant
+        ]);
+        let key = format!("w3-{}", sha(&serde_json::to_vec(&decision).unwrap()));
+        let ops = root.join("artifacts/w3-producers").join(&key);
+        fs::create_dir_all(&ops).unwrap();
+        fs::write(ops.join("decision.json"), decision.to_string()).unwrap();
+        let claim = store
+            .reserve_model_producer(
+                &f.f.service,
+                &f.f.owner_session,
+                &receipt,
+                &image,
+                &key,
+                &grant,
+            )
+            .unwrap();
+        let sealed = store
+            .seal_code_change(&f.f.service, order, &key, &f.repo, &f.head)
+            .unwrap();
+        store
+            .collect_code_change(&f.f.service, order, &key)
+            .unwrap();
+        let out = PathBuf::from(std::env::var_os("W31_WITNESS_DIR").unwrap());
+        fs::write(out.join("collected-handoff.json"),json!({"operation":key,"epoch":claim.review_binding().epoch,
+            "fence":claim.review_binding().fence,"fixture_head":f.head,"sealed":sealed,"pack_digest":receipt.pack_digest,"selection_revision":receipt.selection_revision}).to_string()).unwrap();
+    } else {
+        assert_eq!(
+            git(&f.repo, &["show", &format!("{}:die-output.json", f.base)]),
+            b"deliberate pre-Die refusal\n"
+        );
+    }
     if std::env::var("W31_CASE").as_deref() == Ok("fixture-only") {
         return;
     }
     assert_eq!(std::env::var("FOUNDRY_W3_IMAGE").unwrap(), image);
     let case = std::env::var("W31_CASE").unwrap();
-    assert!(matches!(case.as_str(), "default" | "timeout"));
+    assert!(matches!(
+        case.as_str(),
+        "default"
+            | "timeout"
+            | "w32-zero"
+            | "w32-bind"
+            | "w32-bind-only"
+            | "w32-race"
+            | "w32-cost"
+            | "w32-redirect"
+            | "w32-loss"
+            | "w32-slow"
+            | "w32-expiry"
+            | "w32-transport"
+            | "w32-transport-denied"
+            | "w32-transport-absent"
+            | "w32-toolchain"
+            | "w32-objects"
+            | "collected-handoff"
+    ));
+    if case == "w32-objects" {
+        fs::write(f.repo.join("README"), "bounded inert Git fixture\n").unwrap();
+        git(&f.repo, &["add", "README"]);
+        git(&f.repo, &["commit", "-qm", "Bounded inert delta"]);
+        fs::write(root.join("inert-head"), oid(&f.repo)).unwrap();
+    }
     let mut test = Command::new(std::env::var_os("W31_UNIT_BINARY").unwrap());
     test.env_clear()
         .env("PATH", "/usr/bin:/bin")
@@ -1527,6 +1670,39 @@ fn w31_private_fixture() {
         .env("FOUNDRY_PRODUCT_ARTIFACT_ROOT", root.join("artifacts"))
         .env("FOUNDRY_PRODUCT_SESSION_ROOT", root.join("sessions"))
         .env("FOUNDRY_PRODUCT_CLAIM_ROOT", root.join("claims"));
+    let counters = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../docs/acceptance/w3/w23cand/model_counters.py");
+    let mut observer = None;
+    if case.starts_with("w32-") && !matches!(case.as_str(), "w32-toolchain" | "w32-objects") {
+        use std::io::{BufRead, BufReader};
+        use std::process::Stdio;
+        let mut child = Command::new("/usr/bin/python3")
+            .env_clear()
+            .args(["-IB"])
+            .arg(&counters)
+            .arg("serve")
+            .arg(root)
+            .arg(std::env::var_os("W31_WITNESS_DIR").unwrap())
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let mut ready = String::new();
+        BufReader::new(child.stdout.take().unwrap())
+            .read_line(&mut ready)
+            .unwrap();
+        assert_eq!(ready, "ready\n");
+        observer = Some(child);
+    }
+    if case.starts_with("w32-") {
+        test.env("W32_FIXTURE_BROKER", root.join("broker.sock"));
+    }
+    if handoff {
+        test.env("W23_HANDOFF", "1").env(
+            "FOUNDRY_SOURCE_COMMIT",
+            "554b8ca78fa65f787a0b136f0b52e5080e5c9cce",
+        );
+    }
     if case == "timeout" {
         test.env("FOUNDRY_DIE_TIMEOUT", "20");
     }
@@ -1540,5 +1716,256 @@ fn w31_private_fixture() {
         .status()
         .unwrap()
         .success()
+    );
+    if handoff {
+        assert!(test.env("W23_REPLAY", "1").status().unwrap().success());
+        assert_eq!(count(&f.f.db_path, "product_model_attempts_v2"), 0);
+        assert_eq!(count(&f.f.db_path, "product_producers_v1"), 1);
+        assert_eq!(count(&f.f.db_path, "product_result_bindings_v1"), 1);
+        assert_eq!(count(&f.f.db_path, "product_review_stages_v1"), 1);
+    }
+    if case == "w32-loss" {
+        let state = || {
+            let db = reader(&f.f.db_path);
+            let row:(i64,String,i64,Option<i64>,i64)=db.query_row("SELECT COUNT(*),state,reserved,actual,delivered FROM product_model_attempts_v2",[],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?,r.get(4)?))).unwrap();
+            json!({"attempts":row.0,"state":row.1,"held":row.2,"actual":row.3,"delivered":row.4,
+                "producers":count(&f.f.db_path,"product_producers_v1")})
+        };
+        let counters_at = |phase| {
+            assert!(
+                Command::new("/usr/bin/python3")
+                    .env_clear()
+                    .args(["-IB"])
+                    .arg(&counters)
+                    .arg(phase)
+                    .arg(root)
+                    .arg(std::env::var_os("W31_WITNESS_DIR").unwrap())
+                    .status()
+                    .unwrap()
+                    .success()
+            );
+        };
+        counters_at("before-restart");
+        let before = state();
+        assert_eq!(
+            before,
+            json!({"attempts":1,"state":"uncertain","held":128,"actual":null,"delivered":0,"producers":1})
+        );
+        assert!(test.env("W32_RESTART", "1").status().unwrap().success());
+        let after = state();
+        counters_at("after-restart");
+        let out = PathBuf::from(std::env::var_os("W31_WITNESS_DIR").unwrap());
+        fs::write(
+            out.join("restart-accounting.json"),
+            json!({"before":before,"after":after}).to_string(),
+        )
+        .unwrap();
+        assert_eq!(before, after);
+    }
+    if let Some(mut child) = observer {
+        drop(child.stdin.take());
+        assert!(child.wait().unwrap().success());
+    }
+}
+
+#[test]
+fn w23_grant_is_first_admission_scoped_and_loss_survives_reopen() {
+    use foundry_ledger::product::code_change::ModelGrant;
+    let mut f = Fixture::new();
+    f.paid = true;
+    let order = "paid";
+    f.approved(order);
+    let image = format!("sha256:{}", "e".repeat(64));
+    let service = &f.f.service;
+    let key = "w23-one";
+    let mut store = f.f.store();
+    let receipt = store.code_change_for_producer(service, order).unwrap();
+    let mut grant = ModelGrant {
+        grant_id: "fixture-grant".into(),
+        provider: "fixture".into(),
+        model: "inert".into(),
+        origin: "https://fixture.invalid".into(),
+        disclosure: "admitted-task-checkout-and-tool-results".into(),
+        expires_at: Utc::now() + chrono::Duration::minutes(4),
+        max_calls: 2,
+        max_cost_microusd: 8,
+        max_input_tokens: 4,
+        max_output_tokens: 4,
+        input_microusd_per_token: 1,
+        output_microusd_per_token: 1,
+    };
+    assert!(store.reserve_code_change(service, order, key).is_err());
+    grant.max_cost_microusd = 0;
+    assert!(
+        store
+            .reserve_model_producer(service, &f.f.owner_session, &receipt, &image, key, &grant)
+            .is_err()
+    );
+    grant.max_cost_microusd = 8;
+    let claim = store
+        .reserve_model_producer(service, &f.f.owner_session, &receipt, &image, key, &grant)
+        .unwrap();
+    assert!(
+        store
+            .reserve_model_attempt(service, &claim, key, "verify", &image, &grant, "first")
+            .is_err()
+    );
+    assert!(
+        store
+            .reserve_model_attempt(
+                service,
+                &claim,
+                key,
+                "authorized-producer",
+                "wrong-image",
+                &grant,
+                "first"
+            )
+            .is_err()
+    );
+    let contenders = [("first", f.f.store()), ("racing", f.f.store())];
+    let barrier = std::sync::Barrier::new(2);
+    let winners = std::thread::scope(|scope| {
+        let mut workers = Vec::new();
+        for (id, mut handle) in contenders {
+            let (gate, claim, image, grant) = (&barrier, &claim, &image, &grant);
+            workers.push(scope.spawn(move || {
+                gate.wait();
+                handle.reserve_model_attempt(
+                    service,
+                    claim,
+                    key,
+                    "authorized-producer",
+                    image,
+                    grant,
+                    id,
+                )
+            }));
+        }
+        workers
+            .into_iter()
+            .filter_map(|worker| worker.join().unwrap().ok())
+            .collect::<Vec<_>>()
+    });
+    assert_eq!(
+        winners.len(),
+        1,
+        "one shared monetary hold across independent handles"
+    );
+    let attempt = winners.into_iter().next().unwrap();
+    drop(store);
+    let mut recovered = f.f.store();
+    assert!(
+        recovered
+            .reserve_model_attempt(
+                service,
+                &claim,
+                key,
+                "authorized-producer",
+                &image,
+                &grant,
+                "first"
+            )
+            .is_err()
+    );
+    assert!(
+        recovered
+            .reserve_model_attempt(
+                service,
+                &claim,
+                key,
+                "authorized-producer",
+                &image,
+                &grant,
+                "second"
+            )
+            .is_err()
+    );
+    let read = reader(&f.f.db_path);
+    let observation:(i64,String,Option<i64>,i64)=read.query_row("SELECT reserved,state,actual,delivered FROM product_model_attempts_v2 WHERE attempt=?1",[&attempt],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?))).unwrap();
+    assert_eq!(observation, (8, "uncertain".into(), None, 0));
+    assert!(recovered.settle_model_attempt(&attempt, 9).is_err());
+    recovered.settle_model_attempt(&attempt, 1).unwrap();
+    assert!(recovered.settle_model_attempt(&attempt, 0).is_err());
+    assert!(
+        recovered
+            .reserve_model_attempt(
+                service,
+                &claim,
+                key,
+                "authorized-producer",
+                &image,
+                &grant,
+                "second"
+            )
+            .is_err()
+    );
+    assert!(grant.expires_at < claim.lease_until());
+    let mut expired = w22_code_change::at_time(&f, grant.expires_at);
+    assert!(
+        expired
+            .reserved_code_change_task(service, &claim, key)
+            .is_err()
+    );
+    assert!(
+        expired
+            .seal_code_change(service, order, key, &f.repo, &f.head)
+            .is_err()
+    );
+    recovered
+        .seal_code_change(service, order, key, &f.repo, &f.head)
+        .unwrap();
+    assert!(expired.collect_code_change(service, order, key).is_err());
+    recovered.collect_code_change(service, order, key).unwrap();
+    drop(recovered);
+    let mut fresh = f.f.store();
+    assert!(
+        fresh
+            .collected_host_result(service, order, key)
+            .unwrap()
+            .is_none()
+    );
+    let (intent, original, selection) = fresh.collect_code_change(service, order, key).unwrap();
+    assert_eq!(original, claim);
+    let mut host = foundry_line::PackReviewHost::with_selected_product_pack(
+        &f.f.pack,
+        w22_code_change::Inspect(f.repo.clone()),
+        fresh,
+        f.f.artifact_root(),
+        f.f.session_root(),
+        f.f.claim_root(),
+    )
+    .unwrap()
+    .with_source_commit("554b8ca78fa65f787a0b136f0b52e5080e5c9cce")
+    .unwrap();
+    let reviewed = host
+        .try_dispatch_selected_product_work(&intent, &original, selection, key)
+        .unwrap();
+    assert_eq!(reviewed.exit_code, 0);
+    let (host_key, saved) =
+        f.f.store()
+            .collected_host_result(service, order, key)
+            .unwrap()
+            .unwrap();
+    assert_eq!(saved, reviewed);
+    let mut finalizer = f.f.store();
+    finalizer
+        .configure_product_artifact_root(f.f.artifact_root())
+        .unwrap();
+    let expected = foundry_ledger::ProductResultExpectation {
+        host_key,
+        host_result_digest: foundry_ledger::product_host_result_digest(&saved).unwrap(),
+    };
+    let finalized = finalizer
+        .finalize_product_review_result(service, &expected)
+        .unwrap();
+    assert_eq!(finalized.result_commit, f.head);
+    println!(
+        "reopened v2 handoff passed with local fixture inspector; final tuple {}",
+        finalized.tuple_digest
+    );
+    println!(
+        "v2 first receipt={} unknown charge held 8 across store reopen; authoritative 1 leaves 7 with one slot; zero transport",
+        receipt.task_sha256
     );
 }

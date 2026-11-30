@@ -1,0 +1,10 @@
+{
+  "toolchain": {
+    "entries": 189,
+    "sha256": "ebac24e75c825c85aedb183a5acb6d2adb56f134b9cb61af1b239f6189605f86"
+  },
+  "vendor": {
+    "entries": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

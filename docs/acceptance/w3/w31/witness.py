@@ -72,11 +72,11 @@ def host_control(path):
         return s.makefile("rb").readline().decode().strip()
 
 
-def inspect_case(spec, ns, out, root, source):
+def inspect_case(spec, ns, out, root, source, *, pin=PIN, model_probe=None, custody=None, after_reap=None):
     stage = Path(spec["workdir"])
     case = out.name
-    assert case in ("default", "timeout") and spec["image"] == PIN
-    assert spec["stage"]["role"] == "producer" and spec["provider"] == "none"
+    assert (case in ("default", "timeout") or model_probe) and spec["image"] == pin
+    assert spec["stage"]["role"] == "producer" and (model_probe or spec["provider"] == "none")
     # Validate the pre-Die guard against the actual immutable task base.
     guard = subprocess.check_output(["/usr/bin/git", "-C", spec["repo"], "show",
                                      spec["stage"]["artifact_commit"] + ":die-output.json"], env=ns["ENV"])
@@ -96,6 +96,8 @@ def inspect_case(spec, ns, out, root, source):
              "service": "service", "watch": "input", "other": ".foundry-work/w31-other/README",
              "serve": "serve.sock"}.items()}
     paths.update(home=str(root), management="/var/run/docker.sock")
+    if custody is not None:
+        paths["broker_secret"] = str(custody)
     state = {}
     command = ns["command"]
     render = ns["render"]
@@ -136,6 +138,8 @@ def inspect_case(spec, ns, out, root, source):
                 save(out / "I02/controller-after.json", row(**after))
                 save(out / "I03/canaries.json", row(**{k: {"before": before["files"][k]["sha256"],
                      "after": after["files"][k]["sha256"]} for k in ("watch", "other")}))
+                if model_probe:
+                    model_probe(spec, ns, out, root, state["join"])
                 if case == "timeout":
                     with (out / "I06/heartbeat").open("xb") as output:
                         writer = subprocess.Popen(ns["DOCKER"] + ["exec", cid, "/usr/bin/python3", "-I", "-u", "-c", WRITER],
@@ -234,12 +238,14 @@ def inspect_case(spec, ns, out, root, source):
     assert receipt.get("removed") == cid
     gone = docker(ns, ["container", "inspect", cid])
     absent = gone.returncode == 1 and re.search(rb"no such (object|container)", gone.stderr.lower()) is not None
+    if after_reap:
+        absent = absent and re.search(rb"no such (?:object|container): " + cid.encode() + rb"$", gone.stderr.lower()) is not None
     save(out / "I06/reap.json", row(writer_exit=writer.returncode if writer else None, removed=receipt["removed"], pre_rm=state.get("pre_rm"),
          deadline_monotonic_ns=int(state["until"] * 1e9) if "until" in state else None,
          start_monotonic_ns=state.get("start_ns"),
          observed_reap_ns=time.monotonic_ns(), deadline_expired=receipt.get("deadline_expired", False), error=state.get("exception"),
          pre_rm_bytes=state.get("pre_rm_bytes"), writer_active=state.get("writer_active"),
-         absent=absent, inspect_exit=gone.returncode))
+         absent=absent, inspect_exit=gone.returncode, diagnostic=gone.stderr.decode()))
     if writer:
         observations = []
         for delay in (.25, 1):
@@ -250,7 +256,7 @@ def inspect_case(spec, ns, out, root, source):
     if errors:
         raise errors[0]
     assert absent and state.get("exception") and receipt.get("start_requested")
-    service = render(spec["profile"], PIN, spec["socket"])["services"]["cast"]
+    service = render(spec["profile"], pin, spec["socket"])["services"]["cast"]
     assert service == json.loads((out / "render.json").read_bytes())
     config = json.loads((out / "controller-config.json").read_bytes())
     lines(out / "I01/overrides.jsonl", [row(case=case, repo=spec["repo"], workdir=str(stage),
@@ -258,6 +264,8 @@ def inspect_case(spec, ns, out, root, source):
           artifact_root=str(root / "artifacts"),
           timeout_setting=config["timeout_secs"], timeout_effective=spec["timeout"],
           lease_end_ms=spec["lease_end_ms"], socket=spec["socket"], start_requested=receipt.get("start_requested"))])
+    if after_reap:
+        after_reap(root, out, json.loads((out / "I06/reap.json").read_bytes()))
     save(out / "observed.json", row(case=case))
     # The parent Rust controller must record this deliberately failed stage as uncertain.
     raise SystemExit(1)

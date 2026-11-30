@@ -1,0 +1,13 @@
+ba2876b2e272955eb6dc9d22c6e7c27332746899a3aeb9ff3dcc76ef471c75b1  docs/acceptance/w3/w23cand-stock-local/I01/overrides.jsonl
+18fd76d615890b2e1af29c7bd249c5191470c9481c1b30e3e4cf3b75bbaada6a  docs/acceptance/w3/w23cand-stock-local/I01/render-static.json
+46d2890c02242449dc813f477c64ca66e9d314a9037ed4c19a2c04372ed86d2d  docs/acceptance/w3/w23cand-stock-local/build.log
+77397e87fe8958ffd8cc164dcb4af6b2392246c9707e3bced7c96b40d144da0f  docs/acceptance/w3/w23cand-stock-local/candidate.patch
+066e1c1389f8e9dd216214e5c6e4fb8a93b621c22ca87c56a152190fbb6f9b15  docs/acceptance/w3/w23cand-stock-local/components.log
+443b2938c0f34ddf0014bf26be3cead034d68fe7984334c12d9fb3db052ce4aa  docs/acceptance/w3/w23cand-stock-local/graph-update.log
+f3e46b7d1ea2868221b8e046ceb7299ecac17811a777ad4270cde856cb63099e  docs/acceptance/w3/w23cand-stock-local/graph.sha256
+8f838afa96c8c00a2206e00c2229fbc5e38a15b99536ea63c8af554015ad1b66  docs/acceptance/w3/w23cand-stock-local/packaging.log
+8de7d7b29bbe648804958ed015356e7802f0e3f485d64e7880c939ce76595d18  docs/acceptance/w3/w23cand-stock-local/rows.log
+51d4e081ecf94ecd51b89c98013158f9ff9680bbe6b23a2b5e842d8da1201d37  docs/acceptance/w3/w23cand-stock-local/source-id.log
+e26421e8baed32d09b537d75dd8cb4b28a80d1d5246974203c580bf0fe2f9f03  docs/acceptance/w3/w23cand-stock-local/source.sha256
+1dbcca9125b147ce056403e04451c05c4769df356adae0db403be4340f488d54  docs/acceptance/w3/w23cand-stock-local/transport.log
+156fe1fb94e4f6e87bc0732335913087683b4e37d6034b36203c648cfbe478b8  docs/acceptance/w3/w23cand-stock-local/unit.log

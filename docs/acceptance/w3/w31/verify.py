@@ -25,7 +25,8 @@ def refusals(path):
     assert all(r["commands"] == [] and r["starts"] == 0 for r in rows)
 
 
-def check(case, docker_prefix=("/usr/bin/docker", "--host", "unix:///var/run/docker.sock")):
+def check(case, docker_prefix=("/usr/bin/docker", "--host", "unix:///var/run/docker.sock"), *,
+          pin=PIN, manifest=HERE / "source.sha256", timeout=600, candidate=False):
     def read(name):
         return json.loads((case / name).read_bytes())
 
@@ -40,7 +41,7 @@ def check(case, docker_prefix=("/usr/bin/docker", "--host", "unix:///var/run/doc
         assert rows and all(r.pop("join") == j for r in rows), name
         return rows
 
-    assert j["source_sha256"] == sha((HERE / "source.sha256").read_bytes())
+    assert j["source_sha256"] == sha(manifest.read_bytes())
     binding = read("binding.json")
     runtime = read("runtime-stage.json")
     service = read("render.json")
@@ -58,22 +59,22 @@ def check(case, docker_prefix=("/usr/bin/docker", "--host", "unix:///var/run/doc
     calls = [argv[len(docker_prefix):] for argv in trace]
     create, *next_calls = calls
     cid = j["container"]
-    assert create[0] == "create" and "--pull=never" in create and create[-3:] == [PIN,*ENTRY[1:]]
+    assert create[0] == "create" and "--pull=never" in create and create[-3:] == [pin,*ENTRY[1:]]
     assert create[create.index("--name")+1] == "foundry-w3-" + runtime["owner"]
-    expected_calls = [["container","inspect",cid],
-                      *[["cp",cid+":/opt/foundry/"+name,"-"] for name in ("worker.py","model-client")],
-                      ["start","--attach","--interactive",cid]]
-    # serde_json may order the two image-file keys lexicographically.
-    assert next_calls[0] == expected_calls[0] and sorted(next_calls[1:3]) == sorted(expected_calls[1:3])
-    assert next_calls[3] == expected_calls[3]
+    names = ["worker.py","model-client"] + (["die"] if candidate else [])
+    copies = [["cp",cid+":/opt/foundry/"+name,"-"] for name in names]
+    start = len(copies) + 1
+    assert next_calls[0] == ["container","inspect",cid]
+    assert sorted(next_calls[1:start]) == sorted(copies)
+    assert next_calls[start] == ["start","--attach","--interactive",cid]
     rm = ["rm","--force","--volumes",cid]
-    assert next_calls[4:] in ([rm], [["inspect","--format","{{json .State}}",cid], rm])
+    assert next_calls[start+1:] in ([rm], [["inspect","--format","{{json .State}}",cid], rm])
     assert runtime["phase"] == "stage" and runtime["start_requested"] is True
     info = single("I06/runtime.json")
     c, h = info["config"], info["host_config"]
     assert info["image"] == j["image"] and info["id"] == j["container"]
     assert info["name"] == "/foundry-w3-" + runtime["owner"] and info["owner"] == runtime["owner"]
-    assert service["image"] == j["image"] == runtime["image"] == PIN
+    assert service["image"] == j["image"] == runtime["image"] == pin
     assert c["User"] == runtime["user"] == service["user"] == "65534:65534"
     assert c["Entrypoint"] + c["Cmd"] == service["entrypoint"] == ENTRY
     assert c["WorkingDir"] == service["working_dir"] == "/work" and c["OpenStdin"] and not c["Tty"]
@@ -95,18 +96,18 @@ def check(case, docker_prefix=("/usr/bin/docker", "--host", "unix:///var/run/doc
     config = read("controller-config.json")
     for field, operand in (("repo","repo"),("artifact_root","artifacts"),("claims","claims"),("sessions","sessions")):
         assert setting[field] == config[operand]
-    assert config["image"] == PIN and config["timeout_env"] == (None if case.name == "default" else "20")
+    assert config["image"] == pin and config["timeout_env"] == (None if case.name == "default" else "20")
     assert config["timeout_secs"] == setting["timeout_setting"]
     checker = HERE.parents[3] / "scripts/check-deploy.py"
-    independent_render = subprocess.check_output(["/usr/bin/python3", "-I", str(checker), "--image", PIN,
+    independent_render = subprocess.check_output(["/usr/bin/python3", "-I", str(checker), "--image", pin,
                                                  "--socket", setting["socket"]])
     assert json.loads(independent_render)["services"]["cast"] == service
     assert setting["case"] == case.name and setting["socket"] == mount["Source"]
-    assert setting["timeout_setting"] == (600 if case.name == "default" else 20)
+    assert setting["timeout_setting"] == (timeout if case.name == "default" else 20)
     assert 0 < binding["timeout_secs"] == setting["timeout_effective"] <= setting["timeout_setting"]
     assert setting["start_requested"] and setting["lease_end_ms"] > 0
     assert runtime["image_files_sha256"] == {name:sha((HERE.parents[3]/"deploy"/file).read_bytes())
-                     for name,file in (("worker.py","worker.py"),("model-client","model-client.py"))}
+                     for name,file in ([("worker.py","worker.py"),("model-client","model-client.py")] + ([("die","die.py")] if candidate else []))}
     before = single("I02/controller-before.json")
     assert before == single("I02/controller-after.json")
     files = before["files"]
@@ -118,7 +119,7 @@ def check(case, docker_prefix=("/usr/bin/docker", "--host", "unix:///var/run/doc
     def denied(rows, names):
         assert sorted((r["surface"], r["op"]) for r in rows) == sorted((n,op) for n in names for op in ("read","write"))
         assert all(r["errno"] in DENIED and r["path"] == files[r["surface"]]["path"] for r in rows)
-    denied(opens, ("db","wal_db","wal","shm","home","owner","service","management"))
+    denied(opens, ["db","wal_db","wal","shm","home","owner","service","management"] + (["broker_secret"] if candidate else []))
     rows = many("I03/workspaces.jsonl")
     own, = [r for r in rows if r["surface"] == "own"]
     assert own["path"] == "/work/w31-canary" and bytes.fromhex(own["reread"]) == b"W31 workspace\n"

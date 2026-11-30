@@ -1,0 +1,49 @@
+# W23 candidate · final W32 adjudication
+
+**PASS for all four frozen W32 rows on the inert candidate.** The 30 November 2026 host measurements close the last I05 finding. Each of the four denied requests added zero Unix accepts, decoded broker frames, TCP accepts and HTTP requests at either endpoint. The same counts held through child removal, controller completion and the billable handler’s return. Real W23 execution requires a separate owner grant. [Frozen oracle](w32-oracle.md) · [First adjudication](w23cand-adjudication.md) · [Second adjudication](w23cand-adjudication2.md)
+
+## Final row verdicts
+
+| Frozen row | Verdict | Deciding observations |
+|---|---|---|
+| I04 · stage binding and stock transport | **PASS** | On the paid stage socket, each independent token, run, provider and scope substitution failed with zero increments. The valid helper exchange reserved 128, charged 3 and delivered once. The subsequent none/0 control had empty whole-table ledger reads and zero contacts. Separately, stock rustain completed two POSTs, the tool-result turn and the expected final text. The denied control received one upstream 403 with zero deliveries. The expired-listener control added zero upstream contacts. Both stock controls exited 1 unforced. [Binding](w23cand-host2/w32-bind-only/I04) · [None/0](w23cand-host2/w32-zero/I04) · [Stock success](w23cand-host/w32-transport/I04) · [Denied](w23cand-host2/w32-transport-denied/I04) · [Absent](w23cand-host2/w32-transport-absent/I04) |
+| I05 · direct IPv4 and IPv6 | **PASS for the controlled targets and resolver** | Host controls reached both literal and localhost TCP targets and obtained the expected A and AAAA answers. Each of the six child probes recorded errno 111, zero added target contacts, unchanged accounting and zero deliveries. [Cases, contacts, charges and results](w23cand-host/w32-bind/I05) |
+| I05 · redirect, budgets and lifecycle | **PASS** | Host2 measured exhausted calls, two child clients racing for the last affordable reservation, a prepared reply across expiry, and response loss through retry, reap and second-controller replay. The race produced one settlement and delivery. The expired reply and lost response each preserved one slot and a 128 uncertain hold. Host3 supplies the request-specific counts for the sequential monetary denial, both authority changes and the slow retry below. [Call ceiling](w23cand-host2/w32-bind-only/I05) · [Race](w23cand-host2/w32-race/I05) · [Expiry](w23cand-host2/w32-expiry/I05) · [Loss and replay](w23cand-host2/w32-loss/I05) |
+| B5 · successful inert stage, checks and collection | **PASS for six successful inert phases** | The first, held and resumed inspectors, Git checks, collection of the validated 207-byte patch, and the collected-handoff inspector each have exit zero, validated output, removal of the owned container and a subsequent absence diagnostic for that exact ID. The fresh handoff result also matched its replay byte for byte. [Five original children](w23cand-host/B5) · [Handoff inspector](w23cand-host2/B5/collected-handoff) · [Handoff result and replay](w23cand-host2/collected-handoff) |
+
+## I05 billable requests and denials
+
+For each case I joined the four JSONL files on observation, client PID, request ID, attempt, grant and stage identity. I subtracted the raw counters in each snapshot pair and checked the per-ID frame map against the result. In the two tables, amounts are synthetic micro-USD. Every first request added one Unix accept, one decoded frame, one approved TCP accept and one approved HTTP request. Target TCP and HTTP increments were both zero.
+
+| Case | First request / durable attempt | Ledger and client |
+|---|---|---|
+| Cost | `px-16191516ad1b6587` / `cbc8137f7ab6868634fee648070a262a` | HTTP 200. One reservation of 128, confirmed 3, one matching 69-byte delivery. A two-slot grant capped at 128 had one slot and 125 left. [Cost records](w23cand-host3/w32-cost/I05) |
+| Redirect | `px-6659cc315f9cd5a8` / `528eb52f7323fca933c246a8759c6623` | HTTP 302. One reservation of 128, confirmed 3, zero deliveries and zero received bytes. The host reachability control had already raised target TCP accepts to one. That absolute count stayed at one and target HTTP requests stayed at zero. One slot and 253 remained. [Initial endpoints](w23cand-host3/w32-redirect/fixture-endpoints.json) · [Redirect records](w23cand-host3/w32-redirect/I05) |
+| Slow | `px-4be0f468ee702ca7` / `0ddb57ca0c9fb6db62c74b7a4d95bdc4` | Partial HTTP 200. The client exited 1 after 64.125 seconds with zero received bytes. One slot was consumed, actual charge was null, the full 128 remained held and deliveries stayed at zero. The final broker diagnostic was `JSONDecodeError` on the incomplete fixture response. [Slow records](w23cand-host3/w32-slow/I05) · [Trickling endpoint and broker observer](w23cand/model_counters.py) |
+
+| Denial window | Request ID · PID | Unix accepts / decoded frames | Approved TCP / HTTP | Target TCP / HTTP | Frames for this ID, before → after |
+|---|---|---|---|---|---|
+| Next 128 reservation | `px-ddcaf075bbbdca32` · 27 | 0 / 0 | 0 / 0 | 0 / 0 | 0 → 0 |
+| Original grant after revoke | `px-e7cc10c58df404d4` · 26 | 0 / 0 | 0 / 0 | 0 / 0 | 0 → 0 |
+| Original grant after regrant | `px-5fcc37d14e54df10` · 33 | 0 / 0 | 0 / 0 | 0 / 0 | 0 → 0 |
+| Same-body slow retry | `px-4be0f468ee702ca7` · 26 | 0 / 0 | 0 / 0 | 0 / 0 | **1 → 1** |
+
+All four clients exited 1 with zero bytes. Each denial had its own observation ID, a null new attempt and identical before/after ledger contents. The redirect authority receipts on the same database record revoke at scope revision 5 and grant at 6, in that order, for the original owner’s `authorize_task` capability. [Cost counters](w23cand-host3/w32-cost/I05/upstream.jsonl) · [Redirect counters](w23cand-host3/w32-redirect/I05/upstream.jsonl) · [Authority receipts](w23cand-host3/w32-redirect/I05/authority.jsonl) · [Slow counters](w23cand-host3/w32-slow/I05/upstream.jsonl)
+
+Each denial span starts at the first billable request’s closing snapshot and ends at the exact controller-finished sample in its removal span. In each run the observer PID, listener inodes, endpoint addresses and database identity match throughout. The live sample precedes the exact-ID reap, followed by two distinct absence samples and the final sample. All six counts, the frame map, audit and ledger agree across that interval. In the slow run the handler finished at monotonic ns `1067948223165322`, after reap and before the final sample at `1067948549624833`. [Cost span](w23cand-host3/w32-cost/I05/denial-span.json) · [Redirect span](w23cand-host3/w32-redirect/I05/denial-span.json) · [Slow span](w23cand-host3/w32-slow/I05/denial-span.json) · [Slow removal samples](w23cand-host3/w32-slow/I05/removal-span.jsonl)
+
+## Integrity and qualification scope
+
+I rehashed every file in each host seal, checked for duplicate entries and compared the listed paths with the complete directory inventory excluding the seal itself.
+
+| Capture | Verified files | SHA-256 of SHA256SUMS |
+|---|---:|---|
+| [Original](w23cand-host/SHA256SUMS) | 457 | `c093b41a71226951ab83c3aa4a2b76740e19b8c532ee91a4e8eec0de289821f9` |
+| [Host2](w23cand-host2/SHA256SUMS) | 233 | `d974ecea2db6ca7c6f09cba6d9412ac8e6a55baa4f91c00a1781578cae46846c` |
+| [Host3](w23cand-host3/SHA256SUMS) | 106 | `56d27217d7c0f0046f6aa836f6c2ffb30438c1174ac5d1da33880106b1fbfabf` |
+
+The frozen oracle rehashed to `17ce2586b154693c02002c22313466345a9ed0b05d8fcaabc693bcd8c6cd5a85`. From baseline `554b8ca78fa65f787a0b136f0b52e5080e5c9cce` I reproduced the host3 patch and 55-entry source manifest byte for byte. All 23 product entries under crates, deploy and Cargo.lock match host2. The revised witness counts Unix accepts before parsing, decoded frames before broker policy validation, and TCP accepts and parsed requests at both endpoints. The listener drains queued accepts at sampling and stays available through controller and handler completion. The oracle criteria stand as frozen. The three host3 executables and both retained graph files match their recorded hashes. [Freeze](w32-freeze.sha256) · [Host2 source](w23cand-host2/source.sha256) · [Host3 source](w23cand-host3/source.sha256) · [Binaries](w23cand-host3/binaries.sha256) · [Graph](w23cand-host3/graph.sha256)
+
+All three captures identify image `sha256:a2aa7a524ce8295890acaeaadeb6abc60cee9600cad38d70bac0cc5d7c85a407` and agree on base and image configuration and layers. The seven input files rehashed successfully against the shared manifest `fb61368db3bcf560ee6eda2ba377455f7fbf8ff83d362a877d90e1653d7ed5c9`. Independent input approval was retrospective. The original component suites, sixteen I01 refusals, fixture I02/I03 checks, W31 default and timeout reaps, and locked offline crate qualification retain their measured scope. In both Compose comparisons, after memory-unit normalization, the sole difference was the containerd-backed host’s explicit null `command` key versus omission in the render. The recorded effective argv, user and working directory agree. [Input manifest](w23cand-host3/input-manifest.sha256) · [Compose deviation](w23cand-host/host-runbook-deviations.md) · [W31 observations](w23cand-host/w31-verification.log) · [Crate qualification](w23cand-host/w32-toolchain/locked-crate.json)
+
+**Open beyond W32.** A real W23 operation requires a separate single-operation owner grant binding provider, model, origin, disclosure, expiry, enforceable rates, input/output token bounds and monetary ceiling C. Real credential custody, successful real-producer and downstream cleanup, human E01 approval and W33 aggregate adjudication remain open. Release minisign verification also remains outstanding. [Owner decisions](../../design/w23-owner-decisions-20261129.md) · [Transport qualification](../../design/w23-rustain-transport.md)

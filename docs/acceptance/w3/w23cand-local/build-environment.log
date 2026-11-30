@@ -1,0 +1,19 @@
+w3-integration
+554b8ca78fa65f787a0b136f0b52e5080e5c9cce
+rustc 1.97.0 (2d8144b78 2026-07-07)
+binary: rustc
+commit-hash: 2d8144b7880597b6e6d3dfd63a9a9efae3f533d3
+commit-date: 2026-07-07
+host: x86_64-unknown-linux-gnu
+release: 1.97.0
+LLVM version: 22.1.6
+rustfmt 1.9.0-stable (2d8144b788 2026-07-07)
+Python 3.13.7
+Linux x86_64
+FOUNDRY_SOURCE_COMMIT=554b8ca78fa65f787a0b136f0b52e5080e5c9cce
+CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0 CARGO_NET_OFFLINE=true CARGO_PROFILE_TEST_DEBUG=0 CARGO_PROFILE_DEV_DEBUG=0
+CARGO_TARGET_DIR=<worktree>/target/w31. Each invocation created its own private /tmp/w23-cargo.XXXXXXXX directory using umask 077.
+W31_CASE=fixture-only for fixture.log. No W31 Docker case selected.
+02a86463743879880ed333d39624be58558fdeba847d6b2bf2137ef4aeb4c418  docs/acceptance/w3/w23cand/cargo
+75cfa87da7fbf7ea955ec3bc30e2d9493de14c6b73ff44e0de753bcc4f67fc99  docs/acceptance/w3/w23cand/fmt.py
+9b3c0e0e58ecf3bf9c35dbfaa982fce7325ee3d6e1b2ba1e747551e236e972db  Cargo.lock

@@ -1094,9 +1094,10 @@ impl PackReviewHost {
         validate_intent(intent)?;
         self.check_binding(intent)?;
         #[cfg(feature = "product-pack-pins")]
-        let needs_inspection_output = product_work
-            .as_ref()
-            .is_some_and(|claim| claim.task_kind == foundry_ledger::product::COMMIT_REVIEW_KIND);
+        let needs_inspection_output = offline_task
+            || product_work.as_ref().is_some_and(|claim| {
+                claim.task_kind == foundry_ledger::product::COMMIT_REVIEW_KIND
+            });
         let selected_activation = selected_request.is_some();
         if !selected_activation {
             if self.store.pack_digest() != REVIEW_PACK_DIGEST {
@@ -4254,7 +4255,15 @@ mod tests {
             calls: calls.clone(), reject_admission: false, resume_swap: None,
             accepted_fixture: Some((claim, temp.0.clone(), invoke_preflight)),
         };
-        let mut host = PackReviewHost::with_store(pack_path, NoDispatchExecutor, Box::new(store), None, false).unwrap();
+        let mut host = PackReviewHost::with_store(
+            pack_path,
+            NoDispatchExecutor,
+            Box::new(store),
+            None,
+            false,
+            false,
+        )
+        .unwrap();
         let error = host.continue_accepted_product_hold("session", "operation", chrono::Utc::now()).unwrap_err();
         let expected = if invoke_preflight {
             "snapshot preflight invoked for non-Resume decision"
@@ -4319,15 +4328,22 @@ mod tests {
             let tasks = Arc::new(Mutex::new(Vec::new()));
             let swap = Arc::new(Mutex::new(None));
             let mut host = PackReviewHost::with_store(
-                pack, ResumeExecutor(tasks.clone()),
+                pack,
+                ResumeExecutor(tasks.clone()),
                 Box::new(RecordingReviewStore {
                     inner: store,
                     calls: Arc::new(Mutex::new(Vec::new())),
                     reject_admission: false,
                     resume_swap: Some(swap.clone()),
                     accepted_fixture: None,
-                }), None, false,
-            ).unwrap().with_source_commit("a".repeat(40)).unwrap();
+                }),
+                None,
+                false,
+                false,
+            )
+            .unwrap()
+            .with_source_commit("a".repeat(40))
+            .unwrap();
             let order = "verified-snapshot-resume";
             let intent = ExecutionIntent {
                 order: foundry_exec::OrderId(order.into()), attempt: Attempt(1),

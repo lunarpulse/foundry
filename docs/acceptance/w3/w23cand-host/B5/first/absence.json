@@ -1,0 +1,1 @@
+{"argv": ["/usr/bin/docker", "--host", "unix:///var/run/docker.sock", "container", "inspect", "ae0f5c464f90181aaddcf03f927523fe5acbbe0827cafc971f67eb0565bcfbdf"], "exit": 1, "diagnostic": "Error response from daemon: No such container: ae0f5c464f90181aaddcf03f927523fe5acbbe0827cafc971f67eb0565bcfbdf\n"}

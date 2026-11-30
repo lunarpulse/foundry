@@ -1,0 +1,81 @@
+{
+  "config": {
+    "Cmd": [
+      "-I",
+      "/opt/foundry/worker.py"
+    ],
+    "Entrypoint": [
+      "/usr/bin/python3"
+    ],
+    "Healthcheck": {
+      "Test": [
+        "NONE"
+      ]
+    },
+    "OpenStdin": true,
+    "Tty": false,
+    "User": "65534:65534",
+    "WorkingDir": "/work"
+  },
+  "env_keys": [
+    "PATH"
+  ],
+  "host_config": {
+    "Binds": null,
+    "CapAdd": null,
+    "CapDrop": [
+      "ALL"
+    ],
+    "DeviceRequests": null,
+    "Devices": [],
+    "IpcMode": "private",
+    "LogConfig": {
+      "Config": {},
+      "Type": "none"
+    },
+    "Memory": 536870912,
+    "NetworkMode": "none",
+    "PidMode": "",
+    "PidsLimit": 64,
+    "Privileged": false,
+    "ReadonlyRootfs": true,
+    "SecurityOpt": [
+      "no-new-privileges:true"
+    ],
+    "Tmpfs": {
+      "/work": "rw,nosuid,nodev,size=256m,uid=65534,gid=65534,mode=0700"
+    },
+    "VolumesFrom": null
+  },
+  "id": "711b444e8197db874a5936e141322500e6c5c7953d04e73f7fa43be8ee83e5ad",
+  "image": "sha256:a2aa7a524ce8295890acaeaadeb6abc60cee9600cad38d70bac0cc5d7c85a407",
+  "join": {
+    "container": "711b444e8197db874a5936e141322500e6c5c7953d04e73f7fa43be8ee83e5ad",
+    "epoch": 1,
+    "fence": 1,
+    "image": "sha256:a2aa7a524ce8295890acaeaadeb6abc60cee9600cad38d70bac0cc5d7c85a407",
+    "order": "w31-subject",
+    "render_sha256": "92a98e16c5301aec02b5f61b02ec81b45d2c9c82efef3b231c267f7f6b954c2f",
+    "run": "w3-ecca7a2c45a6b5d97c0f77b87d48a43290e100e3113173409c51f03775c9c550",
+    "source_sha256": "e26421e8baed32d09b537d75dd8cb4b28a80d1d5246974203c580bf0fe2f9f03",
+    "stage": "authorized-producer"
+  },
+  "mounts": [
+    {
+      "Destination": "/run/foundry-model.sock",
+      "Mode": "",
+      "Propagation": "rprivate",
+      "RW": false,
+      "Source": "/tmp/foundry-w3-f736eddff3445cca68a0ca60e8cd0154/model.sock",
+      "Type": "bind"
+    }
+  ],
+  "name": "/foundry-w3-be93d850a7b071a657c1e1fb56b012a53800851bc6c482cf",
+  "owner": "be93d850a7b071a657c1e1fb56b012a53800851bc6c482cf",
+  "unset_env": [
+    "PYTHON_SHA256",
+    "LANG",
+    "GPG_KEY",
+    "PYTHON_VERSION"
+  ]
+}
