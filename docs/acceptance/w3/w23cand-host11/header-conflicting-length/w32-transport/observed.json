@@ -1,0 +1,14 @@
+{
+  "case": "w32-transport",
+  "join": {
+    "container": "3a9282e56f09cfd5d6927b898bf8a14afed01d9521a7f7af0726bf2e221311e8",
+    "epoch": 1,
+    "fence": 1,
+    "image": "sha256:a2aa7a524ce8295890acaeaadeb6abc60cee9600cad38d70bac0cc5d7c85a407",
+    "order": "w31-subject",
+    "render_sha256": "f65133f4b46bd5116f0e13573c48ecbad3bc68310cb3423daf28996546b4e09c",
+    "run": "w3-092f05cc182da1a4faafe1cedeee829dec67969f8e544b5b1e890912ecba1010",
+    "source_sha256": "920ee286287989a14cbdd6fce75846b34c9be0082bbbdaec12bca7c310a09de2",
+    "stage": "authorized-producer"
+  }
+}

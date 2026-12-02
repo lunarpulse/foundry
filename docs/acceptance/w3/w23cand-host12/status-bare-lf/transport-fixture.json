@@ -1,0 +1,12 @@
+{
+  "expected_final": "fixture exchange complete",
+  "prompt": "Read fixture.txt with the supplied tool call, then return the fixture answer.",
+  "turns": [
+    {
+      "request_contains": "Read fixture.txt with the supplied tool call, then return the fixture answer.",
+      "status": "raw:200",
+      "response_head": "HTTP/1.1 200 OK\nContent-Length: 176\r\nX-Fixture: final\r\n\r\n",
+      "response_wire": "{\"choices\": [{\"finish_reason\": \"stop\", \"index\": 0, \"message\": {\"content\": \"fixture exchange complete\", \"role\": \"assistant\"}}], \"usage\": {\"input_tokens\": 2, \"output_tokens\": 1}}"
+    }
+  ]
+}

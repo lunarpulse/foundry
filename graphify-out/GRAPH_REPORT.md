@@ -1,18 +1,18 @@
-# Graph Report - foundry-w3-integration  (2026-12-01)
+# Graph Report - foundry-w3-integration  (2026-12-02)
 
 ## Corpus Check
-- 988 files · ~811,968 words
+- 5894 files · ~1,361,145 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 509 file(s) not represented in the graph (top: .jsonl 210, .log 162, .toml 56)
-- WARNING: 509 of 1526 files seen (33%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
+- Unclassified: 4493 file(s) not represented in the graph (top: .jsonl 3180, .log 720, .sha256 258)
+- WARNING: 4493 of 10416 files seen (43%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 7774 nodes · 17731 edges · 444 communities (314 shown, 130 thin omitted)
-- Extraction: 87% EXTRACTED · 13% INFERRED · 0% AMBIGUOUS · INFERRED: 2386 edges (avg confidence: 0.8)
+- 7922 nodes · 18041 edges · 475 communities (335 shown, 140 thin omitted)
+- Extraction: 87% EXTRACTED · 13% INFERRED · 0% AMBIGUOUS · INFERRED: 2398 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `554b8ca7`
+- Built from commit: `5174225a`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -20,7 +20,7 @@
 - Communities (333 total, 48 thin omitted)
 - Communities (338 total, 49 thin omitted)
 - w1_isolated_store.rs
-- resolve_session_in
+- foundry-ledger/src/product.rs
 - review_host_live.rs
 - .new_with_root
 - foundry-ledger/src/product.rs
@@ -43,10 +43,10 @@
 - ProductStore
 - vendor/lib.rs
 - tests/graph.rs
-- .publish_named
+- PackReviewHost
 - discord_notifier.rs
 - .try_dispatch_with_product_work
-- .open_internal_with_checkpoint
+- .default
 - main.rs
 - foundry-approval/src/lib.rs
 - foundry-line/tests/b1_product_results.rs
@@ -55,7 +55,7 @@
 - load_pack
 - tuple_durability.rs
 - review_run.rs
-- .load_all
+- .open_internal_with_checkpoint
 - review_host.rs
 - b1-w3-gate1-rubric-v1.md
 - verify_golden_trace.py
@@ -83,7 +83,7 @@
 - lessons.rs
 - lifecycle_durability.rs
 - astra_verify.py
-- aprime_crash.rs
+- engine
 - t29_identity_gate.rs
 - listener.rs
 - .cron
@@ -112,7 +112,7 @@
 - coordinator.rs
 - serve_wiring.rs
 - .execute
-- Log
+- sqlite.rs
 - GraphDriver<'a, L, H, S, C, ES, EL>
 - Executor<'a, L, H, S>
 - host.rs
@@ -148,7 +148,7 @@
 - m51_gate.rs
 - order.rs
 - holds_attempt_budget.rs
-- Receipt
+- synthesis.rs
 - review_hold.rs
 - b1_w7_github_adapter.rs
 - T30 — 내구 실행 그래프: 트랜잭션 소유자 + 장애 주입 표
@@ -160,7 +160,7 @@
 - proxy_cases.py
 - Universal Review Execution Engine
 - load_preset
-- PackReviewHost
+- Log
 - .attempt
 - .run
 - post
@@ -171,12 +171,12 @@
 - w31/witness.py
 - W23 candidate host adjudication · 30 November 2026 run
 - foundry-harness-cli/src/lib.rs
-- FixtureClock
-- read_emit
+- .cron
+- .command_digest_for
 - scope_http.rs
 - audit_precision.rs
 - verify_wiring.py
-- B1 W5 Gate2 evidence
+- integration_eval.rs
 - CastingLedger
 - deploy_profile.rs
 - order_state_machine.rs
@@ -223,64 +223,64 @@
 - Graph Report - foundry-w2-integration  (2026-11-25)
 - t60g_stress_linearization.rs
 - readjudicate.rs
-- b1_scope.rs
+- b2_w1_product_open.rs
 - t60f_reader_regressions.rs
 - main
 - fake_noop.rs
 - router.rs
-- SqliteIntentLog
-- review_hold_http.rs
+- watch_cmd
+- src/graph.rs
 - Foundry B1 해결 및 종결 계획
 - approve_v2.rs
-- worker.py
+- subprocess
 - 3. Pack data model
 - 3. Pack data model
 - W20–W22 reconstruction and adjudication handoff
 - subject_access_query
 - g13_activation.rs
-- OrchestrationLog
-- aprime_crash.rs
+- event_json.rs
+- read_emit
 - b2_w1_runtime.rs
 - .new
 - selected_review_races.py
 - main
 - t58w_crash_injection.rs
 - StreamRuntime
-- line.rs
-- Emits
+- W23 broker usage translation · independent adjudication 8
+- .load_all
 - review_regressions.rs
 - FaultInjector
-- launcher.py
+- dispatch.rs
 - github_product_publisher.rs
 - VENDORED — MAOS crates (vendor-in, git dependency = 0)
 - 7. Artifact and document semantics
 - 7. Artifact and document semantics
-- dprime_identity.rs
+- Unused
 - 3. 제안 결정과 이유
-- FileRegistryPublishAdapter
+- .row_hash_at
 - t44b_runtime_boundary.rs
 - .publish_blocking
 - b1_scope_http.rs
 - w23cand-handoff.md
-- emit.rs
+- ApprovalLedgerAdapter
 - budget.rs
 - approve.rs
 - child.py
 - w2/verify.py
 - observe.py
-- die.py
+- broker_usage_check.py
 - Foundry
 - W30 제품 실행 격리 경계
 - Round82 — ADDENDUM79 final implementation evidence (parent verification pending)
 - Scoped W1 acceptance
 - foundry-domain
-- registered_product_approval_route_consumes_genuine_result_and_replays_exact_receipt
+- BundleStore
 - CountAccepts
-- integration_eval.rs
-- watch.rs
+- FixtureClock
+- executor_failures.rs
 - audit_fixture_rows
 - state
-- Intents
+- dprime_identity.rs
 - FakeHost
 - w31/verify.py
 - T33-B Die stage execution and evidence
@@ -289,15 +289,15 @@
 - W1 decision and pre-observation oracle, 22 November 2026
 - W2 slice adjudication, 25 November 2026
 - AuditError
-- .command_digest_for
+- b1_scope.rs
 - b1_publish_cli_default.rs
 - Phases
-- b2_w1_product_open.rs
-- transport_check.py
-- Host
-- Outcomes
-- Ack
-- Host
+- t49b_e2e.rs
+- UnixDouble
+- W23 broker usage translation · independent adjudication 7
+- review_hold_http.rs
+- foundry-ledger/tests/b1_product_results.rs
+- W23 broker usage translation · independent adjudication 4
 - MemoryOutcomeStore
 - LegacyHost
 - host_case.py
@@ -305,28 +305,29 @@
 - Verification and custody
 - W31 handoff · 26 November 2026
 - nothing
-- .with_review_host
-- BundleStore
+- W23 stock rustain transport decision
+- ports_contract.rs
 - B1 W3 recovery — executable acceptance handoff
-- DieLedger
+- W23 candidate host re-measurement
 - B1 W6a integrated closure evidence
-- MemoryCounterLog
-- Sink
-- DeniedAttempts
+- W23 broker usage translation · independent adjudication 5
+- LoopbackDouble
+- b1-w3-acceptance-evidence.md
 - LimitedAttempts
-- ProductSession
+- Emits
+- casting.rs
 - 최종 소스 실행 기록
 - Code-change-v1 reconstruction contract
-- TenantBindingPhaseARefusal
+- W23 broker usage translation · independent adjudication 9
 - foundry_ledger::ProductApprovalReceipt
 - error.rs
 - foundry-line/src/lib.rs
 - DispatchResult
-- ReviewWorkClaim
-- product_service.rs
+- line.rs
+- Ack
 - refusal.rs
-- model-client.py
-- executor_failures.rs
+- broker.py
+- ProductWorkClaim
 - W23 설계 소유자 결정 기록 (2026-11-29)
 - w31-oracle.md
 - w3/oracle.md
@@ -338,11 +339,11 @@
 - lens-confirm.md
 - GOLDEN_TRACE.md
 - review_run_gate.rs
-- t30_scope_gate.rs
+- W23 broker usage translation · independent adjudication 12
 - B1 W3 Product Result Package Contract — v3 FROZEN FOR W3 IMPLEMENTATION
 - B1 W4 Gate1 — Durable External Publish — Evidence
-- .approve_product
-- g1_journal_bytes_identical_direct_vs_engine
+- foundry-approval/src/product.rs
+- HumanRevokingContinuation
 - B1 W3 인수 및 W4 전환 계획
 - B1 W3 Gate0 evidence inventory — parent disposition
 - Stream
@@ -352,20 +353,21 @@
 - B1 W7 Phase 1 (G1–G5) Rubric v1 — FROZEN DRAFT (pending user approval)
 - B2 인수 매트릭스 — W0 작업 초안
 - .create_product_pin_store
-- FastHasher
+- launcher.py
 - t32_jira_intake.rs
 - W23 candidate host measurements
 - B2 제품 실행·다중 팩·격리 구현 계획 v0 (검토 전 초안)
-- b1-w3-acceptance-evidence.md
+- emit.rs
 - B1 W3 Gate3 — 계획·루브릭 v1 (동결 대기 초안)
 - B2 W0 A01 S1-to-review bridge — DRAFT, BLOCKED
 - B2 W0 수렴 후보 — DRAFT, 미동결
-- SqliteTupleStore
+- W23 broker usage translation · independent adjudication 11
 - B1 W3 Gate2 — 계획·루브릭 v1 (동결 대기 초안)
 - W5 Gate1 Evidence — 감사 원천 연결·이벤트 불변 source scope (2026-10-24)
 - B1 W7 — Real GitHub Verification Plan (v0 DRAFT — pre-review, not frozen)
+- Sink
 - src/lifecycle.rs
-- Gate3 — crash/ambiguous-recovery/migration/isolation wave (2026-10-23/24)
+- B1 W5 Gate2 evidence
 - B2 W0 A01 success bridge — DRAFT candidate, BLOCKED
 - TraceCapture
 - Log
@@ -384,25 +386,55 @@
 - Intents
 - rehydrate
 - eval_condition_checked
+- .publish_named
 - 의사결정 제안 (전부 DRAFT)
 - plain_pack_loads_routes_and_runs_alongside_the_golden_pack_in_one_binary
-- Round83 — ADDENDUM80 final implementation evidence (parent verification pending)
+- g1_journal_bytes_identical_direct_vs_engine
 - Host
 - read_binding_row
-- Gate2 — consumer/root/integrity bundle (2026-10-23)
+- W23 broker usage translation · independent adjudication 10
 - t5-fix4.sh
-- handoff_manifest_digest
+- policy_http.rs
+- t26_promotion_paths.rs
+- W23 candidate · final W32 adjudication
+- t30_scope_gate.rs
 - Sink
 - fake-die.sh
 - unauthenticated_approval_is_refused
 - b1-product-result-v3-freeze-request.md
-- OrchError
+- W23 candidate and W32 inert qualification handoff
 - main
-- ADDENDUM81 final batch reconciliation
+- W23 candidate and W32 independent re-adjudication
+- Gate3 — crash/ambiguous-recovery/migration/isolation wave (2026-10-23/24)
 - MockTransport
 - ResponseSpec
-- review_tuples
+- W23 broker usage translation · independent adjudication 6
+- run_scale_preset
 - workdir_path
+- Round 67 — implementer-run Gate1 producer and continuation evidence (not parent-certified)
+- Round83 — ADDENDUM80 final implementation evidence (parent verification pending)
+- Intents
+- FileRegistryPublishAdapter
+- b1_auth_http.rs
+- Gate2 — consumer/root/integrity bundle (2026-10-23)
+- SqliteIntentLog
+- DieLedger
+- Host
+- Outcomes
+- Host
+- ProductContinuationExecutor
+- dispatch_product_tick
+- sanitize_event_repr
+- TenantBindingPhaseARefusal
+- DeniedAttempts
+- Sink
+- MemoryCounterLog
+- NoBundles
+- Gate
+- LocalReconciler
+- DigestGate
+- Probe
+- .run
 
 ## God Nodes (most connected - your core abstractions)
 1. `Communities (333 total, 48 thin omitted)` - 246 edges
@@ -419,19 +451,19 @@
 ## Surprising Connections (you probably didn't know these)
 - `Final per-gap status` --references--> `v1_maintenance_migration_is_explicit_atomic_and_quarantines_unknown_orders()`  [EXTRACTED]
   .hermes/plans/b1-w3-acceptance-evidence.md → crates/foundry-ledger/tests/b1_scope.rs
+- `counted_exchange()` --calls--> `exchange()`  [INFERRED]
+  docs/acceptance/w3/w23cand/model_counters.py → deploy/broker.py
+- `Current ADDENDUM68 row mapping` --references--> `require_requested_source_in()`  [EXTRACTED]
+  .hermes/plans/b1-w3-acceptance-evidence.md → crates/foundry-ledger/src/product/result.rs
 - `Gate1 source/assertion map` --references--> `result_coordinates_use_checked_persisted_widths()`  [EXTRACTED]
   .hermes/plans/b1-w3-acceptance-evidence.md → crates/foundry-ledger/src/product/result.rs
 - `Gate1 source/assertion map` --references--> `genuine_host_done()`  [EXTRACTED]
   .hermes/plans/b1-w3-acceptance-evidence.md → crates/foundry-line/tests/support/product_result_fixture.rs
-- `Rubric map` --references--> `w5_y4_real_intake_consumer_acks_then_leaves_arbitrary_body_unsupported()`  [EXTRACTED]
-  .hermes/plans/b1-w5-gate2-evidence.md → crates/foundry-watch/tests/b1_intake_durability.rs
-- `observed()` --calls--> `command()`  [INFERRED]
-  docs/acceptance/w3/w31/witness.py → deploy/launcher.py
 
 ## Import Cycles
 - None detected.
 
-## Communities (444 total, 130 thin omitted)
+## Communities (475 total, 140 thin omitted)
 
 ### Community 0 - "Communities (333 total, 48 thin omitted)"
 Cohesion: 0.01
@@ -443,27 +475,27 @@ Nodes (245): Communities (338 total, 49 thin omitted), Community 0 - "Community 
 
 ### Community 2 - "w1_isolated_store.rs"
 Cohesion: 0.06
-Nodes (131): delivery_version_digest(), Dir, fixture(), github_delivery_id(), isolated_test_path(), text(), w1_private_atomic_rollback_and_claim(), product_intake_refuses_admission_without_provisioned_service_scope() (+123 more)
+Nodes (127): drain_admissions(), delivery_version_digest(), github_delivery_id(), product_intake_refuses_admission_without_provisioned_service_scope(), root(), consumer_retries_ack_after_durable_admission_without_duplicate_order(), durable_claim_fails_closed_after_source_rebind_and_lease_expiry(), durable_claim_has_single_connection_winner_and_reopen_reclaims_stale_proof() (+119 more)
 
-### Community 3 - "resolve_session_in"
-Cohesion: 0.10
-Nodes (45): ProductStore, common(), concealed_latest_and_revoke_fail_closed_without_writes(), decode_receipt(), decode_request(), encode_receipt(), encode_request(), frame() (+37 more)
+### Community 3 - "foundry-ledger/src/product.rs"
+Cohesion: 0.03
+Nodes (141): a01_contract_error(), a01_hold_review_in(), A01AcceptedProducerOutput, A01AuthorizeTaskRequest, A01BridgePermissionRef, A01FileIdentity, A01ProducerError, A01ProducerReservation (+133 more)
 
 ### Community 4 - "review_host_live.rs"
-Cohesion: 0.09
-Nodes (77): durable_review_run(), order_sanity(), OwnerPolicy, port_error_taxonomy(), cold_serve_resolves_holds_and_unavailable_resume_returns_500_without_consuming(), aborted_run_keeps_completed_stages_and_counters_and_retries_in_a_new_namespace(), accepted_result_recovers_idempotently_without_reexecution(), ambiguous_running_activation_requires_a_newer_epoch_before_replacement() (+69 more)
+Cohesion: 0.15
+Nodes (59): aborted_run_keeps_completed_stages_and_counters_and_retries_in_a_new_namespace(), accepted_result_recovers_idempotently_without_reexecution(), ambiguous_running_activation_requires_a_newer_epoch_before_replacement(), b2_w1_snapshot_missing_resume_characterization(), b2_w1_snapshot_resume_characterization(), b2_w1_snapshot_tampered_resume_characterization(), bad_plan_reaches_hold_and_never_passes_without_human(), commit_fail_and_abort_are_inherited_by_the_next_activation() (+51 more)
 
 ### Community 5 - ".new_with_root"
-Cohesion: 0.18
-Nodes (23): sizing_digest(), ApprovalLedgerAdapter, mkorder(), rejected_sizing_blocks_epic_spawn(), scale3_sizing_to_four_ticket_epic_end_to_end(), scale3_ticket_firewall_holds(), sizing_selection_paths_for_all_scales(), sizing_to_gate() (+15 more)
+Cohesion: 0.24
+Nodes (16): sizing_digest(), autonomous_to_gate(), mkorder(), review_tuples(), ReviewTuples, ship_ticket(), t61_advance_to_gate_entry_point(), t61_duplicate_dispatch_refusal_recorded() (+8 more)
 
 ### Community 6 - "foundry-ledger/src/product.rs"
-Cohesion: 0.03
-Nodes (168): a01_binding_exact_schema_delta_is_marked_only(), a01_binding_foundation_connection_observations(), a01_binding_foundation_history_census(), a01_binding_foundation_tuple_only_reopens(), a01_binding_initialization_is_atomic(), a01_binding_input_forms_and_nulls_deny_on_fresh_and_reopen(), a01_binding_multirow_denial_preserves_committed_evidence(), a01_binding_probe_distinguishes_abort_from_rollback() (+160 more)
+Cohesion: 0.06
+Nodes (88): a01_binding_exact_schema_delta_is_marked_only(), a01_binding_foundation_connection_observations(), a01_binding_foundation_history_census(), a01_binding_foundation_tuple_only_reopens(), a01_binding_initialization_is_atomic(), a01_binding_input_forms_and_nulls_deny_on_fresh_and_reopen(), a01_binding_multirow_denial_preserves_committed_evidence(), a01_binding_probe_distinguishes_abort_from_rollback() (+80 more)
 
 ### Community 7 - "review.rs"
 Cohesion: 0.05
-Nodes (63): authorized_worker(), record_inspection_transition(), ActiveRunBinding, ancestor_replacement_after_directory_pin_reads_only_pinned_original(), append_hold_outcome_in(), artifact_pack_digest_in(), artifact_record_in(), artifact_root_identity() (+55 more)
+Nodes (51): append_execution_transition(), CommitReviewRequest, CommitReviewWork, record_failed_inspection(), record_inspection_transition(), SelectedReviewHold, ActiveRunBinding, ancestor_replacement_after_directory_pin_reads_only_pinned_original() (+43 more)
 
 ### Community 8 - "github_rest.rs"
 Cohesion: 0.16
@@ -478,8 +510,8 @@ Cohesion: 0.08
 Nodes (15): advance_epoch(), charge_review_budget(), check_hold_expectation(), CompletingExecutor, encode_continuation_snapshot(), ensure_active(), ensure_active_stage_run(), ensure_new_stage_sequence() (+7 more)
 
 ### Community 11 - "result.rs"
-Cohesion: 0.04
-Nodes (71): Current ADDENDUM68 row mapping, Gate1 source/assertion map, Round70 command results, Round70 inventory and retained evidence, Round 70 — ADDENDUM68 charge-at-start and current validation, ApprovalChildIntentV1, ApprovalChildManifestV1, child_approves_exact_genuine_result_with_issued_human_session() (+63 more)
+Cohesion: 0.05
+Nodes (53): Gate1 source/assertion map, ApprovalChildIntentV1, ApprovalChildManifestV1, child_approves_exact_genuine_result_with_issued_human_session(), child_pauses_at_selected_real_product_approval_boundary(), child_pauses_at_selected_real_result_finalizer_boundary(), ChildApprovalManifestV1, ChildManifestV1 (+45 more)
 
 ### Community 12 - "b2_a01_harness_live.rs"
 Cohesion: 0.11
@@ -499,19 +531,19 @@ Nodes (70): bundled_pubkey_matches_dev_seed_when_not_overridden(), dev_seed(), f
 
 ### Community 16 - "evidence"
 Cohesion: 0.10
-Nodes (63): admission(), admission_check_for_request(), append(), auth_error(), authority(), authorize(), canonical(), claim() (+55 more)
+Nodes (61): admission(), admission_check_for_request(), append(), authority(), authorize(), bound_digest(), canonical(), claim() (+53 more)
 
 ### Community 17 - "intake.rs"
 Cohesion: 0.05
-Nodes (61): owned_producer(), Creator, LiveArgs, nonce(), run(), FixedProductClock, GhIssue, GhLabel (+53 more)
+Nodes (60): owned_producer(), Creator, LiveArgs, nonce(), run(), FixedProductClock, GhIssue, GhLabel (+52 more)
 
 ### Community 18 - "a01_isolated_store.rs"
-Cohesion: 0.15
-Nodes (55): a01_read_header(), configure_a01_connection(), a01_binding_foundation_create_and_reopen_are_equivalent(), a01_binding_foundation_reopen_rejects_enforcement_tamper_without_repair(), a01_create_and_reopen_reject_each_sidecar_without_mutation(), a01_create_rejects_existing_invalid_symlink_and_dangling_paths_without_mutation(), a01_failure_diagnostics_are_sanitized(), a01_foreign_claim_three_way_guard_precedence() (+47 more)
+Cohesion: 0.16
+Nodes (53): a01_binding_foundation_create_and_reopen_are_equivalent(), a01_binding_foundation_reopen_rejects_enforcement_tamper_without_repair(), a01_create_and_reopen_reject_each_sidecar_without_mutation(), a01_create_rejects_existing_invalid_symlink_and_dangling_paths_without_mutation(), a01_failure_diagnostics_are_sanitized(), a01_foreign_claim_three_way_guard_precedence(), a01_fresh_create_preserves_product_review_and_result_contracts(), a01_host_claim_and_review_admission_guards_are_nonvacuous_on_create_and_reopen() (+45 more)
 
 ### Community 19 - "foundry-ledger/src/replay.rs"
-Cohesion: 0.07
-Nodes (39): apply_transition(), decode_event(), decode_for_consistency(), display_roundtrip_covers_all_states(), duplicate_seq_is_detected(), event_attempt(), external_for(), extract_quoted() (+31 more)
+Cohesion: 0.14
+Nodes (23): apply_transition(), decode_event(), decode_for_consistency(), display_roundtrip_covers_all_states(), duplicate_seq_is_detected(), event_attempt(), external_for(), extract_quoted() (+15 more)
 
 ### Community 20 - "host_durability.rs"
 Cohesion: 0.09
@@ -526,20 +558,16 @@ Cohesion: 0.18
 Nodes (19): BundleError, BundleProfile, BundleStoreSnapshot, CandidateBundle, consumption_time_reverification_catches_drift(), DependencyPins, digest_covers_every_behavior_shaping_byte(), h() (+11 more)
 
 ### Community 23 - "ProductStore"
-Cohesion: 0.05
-Nodes (15): canonical_scope_identity(), insert_initial_scope_grant(), insert_scope_source(), is_sha256_hex(), issue_product_grant_in(), ProductStore, scope_enforced_in(), scoped_audit_sources_in() (+7 more)
+Cohesion: 0.03
+Nodes (38): append_p2_transition(), approval_result_in(), append_hold_outcome_in(), event_to_json(), OrderEvent, v2_hash_payload(), admit_order_in(), append_state() (+30 more)
 
 ### Community 24 - "vendor/lib.rs"
 Cohesion: 0.05
-Nodes (32): AuditCategory, AuditEntry, AuditError, AuditFilter, DatnameBindingDecision, default_journal_path_falls_through_to_home_when_xdg_unset(), default_journal_path_falls_through_to_xdg(), default_journal_path_last_resort_var_lib() (+24 more)
+Nodes (33): AuditCategory, AuditEntry, AuditError, AuditFilter, DatnameBindingDecision, default_journal_path_falls_through_to_home_when_xdg_unset(), default_journal_path_falls_through_to_xdg(), default_journal_path_last_resort_var_lib() (+25 more)
 
 ### Community 25 - "tests/graph.rs"
-Cohesion: 0.11
-Nodes (45): emit_once(), b2c_bound_redrive_recovery_does_not_dispatch_another_activation(), b2c_bump(), b2c_each_bump_action_is_recorded_and_replayed_in_order(), b2c_emit_recovery_preserves_original_branch_and_completion_order(), b2c_legacy_host_history_fails_closed_when_activation_is_ambiguous(), b2c_outcome_fixture_latest_observes_committed_bindings(), b2c_pending_restore_selects_the_original_route_branch() (+37 more)
-
-### Community 26 - ".publish_named"
-Cohesion: 0.29
-Nodes (4): host_key(), key_json(), receipt(), SqliteReviewSink
+Cohesion: 0.17
+Nodes (23): b2c_bump(), b2c_each_bump_action_is_recorded_and_replayed_in_order(), b2c_emit_recovery_preserves_original_branch_and_completion_order(), b2c_legacy_host_history_fails_closed_when_activation_is_ambiguous(), b2c_pending_restore_selects_the_original_route_branch(), b2c_rejects_under_over_and_duplicate_pending_bumps_before_effects(), b2c_restore_never_reuses_a_completion_from_an_earlier_visit(), b2c_route() (+15 more)
 
 ### Community 27 - "discord_notifier.rs"
 Cohesion: 0.06
@@ -547,15 +575,15 @@ Nodes (29): absent_env_is_disabled_not_error(), ClientState, configured_env_is_l
 
 ### Community 28 - ".try_dispatch_with_product_work"
 Cohesion: 0.07
-Nodes (7): Box<T>, manifest_evidence(), new_hold_id(), RecordingReviewStore, redrive_session_key(), session_output_valid(), validate_tuple_seal()
+Nodes (6): Box<T>, manifest_evidence(), RecordingReviewStore, redrive_session_key(), session_output_valid(), validate_tuple_seal()
 
-### Community 29 - ".open_internal_with_checkpoint"
-Cohesion: 0.07
-Nodes (20): configure_migrated_writer(), is_migrated(), ProductStore, trigger(), initialize_fresh_v3(), validate_product_v4_connection(), validate_v3_connection(), a01_initialization_checkpoint() (+12 more)
+### Community 29 - ".default"
+Cohesion: 0.22
+Nodes (20): emit_once(), b2c_bound_redrive_recovery_does_not_dispatch_another_activation(), b3a_die_graph_w2_restart_uses_pack_continuation_and_complete_host_receipt(), b3a_die_worker_errors_reach_graph_fault_and_retry_never_repeats_work(), b3a_fixture_uses_configured_temp_directory(), duplicate_emit_returns_same_receipt_without_publishing_twice(), fixture_pack_dispatches_to_route_and_route_emits(), graph_w3_and_w4_resume_without_republishing() (+12 more)
 
 ### Community 30 - "main.rs"
-Cohesion: 0.06
-Nodes (61): AcceptedDispatch, AnyHarness, approve(), build_line(), check(), claimed_rejects_unavailable_producer(), Cli, Cmd (+53 more)
+Cohesion: 0.08
+Nodes (47): AcceptedDispatch, Cmd, corpus_cmd(), dispatch(), dispatch_review(), doctor_cmd(), DryRunPublisher, EnvSecretProvider (+39 more)
 
 ### Community 31 - "foundry-approval/src/lib.rs"
 Cohesion: 0.12
@@ -582,16 +610,16 @@ Cohesion: 0.06
 Nodes (20): new_receipt(), assert_stale_write_isolated(), consume(), DiskEpochGate, drive(), epoch_gate_active_epoch_is_monotonic_across_restart_and_failed_writes(), epoch_gate_stale_ref_write_is_isolated_independently_of_response_rejection(), epoch_gate_stale_session_write_is_isolated_independently_of_response_rejection() (+12 more)
 
 ### Community 37 - "review_run.rs"
-Cohesion: 0.05
-Nodes (40): DurableReviewRun, HeldOutcome, ReviewAcceptedHold, ReviewAdmission, ReviewAdmissionRequest, ReviewBinaryProvenance, ReviewContinuationBinding, ReviewContinuationCompletion (+32 more)
+Cohesion: 0.04
+Nodes (42): DurableReviewRun, HeldOutcome, ReviewAcceptedHold, ReviewAdmission, ReviewAdmissionRequest, ReviewBinaryProvenance, ReviewContinuationBinding, ReviewContinuationCompletion (+34 more)
 
-### Community 38 - ".load_all"
-Cohesion: 0.15
-Nodes (9): corpus_attempts(), CorpusManifest, CostFields, foundry_sha(), manifest_for(), target_of(), manifest_roundtrips_and_loads(), wants_manifest() (+1 more)
+### Community 38 - ".open_internal_with_checkpoint"
+Cohesion: 0.09
+Nodes (23): configure_migrated_writer(), is_migrated(), ProductStore, trigger(), initialize_fresh_v3(), a01_initialization_checkpoint(), create_product_publish_schema(), initialize_a01_binding_foundation_in() (+15 more)
 
 ### Community 39 - "review_host.rs"
-Cohesion: 0.11
-Nodes (27): accept_output(), alternate_non_resume_claim_after_successful_preflight_is_rejected(), alternate_resume_claim_without_preflight_is_rejected(), assert_alternate_claim_preflight_rejected(), BinaryProvenance, ensure_column(), hold_cas_does_not_overwrite_a_competing_snapshot(), host_port_packerr() (+19 more)
+Cohesion: 0.09
+Nodes (29): accept_output(), alternate_non_resume_claim_after_successful_preflight_is_rejected(), alternate_resume_claim_without_preflight_is_rejected(), assert_alternate_claim_preflight_rejected(), BinaryProvenance, ensure_column(), hold_cas_does_not_overwrite_a_competing_snapshot(), host_port_packerr() (+21 more)
 
 ### Community 40 - "b1-w3-gate1-rubric-v1.md"
 Cohesion: 0.05
@@ -602,8 +630,8 @@ Cohesion: 0.07
 Nodes (32): active_categories(), _all_paths_bump(), apply_do(), atom(), check_grammar(), contract_checks(), contract_negative_controls(), evaluate() (+24 more)
 
 ### Community 42 - "b1_service_review.rs"
-Cohesion: 0.14
-Nodes (27): append_waiting(), BoundaryClock, committed_stage_crash_reopens_as_recovery_required_without_reexecution(), config(), continuation_state(), ContinuationState, CountingContinuation, expected_hold() (+19 more)
+Cohesion: 0.16
+Nodes (26): append_waiting(), BoundaryClock, committed_stage_crash_reopens_as_recovery_required_without_reexecution(), config(), continuation_state(), ContinuationState, CountingContinuation, expected_hold() (+18 more)
 
 ### Community 43 - "b1_product_result_processes.rs"
 Cohesion: 0.14
@@ -622,28 +650,28 @@ Cohesion: 0.13
 Nodes (13): CastContainerSpec, every_request_is_attributable(), ModelProxy, normalize_origin(), ProviderEndpoint, proxy(), ProxyError, ProxyResponse (+5 more)
 
 ### Community 47 - "graph_durability.rs"
-Cohesion: 0.17
-Nodes (27): b2c_disk_log_isolates_orders_with_the_same_run(), b3a_fixture_uses_configured_temp_directory(), b4_amended_hold_resumes_from_durable_destination(), b4_crash_after_open_restores_same_hold_entry(), b4_graph_forwards_attempt_gate_to_dispatch_and_redrive(), b4_pending_hold_restart_preserves_host_activation(), completed_route_restores_to_next_node_without_rebumping(), counter_log_keeps_runs_isolated_across_driver_restarts() (+19 more)
+Cohesion: 0.18
+Nodes (26): b2c_disk_log_isolates_orders_with_the_same_run(), b3a_fixture_uses_configured_temp_directory(), b4_amended_hold_resumes_from_durable_destination(), b4_crash_after_open_restores_same_hold_entry(), b4_graph_forwards_attempt_gate_to_dispatch_and_redrive(), b4_pending_hold_restart_preserves_host_activation(), completed_route_restores_to_next_node_without_rebumping(), counter_log_keeps_runs_isolated_across_driver_restarts() (+18 more)
 
 ### Community 48 - ".with_product_store"
-Cohesion: 0.16
-Nodes (26): accepted_commit_fail_and_abort_finalize_without_dispatching_another_stage(), accepted_commit_pass_finalizes_without_dispatching_another_stage(), AcceptedPackSnapshotFixture, admit_local_delivery(), append_waiting_lifecycle(), assert_activation_authority_is_the_live_service_snapshot(), CountingHoldExecutor, CountingPublisher (+18 more)
+Cohesion: 0.18
+Nodes (25): accepted_commit_fail_and_abort_finalize_without_dispatching_another_stage(), accepted_commit_pass_finalizes_without_dispatching_another_stage(), AcceptedPackSnapshotFixture, admit_local_delivery(), append_waiting_lifecycle(), assert_activation_authority_is_the_live_service_snapshot(), CountingHoldExecutor, CountingPublisher (+17 more)
 
 ### Community 49 - "foundry-workflow/src/lib.rs"
-Cohesion: 0.19
-Nodes (26): ApprovalLedgerHook, Budget, budget_exhaustion_latches_with_single_stop_record(), current_attempt_of(), destination_drift_rolls_back_and_latches_with_cause(), dispatch_requires_lock(), domain_refusal_leaves_state_untouched(), EngineError (+18 more)
+Cohesion: 0.18
+Nodes (27): ApprovalLedgerHook, Budget, budget_exhaustion_latches_with_single_stop_record(), current_attempt_of(), destination_drift_rolls_back_and_latches_with_cause(), dispatch_requires_lock(), domain_refusal_leaves_state_untouched(), EngineError (+19 more)
 
 ### Community 50 - "audit_report.rs"
 Cohesion: 0.12
 Nodes (33): append(), AuditMetrics, AuditReport, CastingFacts, chain_hash_prefix(), compute_metrics(), content_digest(), deterministic_recompute() (+25 more)
 
 ### Community 51 - ".pts"
-Cohesion: 0.09
-Nodes (36): admission_is_atomic_under_contention(), admission_without_explicit_limit_fails_closed(), Amount, BudgetError, BudgetEvent, BudgetLedger, cancel_request_is_not_confirmation(), cancel_vs_promotion_linearized() (+28 more)
+Cohesion: 0.17
+Nodes (18): admission_is_atomic_under_contention(), admission_without_explicit_limit_fails_closed(), Amount, BudgetError, BudgetEvent, BudgetLedger, cancel_request_is_not_confirmation(), cancel_vs_promotion_linearized() (+10 more)
 
 ### Community 52 - "temp_dir"
-Cohesion: 0.17
-Nodes (25): t61_kill9_mid_append_rolls_back(), product_bootstrap_cli_reads_bounded_credentials_from_stdin_under_isolated_home(), duplicate_legacy_activation_tokens_are_reported_without_deleting_rows(), standalone_open_refuses_product_contract_before_creating_legacy_tables(), default_binary_rejects_test_flag_before_opening_database(), die_env_is_allowlisted(), executable_script(), fake_harness_records_calls_and_succeeds() (+17 more)
+Cohesion: 0.20
+Nodes (23): t61_kill9_mid_append_rolls_back(), product_bootstrap_cli_reads_bounded_credentials_from_stdin_under_isolated_home(), default_binary_rejects_test_flag_before_opening_database(), die_env_is_allowlisted(), executable_script(), fake_harness_records_calls_and_succeeds(), fake_harness_scripted_failures_are_retryable(), fix_context_is_forwarded_as_cli_flag() (+15 more)
 
 ### Community 53 - "product_result_fixture.rs"
 Cohesion: 0.08
@@ -654,8 +682,8 @@ Cohesion: 0.06
 Nodes (32): 0.1 InspectionFailed 실제 전이 (order.rs 283–294, MAX_ATTEMPTS=3), 0.2 기존 검사 커밋 3경로 (전환 대상+회귀), 0.3 인프라 제약·원본 고정, 0. 측정된 기반 (불변 사실 — r2/r3 실측 확정), 1. 계층 분리, 2.1 핵심 구조 — 액션 그래프 = 상태 머신(데이터), 2.2 표현력 실증 — BMad 전 라우팅의 데이터 재현, 2.3 조건식 (r3-MAJOR-3 완전 문법) (+24 more)
 
 ### Community 55 - "foundry-orch/src/lib.rs"
-Cohesion: 0.21
-Nodes (24): chain_appends_and_verifies(), concurrent_declarations_stay_unique(), cross_plan_overwrite_cycle_rejected(), cycle_rejected(), failed_validation_leaves_log_usable(), find_cycle(), missing_predecessor_rejected(), mixed_refusal_reopen_and_tamper() (+16 more)
+Cohesion: 0.10
+Nodes (34): chain_appends_and_verifies(), concurrent_declarations_stay_unique(), cross_plan_overwrite_cycle_rejected(), cycle_rejected(), failed_validation_leaves_log_usable(), field(), find_cycle(), handoff_manifest_digest() (+26 more)
 
 ### Community 56 - "executor.rs"
 Cohesion: 0.10
@@ -666,20 +694,20 @@ Cohesion: 0.20
 Nodes (21): lifecycle_and_new_order_controls(), assert_state_and_schema_unchanged(), approve_y(), assert_atomic_activation_write_set(), p03_product_store_admission_commit_wins_real_api_contention(), p03_product_store_selection_commit_wins_real_api_contention(), p03_standalone_attempt_then_claim_reassignment_reopens_and_retries_atomically(), p03_standalone_selected_admission_fails_closed_without_a_pin() (+13 more)
 
 ### Community 58 - "frozen_policy_graph"
-Cohesion: 0.10
-Nodes (25): g10_transfer_required(), g11a_adaptive_leakage(), g12_insight_evidence_binding(), g13a_resource_accounting(), g13b_control_plane_survival(), g13c_cancellation_semantics(), g14a_audit_completeness(), g17_policy_bypass_impossible() (+17 more)
+Cohesion: 0.12
+Nodes (24): g10_transfer_required(), g11a_adaptive_leakage(), g12_insight_evidence_binding(), g13a_resource_accounting(), g13b_control_plane_survival(), g13c_cancellation_semantics(), g14a_audit_completeness(), g17_policy_bypass_impossible() (+16 more)
 
 ### Community 59 - "retro.rs"
 Cohesion: 0.14
 Nodes (19): CatalogQuery, digest_mismatch_refused(), envelope(), evidence_envelope_inherits_t33_pinning_fields(), EvidenceEnvelope, happy_ingestion_produces_a_supported_proposal(), InsightError, InsightPipeline (+11 more)
 
 ### Community 60 - "b1_product_publish.rs"
-Cohesion: 0.14
-Nodes (25): append_publish_confirmed(), approved_fixture(), ApprovedFixture, close(), closed_merged_reconciles_confirmed(), closed_unmerged_rejected_keeps_pending(), concurrent_settle_during_publisher_call_is_idempotent(), confirmed_is_never_reexecuted() (+17 more)
+Cohesion: 0.17
+Nodes (24): append_publish_confirmed(), approved_fixture(), ApprovedFixture, close(), closed_merged_reconciles_confirmed(), closed_unmerged_rejected_keeps_pending(), concurrent_settle_during_publisher_call_is_idempotent(), confirmed_is_never_reexecuted() (+16 more)
 
 ### Community 61 - "LedgerHook"
 Cohesion: 0.13
-Nodes (13): from_placeholder(), g3_approval_event(), g3_engine(), g3_live_no_grant_is_authorization_refused(), g3_live_valid_grant_applies_and_consumes(), g3_live_wrong_scope_grant_refused(), g3_replay_needs_no_grant(), LedgerHook (+5 more)
+Nodes (12): from_placeholder(), g3_approval_event(), g3_engine(), g3_live_no_grant_is_authorization_refused(), g3_live_valid_grant_applies_and_consumes(), g3_live_wrong_scope_grant_refused(), g3_replay_needs_no_grant(), LedgerHook (+4 more)
 
 ### Community 62 - "skill.rs"
 Cohesion: 0.11
@@ -697,9 +725,9 @@ Nodes (16): all_ports_reopen_after_w1_and_w2_and_bind_the_complete_outcome_once(
 Cohesion: 0.09
 Nodes (26): actions(), _all_paths_bump_a(), assert_empty(), canonical(), decision(), _declared_outputs(), Expr, graph() (+18 more)
 
-### Community 66 - "aprime_crash.rs"
-Cohesion: 0.19
-Nodes (17): aprime_p2_precheck_failure_leaves_no_reservation(), approval_event(), engine(), furnace_order(), Expectation, g16_recovery_path_matches_oracle(), g16_refusal_path_matches_oracle(), g16_success_path_matches_oracle() (+9 more)
+### Community 66 - "engine"
+Cohesion: 0.15
+Nodes (26): aprime_cross_race_fence_refusal(), aprime_p1_crash_after_reserve_recovery_releases(), aprime_p2_precheck_failure_leaves_no_reservation(), aprime_p3_crash_after_begin_apply_fails_closed(), aprime_p4_crash_before_finalize(), aprime_p5_crash_after_finalize_idempotent(), aprime_wired_engine_full_recovery_cycle(), file_approval() (+18 more)
 
 ### Community 67 - "t29_identity_gate.rs"
 Cohesion: 0.29
@@ -714,8 +742,8 @@ Cohesion: 0.16
 Nodes (26): file_journal(), replay_ctx_for(), replay_event(), terminal_commitment(), terminal_commitment_from(), full_cycle_preset_to_shipped_with_cursor_replay(), journal_of(), replay_ctx() (+18 more)
 
 ### Community 70 - "validator.rs"
-Cohesion: 0.15
-Nodes (28): Diagnostic, event_family_from_name(), g3_case0_valid_v3_doc_passes(), g3_case1_waive_declaration_rejected(), g3_case2_unknown_field_rejected(), g3_case3_unresolved_node_ref_rejected(), g3_case4_step_id_contract(), g3_case5_unknown_event_rejected() (+20 more)
+Cohesion: 0.16
+Nodes (27): Diagnostic, event_family_from_name(), g3_case0_valid_v3_doc_passes(), g3_case1_waive_declaration_rejected(), g3_case2_unknown_field_rejected(), g3_case3_unresolved_node_ref_rejected(), g3_case4_step_id_contract(), g3_case5_unknown_event_rejected() (+19 more)
 
 ### Community 71 - "policy_apply.rs"
 Cohesion: 0.20
@@ -723,15 +751,15 @@ Nodes (20): AppliedPolicy, ApplyCommand, ApplyError, candidate_affecting_needs_m
 
 ### Community 72 - "evaluation_protocol.rs"
 Cohesion: 0.13
-Nodes (18): candidate_affecting_proposable_but_m3_routed(), closure_is_transitive_not_shallow(), contamination_attempt_refused(), derive_weights(), direct_self_reference_refused(), EvaluationProtocol, frozen_policy_graph(), holdout_not_addressable_by_synthesis() (+10 more)
+Nodes (19): candidate_affecting_proposable_but_m3_routed(), closure_is_transitive_not_shallow(), contamination_attempt_refused(), derive_weights(), direct_self_reference_refused(), EvaluationProtocol, frozen_policy_graph(), frozen_protocol_v1() (+11 more)
 
 ### Community 73 - "tuple_store.rs"
-Cohesion: 0.16
-Nodes (9): DiskTuples, error(), MemoryTuples, owner(), read(), sync(), TestDir, write() (+1 more)
+Cohesion: 0.12
+Nodes (10): Db, DiskTuples, error(), MemoryTuples, owner(), read(), sync(), TestDir (+2 more)
 
 ### Community 74 - "product_scope.rs"
 Cohesion: 0.08
-Nodes (18): canonical_origin(), create_schema(), ProductCapability, RepositoryIdentity, ScopedAuditEventScope, ScopedAuditSourceSnapshot, ScopedEvidenceSnapshot, ScopedOrderView (+10 more)
+Nodes (17): canonical_origin(), ProductCapability, RepositoryIdentity, ScopedAuditEventScope, ScopedAuditSourceSnapshot, ScopedEvidenceSnapshot, ScopedOrderView, ScopeGrantManifest (+9 more)
 
 ### Community 75 - "jira_intake.rs"
 Cohesion: 0.20
@@ -746,8 +774,8 @@ Cohesion: 0.11
 Nodes (22): canaries(), diagnostics_do_not_echo_canary_prefixes_and_handle_unicode_boundaries(), error_sanitizer_redacts_on_leak(), error_sanitizer_strips_paths(), event_json_scrub_drops_payloads(), find_run(), find_run_ws(), guard_export() (+14 more)
 
 ### Community 78 - "selected_review.rs"
-Cohesion: 0.12
-Nodes (32): execute(), execution_requires_both_credentials_and_fixed_request_shape(), finish_review(), inspector_host(), Operation, produce(), Request, review_collected() (+24 more)
+Cohesion: 0.18
+Nodes (21): build_product_review_host(), Database, decide_hold(), dispatch(), dispatch_bound(), DispatchArgs, hold_host(), intake() (+13 more)
 
 ### Community 79 - "backup.rs"
 Cohesion: 0.20
@@ -758,8 +786,8 @@ Cohesion: 0.17
 Nodes (20): e1_every_legal_transition_matches_destination_and_token(), e2_every_edge_is_realizable_with_destination(), e3_conjunction_guards_are_load_bearing(), e4_forbidden_edges_absent(), e5_deterministic_replay_shape(), e6_digest_covers_schema_version(), e7_guard_violations_are_refused_by_domain(), e8_spurious_edge_is_rejected_by_the_proof() (+12 more)
 
 ### Community 81 - "profile_ext.rs"
-Cohesion: 0.07
-Nodes (28): CastingRun, CastingState, digest_binds_all_inputs(), hex(), inconclusive_not_promotable_even_with_token(), no_skip_paths(), promote_requires_human_token(), run() (+20 more)
+Cohesion: 0.13
+Nodes (14): CostShape, DecodingSupport, hex(), legacy_extension_hashes_stably(), luna_budget_reflects_measurement(), measured_profiles_distinct(), ProfileExtensions, ReproClass (+6 more)
 
 ### Community 82 - "evidence_recompute.rs"
 Cohesion: 0.17
@@ -774,12 +802,12 @@ Cohesion: 0.07
 Nodes (26): A. G4.2 correction — binding table uses canonical operation_id, A. Verbatim evidence recovered (was citation-omitted in v1), B1 W7 Phase 1 (G1–G5) Evidence — v1 (2026-10-28), B. G4.4 — reconciled exact ledger (corrects v2/v3 arithmetic errors; sol127 was right), B. Substantive findings (honest, for adjudication), C. G5.3 — remote-state evidence per failure (honest scoping), D. Remaining rows — user adjudication required (not remediable by agent), Disposition v6 (2026-10-28, user anchor 1564934772734697503) (+18 more)
 
 ### Community 85 - "governance_events.rs"
-Cohesion: 0.08
-Nodes (25): crash_between_intent_and_effect_leaves_pending(), effect_without_intent_detected(), ev(), GovernanceEvent, idempotent_ops_roll_forward(), OpKind, OpState, payload_swap_detected() (+17 more)
+Cohesion: 0.12
+Nodes (15): crash_between_intent_and_effect_leaves_pending(), effect_without_intent_detected(), ev(), GovernanceEvent, idempotent_ops_roll_forward(), OpKind, OpState, payload_swap_detected() (+7 more)
 
 ### Community 86 - ".produce"
-Cohesion: 0.20
-Nodes (13): file(), git(), git_text(), RealGitProducer, SessionRecord, sha(), a01_real_inputs(), a01_real_manifest() (+5 more)
+Cohesion: 0.21
+Nodes (12): file(), git(), git_text(), RealGitProducer, SessionRecord, sha(), a01_real_inputs(), a01_real_manifest() (+4 more)
 
 ### Community 87 - "mirror.rs"
 Cohesion: 0.26
@@ -806,20 +834,16 @@ Cohesion: 0.21
 Nodes (12): concurrent_interleavings_are_serialized_by_the_database(), coordinator_owns_the_sequence(), CoordinatorError, ev(), future_schema_is_explicit_not_silent(), GovernanceCoordinator, op_terminal_is_the_idempotency_guard(), parse_op() (+4 more)
 
 ### Community 93 - "serve_wiring.rs"
-Cohesion: 0.21
-Nodes (20): apply(), bearer_token(), PolicyState, apply_policy_via_serve(), authenticate_cli(), cli_requires_a_real_session(), demoted_owner_is_instantly_forbidden(), FastHasher (+12 more)
+Cohesion: 0.27
+Nodes (17): apply_policy_via_serve(), authenticate_cli(), cli_requires_a_real_session(), demoted_owner_is_instantly_forbidden(), FastHasher, forged_digest_refused_before_any_effect(), full_serve_path_applies_policy_durably(), identity_with_owner() (+9 more)
 
 ### Community 94 - ".execute"
 Cohesion: 0.20
 Nodes (13): cache_commit(), cache_lock(), DieOutputFile, DieStageExecutor, git_text(), prepare_workdir(), RestoredSession, save_session() (+5 more)
 
-### Community 95 - "Log"
-Cohesion: 0.12
-Nodes (3): Log, NoSinkAccess, Sink
-
-### Community 96 - "GraphDriver<'a, L, H, S, C, ES, EL>"
-Cohesion: 0.08
-Nodes (11): b2c_direct_self_and_two_node_cycles_restore_every_visit(), b2c_restore_empty_pending_completed_chain_and_self_loop(), driver(), GraphDriver, GraphDriver<'a, L, H, S, C, ES, EL>, GraphStep, lifecycle_fault(), Log (+3 more)
+### Community 95 - "sqlite.rs"
+Cohesion: 0.14
+Nodes (14): AuditEntry, ChainVerifier, dropping_uncommitted_guard_rolls_back_and_keeps_connection_writable(), event_repr(), failed_commit_rolls_back_and_connection_remains_writable(), incremental_hashing_matches_legacy_verifier_for_v1_v2_and_tampering(), intent_of(), LedgerRow (+6 more)
 
 ### Community 98 - "host.rs"
 Cohesion: 0.11
@@ -834,7 +858,7 @@ Cohesion: 0.21
 Nodes (11): Card, foundry_ledger_path(), mk_order(), OrderDetail, orders_response_has_consistent_meta(), OrdersResponse, replay_cards(), replay_groups_by_order_and_tracks_state() (+3 more)
 
 ### Community 101 - "casting_wiring.rs"
-Cohesion: 0.18
+Cohesion: 0.20
 Nodes (16): bundle_route_loads_verified_bundle_only(), bundle_store(), classify_profile_arg(), DomainTokenGate, legacy_profile(), legacy_route_journaled_and_non_promotable(), profile_from_bundle(), profile_is_a_projection_of_the_bundle() (+8 more)
 
 ### Community 102 - "Fixture"
@@ -883,7 +907,7 @@ Nodes (12): ActivationRef, ArtifactTuple, ArtifactTupleKey, EmitReceipt, Executi
 
 ### Community 113 - "bearer_digest"
 Cohesion: 0.18
-Nodes (12): list(), read(), read_result(), read_result_artifact(), AuthorityRequest, bearer_digest(), create_account(), CreateAccountRequest (+4 more)
+Nodes (9): AuthorityRequest, create_account(), CreateAccountRequest, LoginRequest, logout(), ProductHttpState, router(), session() (+1 more)
 
 ### Community 114 - "5. Durable execution contract"
 Cohesion: 0.11
@@ -898,8 +922,8 @@ Cohesion: 0.11
 Nodes (18): 1. 현행 구조 (사실, r3 측정 확정), 2. SOLID 정합성 (현행) — v2.2와 동일 (§2 유지), 3.1 구조화 이벤트 + URL 노출 (r3-1), 3.2 렌더링/인코딩/전송 3분리 + 심각도 매핑 (r3-5), 3.3 전송 라이프사이클 + 패닉 제거 (r5 재설계), 3.4 팬아웃 + 콘솔 (r3-3), 3.5 구현 착수 안 (r5 순서 확정), 3.6 명시적 비목표 (유지) (+10 more)
 
 ### Community 117 - "model_counters.py"
-Cohesion: 0.11
-Nodes (13): contact_delta(), endpoint(), parse_request(), finish_denial_span(), ledger(), observe(), restart_snapshot(), rows() (+5 more)
+Cohesion: 0.07
+Nodes (18): chunked_fixture(), contact_delta(), endpoint(), parse_request(), finish_denial_span(), integer_fixture(), ledger(), malformed_fixture() (+10 more)
 
 ### Community 118 - "fixture"
 Cohesion: 0.22
@@ -918,8 +942,8 @@ Cohesion: 0.09
 Nodes (17): assert_snapshot_unchanged(), copy_tree(), copy_y_lenses_into_snapshot(), FailingExecutor, hex(), hold_expectation(), PrivateRoot, put_field() (+9 more)
 
 ### Community 122 - "judging.rs"
-Cohesion: 0.25
-Nodes (18): judge_casting(), cost_ceiling_rejects(), improvement_promotes(), input(), judge(), JudgeInput, JudgeOutcome, JudgingPolicy (+10 more)
+Cohesion: 0.27
+Nodes (17): judge_casting(), cost_ceiling_rejects(), improvement_promotes(), input(), judge(), JudgeInput, JudgeOutcome, JudgingPolicy (+9 more)
 
 ### Community 123 - "benchmark.rs"
 Cohesion: 0.19
@@ -938,8 +962,8 @@ Cohesion: 0.11
 Nodes (18): 6.10 Review modes and unavailable reviewers, 6.1 Imported execution context, 6.2 Main routing graph, 6.3 `intent_gap`, 6.4 `bad_plan`: KEEP before rollback, 6.5 `patch`: actual continuation, explicit fallback, verification, 6.6 `defer` and completion, 6.7 Triage policy is also pack data (+10 more)
 
 ### Community 128 - "m51_gate.rs"
-Cohesion: 0.22
-Nodes (12): cmd(), ev(), g1_single_journal_replaces_test_time_merge(), g2_full_command_binding(), g4_serve_resolves_roles(), g5_dual_recomputation(), g7_audit_precision(), g8_real_crash_injection() (+4 more)
+Cohesion: 0.20
+Nodes (13): bundle_store(), cmd(), ev(), g1_single_journal_replaces_test_time_merge(), g2_full_command_binding(), g4_serve_resolves_roles(), g5_dual_recomputation(), g7_audit_precision() (+5 more)
 
 ### Community 129 - "order.rs"
 Cohesion: 0.13
@@ -949,9 +973,9 @@ Nodes (7): ExternalRef, Order, OrderEvent, OrderState, Source, TenantId, Transit
 Cohesion: 0.29
 Nodes (12): amend(), AttemptDb, b4_all_operations_compare_instances_before_lookup_or_validation(), b4_amend_destination_and_evidence_are_independently_persisted(), b4_exact_resolution_identity_survives_restart_for_approve_and_reject(), command(), DiskAttempts, hold_cas_transitions_evidence_reentry_info_and_human_resolution() (+4 more)
 
-### Community 131 - "Receipt"
-Cohesion: 0.24
-Nodes (16): fields(), golden(), maxima(), raw(), Receipt, Request, unhex(), w1_codec_bounded_lengths_and_maxima() (+8 more)
+### Community 131 - "synthesis.rs"
+Cohesion: 0.21
+Nodes (17): dishonest_seed_claim_blocked_at_output(), happy_synthesis_binds_every_layer(), holdout_reference_in_prompt_refused(), lessons(), no_budget_no_synthesis(), overspend_refused_and_aborted(), pins(), profile() (+9 more)
 
 ### Community 132 - "review_hold.rs"
 Cohesion: 0.18
@@ -986,32 +1010,28 @@ Cohesion: 0.23
 Nodes (14): dirs_home(), failed_evidence_survives_gc(), GcConfig, grace_keeps_failed_workdir_for_a_while(), guard_tripped(), mk(), older_attempts_collected_latest_kept(), promote_evidence() (+6 more)
 
 ### Community 140 - "proxy_cases.py"
-Cohesion: 0.21
-Nodes (11): after_removal(), append(), direct_probes(), dns_control(), probe(), balances(), call(), child() (+3 more)
+Cohesion: 0.22
+Nodes (12): append(), direct_probes(), dns_control(), handle(), probe(), balances(), call(), child() (+4 more)
 
 ### Community 141 - "Universal Review Execution Engine"
 Cohesion: 0.12
 Nodes (15): 10. Acceptance criteria, 11. Self-assessment against the owner’s three intentions, 1.1 Foundry observations, 1.2 BMad observations, 1. Requirements substrate: measured facts and their consequences, 2. Architectural boundary, 4.1 The effect vocabulary is also closed, 4.2 Closure rules (+7 more)
 
 ### Community 142 - "load_preset"
-Cohesion: 0.23
-Nodes (13): load_preset(), assert_preset_pinned(), preset_path(), preset_pin_bmad_epic_build_v3_bytes_frozen(), preset_pin_bmad_feature_prd_v3_bytes_frozen(), preset_pin_bmad_intake_pool_v3_bytes_frozen(), preset_pin_bmad_quickloop_v3_bytes_frozen(), multi_preset_routing_selects_by_source() (+5 more)
-
-### Community 143 - "PackReviewHost"
-Cohesion: 0.09
-Nodes (3): expand_home(), InspectingReviewRun<R>, PackReviewHost
+Cohesion: 0.31
+Nodes (9): load_preset(), load_preset_from_str(), assert_preset_pinned(), preset_path(), preset_pin_bmad_epic_build_v3_bytes_frozen(), preset_pin_bmad_feature_prd_v3_bytes_frozen(), preset_pin_bmad_intake_pool_v3_bytes_frozen(), preset_pin_bmad_quickloop_v3_bytes_frozen() (+1 more)
 
 ### Community 144 - ".attempt"
 Cohesion: 0.20
 Nodes (8): hold_cas_applies_matching_instance_and_reports_conflict(), hold_instance(), receipt_digests_have_separate_domains(), serde_round_trips_execution_outcome_tuple_and_session_receipt(), tuple(), tuple_digest_is_stable_and_covers_every_field(), tuple_key_distinguishes_content_from_identity(), unknown_fields_are_rejected()
 
 ### Community 145 - ".run"
-Cohesion: 0.15
-Nodes (4): DurableReviewRun<S, L>, ReviewEmitLog<'_, L>, valid_generations(), Held
+Cohesion: 0.14
+Nodes (5): complete_after_w4(), DurableReviewRun<S, L>, ReviewEmitLog<'_, L>, valid_generations(), Held
 
 ### Community 146 - "post"
-Cohesion: 0.40
-Nodes (8): Ctx, post(), v1_write_ahead_ordering_over_http(), v2_principals_never_ride_the_request(), v3_route_registered_and_guards(), v4_real_reader_backs_the_pipeline(), v5_chain_head_pins_content(), v6_governance_db_is_the_production_journal()
+Cohesion: 0.25
+Nodes (10): router(), Ctx, FastHasher, post(), v1_write_ahead_ordering_over_http(), v2_principals_never_ride_the_request(), v3_route_registered_and_guards(), v4_real_reader_backs_the_pipeline() (+2 more)
 
 ### Community 147 - "Universal Review Execution Engine"
 Cohesion: 0.13
@@ -1041,17 +1061,17 @@ Nodes (6): Accounting and authority evidence, Candidate and evidence identity, F
 Cohesion: 0.24
 Nodes (9): BaseSelection, CliHarness, DieProtocol, git_head(), git_ref(), git_repo_commit(), InputManifest, StageProcessGroup (+1 more)
 
-### Community 154 - "FixtureClock"
-Cohesion: 0.22
-Nodes (14): FixtureClock, genuine_host_inflight(), activation_authority_insert_failure_rolls_back_the_complete_admission_set(), charge_budget_rejects_exhausted_budget_without_charging(), charge_budget_rejects_revoked_authority_for_the_active_running_run(), charge_budget_sql_abort_rolls_back_the_budget_write(), charge_durable_state(), completed_initial_result_finalizes_after_worker_lease_expiry_without_renewal() (+6 more)
+### Community 154 - ".cron"
+Cohesion: 0.15
+Nodes (14): durable_review_run(), rehydrate_requires_latest_evidence_for_publishing_unknown_and_shipped(), cold_serve_resolves_holds_and_unavailable_resume_returns_500_without_consuming(), commit_fail_and_abort_follow_the_normal_inspection_failed_attempt_transition(), Events, exact_emit_receipt_is_reused_after_epoch_advance_and_restart(), failed_verify_and_wrong_artifact_hold_without_tuple_promotion(), line_restarts_between_repeated_holds_and_publishes_the_third_run() (+6 more)
 
-### Community 155 - "read_emit"
+### Community 155 - ".command_digest_for"
 Cohesion: 0.27
-Nodes (5): DiskEmitLog, DiskSink, read_emit(), review_w3_w4_reopen_both_stores_and_recover_via_receipts(), write_emit()
+Nodes (15): base_version_is_part_of_the_binding(), classify_diff(), cmd_for(), digest_binds_the_complete_content(), feed(), field_class(), HardenedApply, HardenedError (+7 more)
 
 ### Community 156 - "scope_http.rs"
-Cohesion: 0.21
-Nodes (14): change_scope(), configure_source(), error(), grant(), GrantQuery, list_grants(), list_orders(), list_sources() (+6 more)
+Cohesion: 0.16
+Nodes (19): list(), read(), read_result(), read_result_artifact(), bearer_digest(), change_scope(), configure_source(), error() (+11 more)
 
 ### Community 157 - "audit_precision.rs"
 Cohesion: 0.36
@@ -1061,9 +1081,9 @@ Nodes (13): audit(), AuditError, chain_head(), clean_stream_audits_ok(), ev(), f
 Cohesion: 0.47
 Nodes (3): child(), git(), worker()
 
-### Community 159 - "B1 W5 Gate2 evidence"
-Cohesion: 0.33
-Nodes (5): ADDENDUM 101 remediation verification (2026-10-25), B1 W5 Gate2 evidence, Changes, Commands and measurements, Post-luna118 and parent verification (2026-10-24)
+### Community 159 - "integration_eval.rs"
+Cohesion: 0.23
+Nodes (18): bundle_in(), every_outcome_rides_the_governance_stream(), FinalEvaluationInput, guardrail_veto_passes_through(), holdout_echo_in_output_is_leakage_evidence(), input(), IntegrationError, IntegrationGate (+10 more)
 
 ### Community 160 - "CastingLedger"
 Cohesion: 0.26
@@ -1134,16 +1154,16 @@ Cohesion: 0.33
 Nodes (9): accepts_canonical_packs(), add_nested_file(), loader_regressions_cover_snapshot_inputs_and_structural_bypasses(), parser_preserves_literals_and_handles_nested_boolean_expressions(), rehash(), rejects_all_frozen_negative_fixtures_with_their_codes(), repo_path(), temp_pack() (+1 more)
 
 ### Community 179 - "scoped_product_export"
-Cohesion: 0.13
-Nodes (13): scoped_product_inventory_v3(), audit(), export(), new_export_context(), ScopedReadQuery, identity_hex(), export_alias(), ExportKey (+5 more)
+Cohesion: 0.15
+Nodes (11): scoped_product_inventory_v3(), audit(), export(), new_export_context(), ScopedReadQuery, identity_hex(), export_alias(), ExportKey (+3 more)
 
 ### Community 180 - "b1_export_audit.rs"
 Cohesion: 0.24
 Nodes (8): product_export(), AuditNotFound, AuditPublisher, product_export_aliases_short_unicode_and_path_like_identifiers(), registered_product_export_requires_current_approver_and_redacts_identifiers(), request(), request_method(), scoped_export_and_audit_require_their_own_capability_and_hide_foreign_rows()
 
 ### Community 181 - "foundry-blueprint/src/lib.rs"
-Cohesion: 0.18
-Nodes (8): AgentDefaults, ApprovalPolicy, BlueprintError, HarnessSpec, InspectorConfig, IntakeConfig, Line, RepoRef
+Cohesion: 0.15
+Nodes (9): AgentDefaults, ApprovalPolicy, Blueprint, BlueprintError, HarnessSpec, InspectorConfig, IntakeConfig, Line (+1 more)
 
 ### Community 182 - "inspector.rs"
 Cohesion: 0.20
@@ -1218,8 +1238,8 @@ Cohesion: 0.39
 Nodes (4): configured_argon2(), KdfPermit, ProductPasswordKdf, slots()
 
 ### Community 201 - "denied"
-Cohesion: 0.08
-Nodes (34): ModelGrant, ProductStore, git(), verify(), check_adapter_claim(), check_inspector_authority(), claim_in(), CodeChangeTask (+26 more)
+Cohesion: 0.06
+Nodes (53): ModelGrant, ProductStore, git(), verify(), check_adapter_claim(), check_inspector_authority(), claim_in(), CodeChangeTask (+45 more)
 
 ### Community 202 - "main"
 Cohesion: 0.42
@@ -1237,9 +1257,9 @@ Nodes (8): HumanGate, issue_bundle_token_for_domain(), as_gate(), l1_concurrent_
 Cohesion: 0.31
 Nodes (7): confirm_event(), found_confirms(), MockGithub, PrLookup, query_failure_never_guesses(), readjudicate(), Readjudication
 
-### Community 206 - "b1_scope.rs"
-Cohesion: 0.58
-Nodes (8): canonical_repository_origin_and_rebind_keep_grants_on_old_instance(), config(), explicit_bootstrap_enforces_even_zero_grants_and_accepts_multiple_capabilities(), identity(), owner(), scoped_grants_are_authenticated_repository_bound_and_revisioned(), scratch(), v1_maintenance_migration_is_explicit_atomic_and_quarantines_unknown_orders()
+### Community 206 - "b2_w1_product_open.rs"
+Cohesion: 0.29
+Nodes (16): check_corrupt_value(), emit_genuine_feature_off_v3_preimage(), feature_on_genuine_v3_is_not_promoted(), Fixture, fresh_v3_reopen_is_untouched_and_has_no_w1_schema(), inject_pin_for_tamper_test(), isolated_v4_remains_separate_from_normal_v4(), logical_snapshot() (+8 more)
 
 ### Community 207 - "t60f_reader_regressions.rs"
 Cohesion: 0.68
@@ -1257,9 +1277,13 @@ Nodes (4): AllowHumanPolicy, NoopHarness, NoopPublisher, ServeGate
 Cohesion: 0.21
 Nodes (16): check_pattern(), check_pattern_public(), default_source_of(), g6_decision_is_reproducible_and_table_bound(), known(), matches(), matching_prefix_exact_suffix_first_wins(), reroute_is_approval_gated() (+8 more)
 
-### Community 213 - "review_hold_http.rs"
-Cohesion: 0.29
-Nodes (4): all_review_hold_routes_require_an_authenticated_session(), FastHasher, GapExecutor, review_hold_routes_enforce_approver_observer_and_disabled_session_matrix()
+### Community 211 - "watch_cmd"
+Cohesion: 0.14
+Nodes (14): AnyHarness, approve(), build_line(), Cli, expand(), human(), notify_event_order_id(), run() (+6 more)
+
+### Community 213 - "src/graph.rs"
+Cohesion: 0.18
+Nodes (8): b2c_direct_self_and_two_node_cycles_restore_every_visit(), b2c_restore_empty_pending_completed_chain_and_self_loop(), driver(), GraphDriver, GraphStep, Log, node(), Visit
 
 ### Community 214 - "Foundry B1 해결 및 종결 계획"
 Cohesion: 0.10
@@ -1269,9 +1293,9 @@ Nodes (20): 1. 저장소 결속 계약 정정 + 서비스 권한 인수, 2. 권�
 Cohesion: 0.32
 Nodes (6): approve(), ApproveBody, ApproveResponse, auth_error(), not_found(), WithParts
 
-### Community 216 - "worker.py"
-Cohesion: 0.49
-Nodes (6): export(), git(), import_objects(), main(), oid(), perform()
+### Community 216 - "subprocess"
+Cohesion: 0.26
+Nodes (12): clean_env(), git(), head(), main(), producer(), export(), git(), import_objects() (+4 more)
 
 ### Community 217 - "3. Pack data model"
 Cohesion: 0.25
@@ -1293,20 +1317,20 @@ Nodes (7): create_test_db_with_principal_index(), enrich_subject_access(), enric
 Cohesion: 0.52
 Nodes (6): g13_case1_no_token_not_activated(), g13_case2_wrong_root_refused(), g13_case3_wrong_intent_refused(), g13_case4_order_token_reuse_refused(), ledger(), scope()
 
-### Community 222 - "OrchestrationLog"
-Cohesion: 0.16
-Nodes (6): HandoffLogAdapter, OrchestrationLog, port_returns_handoff_row(), read_all_locked(), row_hash(), TxGuard<'c>
+### Community 222 - "event_json.rs"
+Cohesion: 0.25
+Nodes (8): main(), all_events(), canonical_json_is_deterministic(), event_from_json(), every_event_roundtrips_through_json(), JsonEvent, row_version(), v2_payload_appends_json()
 
-### Community 223 - "aprime_crash.rs"
-Cohesion: 0.53
-Nodes (9): aprime_cross_race_fence_refusal(), aprime_p1_crash_after_reserve_recovery_releases(), aprime_p3_crash_after_begin_apply_fails_closed(), aprime_p4_crash_before_finalize(), aprime_p5_crash_after_finalize_idempotent(), aprime_wired_engine_full_recovery_cycle(), file_approval(), restart_and_assert() (+1 more)
+### Community 223 - "read_emit"
+Cohesion: 0.27
+Nodes (5): DiskEmitLog, DiskSink, read_emit(), review_w3_w4_reopen_both_stores_and_recover_via_receipts(), write_emit()
 
 ### Community 224 - "b2_w1_runtime.rs"
 Cohesion: 0.09
 Nodes (20): hold_id(), request_body(), assert_redacted_error(), changed_work_fence_refuses_reserved_stage_collection(), FinalPassExecutor, LocalRouterClient, LocalRouterListener, ObservedContinuationExecutor (+12 more)
 
 ### Community 225 - ".new"
-Cohesion: 0.22
+Cohesion: 0.23
 Nodes (19): confirm_first_transition_ships(), confirm_rejects_empty_or_invalid_url(), confirm_rejects_url_mismatch_on_shipped(), coordinator_blocks_dispatch_and_rebuilds(), cross_stream_both_orders_run(), duplicate_stream_id_rejected(), fenced_stream_blocks_execution_until_recovery(), finish_die_segment_requires_latest_bound_evidence() (+11 more)
 
 ### Community 226 - "selected_review_races.py"
@@ -1322,20 +1346,24 @@ Cohesion: 0.48
 Nodes (5): committed_facts_survive_wholesale(), real_sigkill_durability(), round(), try_kill(), unique_dir()
 
 ### Community 229 - "StreamRuntime"
-Cohesion: 0.20
+Cohesion: 0.22
 Nodes (3): record_refusal(), confirm_idempotent_on_shipped_matching_url(), StreamRuntime
 
-### Community 230 - "line.rs"
+### Community 230 - "W23 broker usage translation · independent adjudication 8"
 Cohesion: 0.29
-Nodes (3): backoff_delay(), Line, LineConfig
+Nodes (7): Findings that determine acceptance, Frozen W32 verdicts across eight captures, Identity, integrity and remaining gates, Independent handler and ledger probes, Option A and the adjudication-7 closures, Prior defects and refusal reruns, W23 broker usage translation · independent adjudication 8
+
+### Community 231 - ".load_all"
+Cohesion: 0.16
+Nodes (8): corpus_attempts(), CorpusManifest, CostFields, foundry_sha(), manifest_for(), target_of(), manifest_roundtrips_and_loads(), wants_manifest()
 
 ### Community 232 - "review_regressions.rs"
 Cohesion: 0.33
 Nodes (3): receipt_wrapper_rejects_unknown_fields_inside_an_outcome(), session_digest_distinguishes_absent_and_empty_restore_source(), session_receipt()
 
-### Community 234 - "launcher.py"
-Cohesion: 0.57
-Nodes (5): command(), dispatch(), fingerprint(), launch(), verify_image_files()
+### Community 234 - "dispatch.rs"
+Cohesion: 0.38
+Nodes (9): execute(), execution_requires_both_credentials_and_fixed_request_shape(), finish_review(), inspector_host(), Operation, produce(), Request, review_collected() (+1 more)
 
 ### Community 236 - "github_product_publisher.rs"
 Cohesion: 0.19
@@ -1352,10 +1380,6 @@ Nodes (7): 7.1 Baseline and rollback, 7.2 Deferred-work append, 7.3 Mutable file
 ### Community 239 - "7. Artifact and document semantics"
 Cohesion: 0.29
 Nodes (7): 7.1 Baseline and rollback, 7.2 Deferred-work append, 7.3 Mutable files are projections, 7. Artifact and document semantics, code:text (selected_code_revision := captured_baseline), code:text ((run_id, activation_id, entry_index)), code:markdown (- source_plan: `<plan reference>`)
-
-### Community 240 - "dprime_identity.rs"
-Cohesion: 0.53
-Nodes (5): dprime_canonical_scope_key_order_insensitive(), dprime_nfkc_collision_refused(), dprime_token_id_primary_key_no_reissue(), dprime_whole_scope_mismatch_negative(), scope_full()
 
 ### Community 241 - "3. 제안 결정과 이유"
 Cohesion: 0.11
@@ -1374,12 +1398,12 @@ Cohesion: 0.60
 Nodes (5): get(), json_request(), product_http_scope_admin_and_order_reads_are_isolated_and_revocable(), scratch(), source()
 
 ### Community 246 - "w23cand-handoff.md"
-Cohesion: 0.07
-Nodes (28): exact(), exchange(), handle(), main(), B5 collected-handoff inspector and evidence seal, Bind the revised witness to the sealed image and inputs, I04 binding and transport denials, I05 monetary race, expiry, removal and replay (+20 more)
+Cohesion: 0.13
+Nodes (14): W23 host re-measurement · observed status history and final-header defects, W23 host re-measurement · first reply byte and CRLF framing, W23 host re-measurement · bounded provider lengths, W23 host re-measurement · bounded provider JSON integers, Reading the three windows, W23 candidate host re-measurement · three I05 denials, W23 host re-measurement · broker usage translation, W23 host re-measurement · strict provider JSON (+6 more)
 
-### Community 247 - "emit.rs"
-Cohesion: 0.33
-Nodes (6): complete_after_w4(), emit_named(), emit_with(), EmitLog, EmitOutcome, EmitSink
+### Community 247 - "ApprovalLedgerAdapter"
+Cohesion: 0.25
+Nodes (10): ApprovalLedgerAdapter, mkorder(), rejected_sizing_blocks_epic_spawn(), scale3_epic_preset_validates(), scale3_sizing_to_four_ticket_epic_end_to_end(), scale3_ticket_firewall_holds(), sizing_selection_paths_for_all_scales(), sizing_to_gate() (+2 more)
 
 ### Community 248 - "budget.rs"
 Cohesion: 0.47
@@ -1393,9 +1417,9 @@ Nodes (5): approve(), ApproveBody, ApproveResponse, expand_tilde(), human_actor(
 Cohesion: 0.60
 Nodes (4): observe(), observed(), open_results(), proc()
 
-### Community 253 - "die.py"
-Cohesion: 0.14
-Nodes (7): clean_env(), git(), head(), main(), producer(), contender(), git()
+### Community 253 - "broker_usage_check.py"
+Cohesion: 0.11
+Nodes (6): check(), before_timeout(), main(), OpenPeer, StalledPeer, responder()
 
 ### Community 254 - "Foundry"
 Cohesion: 0.33
@@ -1406,8 +1430,8 @@ Cohesion: 0.33
 Nodes (5): 권한과 실행 경로, 배포와 관측, 인증과 예산, I01–I06 인수 정의, W30 제품 실행 격리 경계
 
 ### Community 256 - "Round82 — ADDENDUM79 final implementation evidence (parent verification pending)"
-Cohesion: 0.15
-Nodes (13): ADDENDUM81 — Gate1 closure remediation evidence, Final per-gap status, Focused checks and nine-lane regression status, Round82 — ADDENDUM79 final implementation evidence (parent verification pending), Round82 workspace and scratch inventory, Round 87 — G10 first-finalization progress_revision vector adjudication (2026-10-21), Round 88 — G10 active-key classification production defect fix (2026-10-21), Round 88 — lookup ABA assertion corrected to contract semantics (2026-10-21) (+5 more)
+Cohesion: 0.12
+Nodes (16): ADDENDUM81 final batch reconciliation, ADDENDUM81 — Gate1 closure remediation evidence, Final inventory, Final per-gap status, Focused checks and nine-lane regression status, Nine regression lanes, Round82 — ADDENDUM79 final implementation evidence (parent verification pending), Round82 workspace and scratch inventory (+8 more)
 
 ### Community 257 - "Scoped W1 acceptance"
 Cohesion: 0.33
@@ -1417,17 +1441,13 @@ Nodes (5): Handoff, P07 attribution and lifecycle, P08 release and recovery, Row
 Cohesion: 0.41
 Nodes (16): foundry, foundry-approval, foundry-blueprint, foundry-domain, foundry-exec, foundry-furnace, foundry-gate, foundry-harness-cli (+8 more)
 
-### Community 259 - "registered_product_approval_route_consumes_genuine_result_and_replays_exact_receipt"
-Cohesion: 0.60
-Nodes (4): registered_product_approval_rejects_unbound_result_without_consuming_grant(), registered_product_approval_route_consumes_genuine_result_and_replays_exact_receipt(), registered_product_login_session_and_logout_use_product_store(), temp_db()
+### Community 261 - "FixtureClock"
+Cohesion: 0.22
+Nodes (14): FixtureClock, genuine_host_inflight(), activation_authority_insert_failure_rolls_back_the_complete_admission_set(), charge_budget_rejects_exhausted_budget_without_charging(), charge_budget_rejects_revoked_authority_for_the_active_running_run(), charge_budget_sql_abort_rolls_back_the_budget_write(), charge_durable_state(), completed_initial_result_finalizes_after_worker_lease_expiry_without_renewal() (+6 more)
 
-### Community 261 - "integration_eval.rs"
-Cohesion: 0.23
-Nodes (18): bundle_in(), every_outcome_rides_the_governance_stream(), FinalEvaluationInput, guardrail_veto_passes_through(), holdout_echo_in_output_is_leakage_evidence(), input(), IntegrationError, IntegrationGate (+10 more)
-
-### Community 262 - "watch.rs"
-Cohesion: 0.50
-Nodes (3): run(), tick(), WatchConfig
+### Community 262 - "executor_failures.rs"
+Cohesion: 0.28
+Nodes (11): engine_with(), ExecutorErrorKind, FailureMapping, g14_exhausted_maps_to_existing_maxattempts_path(), g14_retryable_maps_to_existing_backedge(), g14_unmappable_latches_with_state_unchanged(), map_failure(), mapping_is_deterministic() (+3 more)
 
 ### Community 263 - "audit_fixture_rows"
 Cohesion: 0.70
@@ -1436,6 +1456,10 @@ Nodes (4): audit_fixture_rows(), production_prefix_tamper_detected(), production
 ### Community 264 - "state"
 Cohesion: 0.70
 Nodes (4): route_is_registered_and_rejects_without_session(), route_rejects_garbage_session(), route_rejects_malformed_body(), state()
+
+### Community 265 - "dprime_identity.rs"
+Cohesion: 0.53
+Nodes (5): dprime_canonical_scope_key_order_insensitive(), dprime_nfkc_collision_refused(), dprime_token_id_primary_key_no_reissue(), dprime_whole_scope_mismatch_negative(), scope_full()
 
 ### Community 268 - "T33-B Die stage execution and evidence"
 Cohesion: 0.40
@@ -1457,21 +1481,33 @@ Nodes (4): Other rows and adjudication order, P07 operation-level oracle, P08 op
 Cohesion: 0.40
 Nodes (4): Regression and provenance, Repository handoff, Verified defect and correction, W2 slice adjudication, 25 November 2026
 
-### Community 274 - ".command_digest_for"
-Cohesion: 0.27
-Nodes (15): base_version_is_part_of_the_binding(), classify_diff(), cmd_for(), digest_binds_the_complete_content(), feed(), field_class(), HardenedApply, HardenedError (+7 more)
+### Community 274 - "b1_scope.rs"
+Cohesion: 0.58
+Nodes (8): canonical_repository_origin_and_rebind_keep_grants_on_old_instance(), config(), explicit_bootstrap_enforces_even_zero_grants_and_accepts_multiple_capabilities(), identity(), owner(), scoped_grants_are_authenticated_repository_bound_and_revisioned(), scratch(), v1_maintenance_migration_is_explicit_atomic_and_quarantines_unknown_orders()
 
 ### Community 275 - "b1_publish_cli_default.rs"
 Cohesion: 0.83
 Nodes (3): run(), scratch(), v3_default_publish_fails_closed_before_durable_start()
 
-### Community 277 - "b2_w1_product_open.rs"
-Cohesion: 0.29
-Nodes (16): check_corrupt_value(), emit_genuine_feature_off_v3_preimage(), feature_on_genuine_v3_is_not_promoted(), Fixture, fresh_v3_reopen_is_untouched_and_has_no_w1_schema(), inject_pin_for_tamper_test(), isolated_v4_remains_separate_from_normal_v4(), logical_snapshot() (+8 more)
+### Community 277 - "t49b_e2e.rs"
+Cohesion: 0.22
+Nodes (10): a_full_lifecycle_merges_into_one_valid_journal(), b_crash_at_every_prefix_is_detectable_and_recoverable(), c_single_byte_tamper_anywhere_is_detected(), d_budget_rehydration_matches_live_state(), merged_journal(), NoBundles, pins(), protocol() (+2 more)
 
-### Community 278 - "transport_check.py"
-Cohesion: 0.11
-Nodes (4): handle(), answer(), LoopbackDouble, UnixDouble
+### Community 279 - "W23 broker usage translation · independent adjudication 7"
+Cohesion: 0.33
+Nodes (6): Findings that determine acceptance, Frozen W32 verdicts across seven captures, History, identity and residual scope, Host7 translation, framing and refusals, Independent handler and ledger observations, W23 broker usage translation · independent adjudication 7
+
+### Community 280 - "review_hold_http.rs"
+Cohesion: 0.29
+Nodes (4): all_review_hold_routes_require_an_authenticated_session(), FastHasher, GapExecutor, review_hold_routes_enforce_approver_observer_and_disabled_session_matrix()
+
+### Community 281 - "foundry-ledger/tests/b1_product_results.rs"
+Cohesion: 0.44
+Nodes (8): config(), explicit_v2_migration_censuses_history_and_is_idempotent(), fresh_v3_is_sealed_and_read_only_validation_does_not_repair(), scratch(), single_generation_digest_uses_exec_struct_bytes_not_historical_value_bytes(), typed_tuple_digest_uses_nonempty_exec_generation_encoding(), v2_migration_cas_and_missing_table_failures_leave_zero_partial_state(), v2_migration_seals_legacy_census_with_exact_rows()
+
+### Community 282 - "W23 broker usage translation · independent adjudication 4"
+Cohesion: 0.40
+Nodes (5): Acceptance blocker, Frozen W32 verdicts across four captures, Integrity and scope, Translation and compatibility verdicts, W23 broker usage translation · independent adjudication 4
 
 ### Community 288 - "Verification and custody"
 Cohesion: 0.50
@@ -1481,37 +1517,61 @@ Nodes (3): code:sh (sha256sum -c docs/acceptance/w3/freeze.sha256), Verification
 Cohesion: 0.50
 Nodes (3): Candidate and image, Sandbox verification, W31 handoff · 26 November 2026
 
+### Community 291 - "W23 stock rustain transport decision"
+Cohesion: 0.40
+Nodes (5): Child and broker contract, Invocation and routing, Qualification still required, Release identity, W23 stock rustain transport decision
+
+### Community 292 - "ports_contract.rs"
+Cohesion: 0.22
+Nodes (3): order_sanity(), OwnerPolicy, port_error_taxonomy()
+
 ### Community 293 - "B1 W3 recovery — executable acceptance handoff"
 Cohesion: 0.14
 Nodes (13): Approval, history, migration and support isolation, Authenticated result and artifact consumers, B1 W3 recovery — executable acceptance handoff, Effective rows: name — fixture/order — required assertions — command, Genuine ancestry, authority and eligibility, Old test assertion ownership (no silent deletion/skip), Owners, fixtures and command keys, Ownership, mapping and wire (+5 more)
+
+### Community 294 - "W23 candidate host re-measurement"
+Cohesion: 0.40
+Nodes (5): B5 collected-handoff inspector and evidence seal, Bind the revised witness to the sealed image and inputs, I04 binding and transport denials, I05 monetary race, expiry, removal and replay, W23 candidate host re-measurement
 
 ### Community 295 - "B1 W6a integrated closure evidence"
 Cohesion: 0.14
 Nodes (13): Addendum 104 — manual clippy remediation (current Z2 result), Allow-list (module-scoped; each reason is the trailing source comment), B1 W6a integrated closure evidence, OTHER warnings retained verbatim (50 occurrences; non-B1 primary files), Parent re-verification (round16 / round16b, 2026-10-25, base 38dccf5 + W6a fmt13 + luna122 lint pass), Requested affected test lanes, Result summary, Z1 — inventory (+5 more)
 
-### Community 317 - "product_service.rs"
-Cohesion: 0.12
-Nodes (9): invalidate_service_bearer_in(), parse_action(), ProductServiceAction, ProductServiceContext, ProductServiceCredential, ProductServiceGrant, ProductServiceReceipt, ProductServiceView (+1 more)
+### Community 296 - "W23 broker usage translation · independent adjudication 5"
+Cohesion: 0.40
+Nodes (5): Adjudication-4 closure and compatibility, Findings that determine acceptance, Frozen W32 rows, Measurement identity and outstanding gates, W23 broker usage translation · independent adjudication 5
+
+### Community 298 - "b1-w3-acceptance-evidence.md"
+Cohesion: 0.22
+Nodes (8): Gap disposition, Gap disposition, Regression lanes, Regression lanes run, Round80 file and scratch inventory, Round81 — ADDENDUM78 final implementation evidence (parent verification pending), Round81 workspace and scratch inventory, Round 80 — ADDENDUM77 section 3 residual rubric work (implementer evidence; parent verification pending)
+
+### Community 302 - "casting.rs"
+Cohesion: 0.25
+Nodes (9): CastingRun, CastingState, digest_binds_all_inputs(), hex(), inconclusive_not_promotable_even_with_token(), no_skip_paths(), promote_requires_human_token(), run() (+1 more)
+
+### Community 307 - "W23 broker usage translation · independent adjudication 9"
+Cohesion: 0.25
+Nodes (8): Cycle 8 closures on host9, Findings governing the decision, Frozen W32 rows across all nine captures, Independent handler and SQLite observations, Measurement identity and residual scope, Translation, refusals and historical defects, W23 broker usage translation · independent adjudication 9, getresponse()
+
+### Community 316 - "line.rs"
+Cohesion: 0.29
+Nodes (3): backoff_delay(), Line, LineConfig
 
 ### Community 321 - "refusal.rs"
 Cohesion: 0.23
 Nodes (10): all_codes_exhaustive(), every_entry_carries_three_parts(), readme_diagnostic_rows(), readme_refusal_table_matches_registry(), refusal_recorded_with_three_parts_and_excluded(), RefusalCode, RefusalEntry, registry() (+2 more)
 
-### Community 323 - "model-client.py"
-Cohesion: 0.22
-Nodes (13): ask(), ask_argv(), broker_body(), completion(), encode(), exchange(), frame(), main() (+5 more)
-
-### Community 324 - "executor_failures.rs"
-Cohesion: 0.28
-Nodes (11): engine_with(), ExecutorErrorKind, FailureMapping, g14_exhausted_maps_to_existing_maxattempts_path(), g14_retryable_maps_to_existing_backedge(), g14_unmappable_latches_with_state_unchanged(), map_failure(), mapping_is_deterministic() (+3 more)
+### Community 323 - "broker.py"
+Cohesion: 0.08
+Nodes (28): bounded_size(), chunked_body(), content_length(), exact(), exchange(), handle(), main(), member_spans() (+20 more)
 
 ### Community 374 - "review_run_gate.rs"
 Cohesion: 0.36
 Nodes (9): Db, generation_chain_binds_tuple_to_final_head_and_rejects_malformed_chains(), generation_runner(), host_error_is_fail_closed(), promotion_window_is_not_consumable_and_retry_repairs_it_without_republish(), rejection_and_binding_mismatch_never_create_a_tuple(), request(), runner() (+1 more)
 
-### Community 375 - "t30_scope_gate.rs"
-Cohesion: 0.30
-Nodes (8): board_requires_authentication(), db(), FastHasher, foreign_order_invisible_even_to_owner(), get(), intake_admission_single_org(), login(), setup()
+### Community 375 - "W23 broker usage translation · independent adjudication 12"
+Cohesion: 0.11
+Nodes (11): record_contact(), FinalHeaderReader, ProviderResponse, raw_status(), Cycle 11 closure on host12, Finding governing acceptance, Frozen W32 rows across twelve captures, Independent handler and ledger measurements (+3 more)
 
 ### Community 376 - "B1 W3 Product Result Package Contract — v3 FROZEN FOR W3 IMPLEMENTATION"
 Cohesion: 0.17
@@ -1521,21 +1581,17 @@ Nodes (11): A. Broad preflight proposal (astra; static, proposed), B1 W3 Product
 Cohesion: 0.17
 Nodes (11): B1 W4 Gate1 — Durable External Publish — Evidence, Bounds compliance, Defects found and fixes (honest record), Files changed (commit candidates), Known non-blocking, Measurement history (honest), Review history, Rubric closure (+3 more)
 
-### Community 378 - ".approve_product"
-Cohesion: 0.07
-Nodes (29): main(), append_p2_transition(), approval_result_in(), all_events(), canonical_json_is_deterministic(), event_from_json(), event_to_json(), every_event_roundtrips_through_json() (+21 more)
-
-### Community 379 - "g1_journal_bytes_identical_direct_vs_engine"
-Cohesion: 0.52
-Nodes (6): at(), attempt_for(), g1_journal_bytes_identical_direct_vs_engine(), make_actor(), scenarios(), tmp_path()
+### Community 378 - "foundry-approval/src/product.rs"
+Cohesion: 0.18
+Nodes (12): consume_product_grant_fenced_in(), consume_product_token_in(), finalize_product_fenced_in(), finalize_product_in(), issue_product_grant_in(), ProductApprovalAnchor, ProductGrantBinding, ProductReservation (+4 more)
 
 ### Community 380 - "B1 W3 인수 및 W4 전환 계획"
 Cohesion: 0.18
 Nodes (10): 1. 출처와 실측 기준, 2. 판단 방식과 이유, 3. Gate 0 — 잔여 목록 확정 및 제품 변경 범위 승인, 4. Gate 1 — producer·continuation·authority 묶음, 5. Gate 2 — authenticated consumer·root·integrity 묶음, 6. Gate 3 — crash·ambiguous recovery·migration·isolation 묶음, 7. 부모 검증 명령과 W3 인수, 8. W4 이후 순서와 승인 경계 (+2 more)
 
 ### Community 381 - "B1 W3 Gate0 evidence inventory — parent disposition"
-Cohesion: 0.17
-Nodes (12): Astra full report (read-only findings, not parent-certified acceptance), B1 W3 Gate0 evidence inventory — parent disposition, Disposition, Gate1 rows still GAP after this round, Gate1 rows with concrete positive evidence, Provenance and parent checks, Required broader lanes and environment results, Round67 file and temporary-artifact inventory (+4 more)
+Cohesion: 0.18
+Nodes (11): Astra full report (read-only findings, not parent-certified acceptance), B1 W3 Gate0 evidence inventory — parent disposition, Current ADDENDUM68 row mapping, Disposition, Provenance and parent checks, Round69 file and temporary inventory, Round69 validation actually run, Round70 command results (+3 more)
 
 ### Community 382 - "Stream"
 Cohesion: 0.12
@@ -1553,6 +1609,10 @@ Nodes (10): B2 인수 매트릭스 — W0 작업 초안, W0 교차 단계 의미
 Cohesion: 0.60
 Nodes (4): first_pin_across_processes(), Operand, run_operand(), wait()
 
+### Community 389 - "launcher.py"
+Cohesion: 0.57
+Nodes (5): command(), dispatch(), fingerprint(), launch(), verify_image_files()
+
 ### Community 390 - "t32_jira_intake.rs"
 Cohesion: 0.50
 Nodes (8): comment_cannot_approve_anything(), connector_instance_namespaces_ids(), hex(), jira_created(), jira_order_converges_to_same_lifecycle_as_github(), now(), sign(), tmpdir()
@@ -1565,9 +1625,9 @@ Nodes (9): 1. Identify source and approved inputs, 2. Build from the preloaded l
 Cohesion: 0.22
 Nodes (9): B2 제품 실행·다중 팩·격리 구현 계획 v0 (검토 전 초안), v1 정제 — astra REFINE 및 부모 대조 (2026-10-28), W0 — 계약·위협 모델·기준선 (첫 작업, 외부 쓰기 없음), W0 출구와 단계별 게이트 — READY FOR DOCUMENTATION COMMIT, W1 — 제품 주문별 팩 선택과 내구 pin, W2 — 실제 제품 실행과 업무 입력 연결, W3 — 컨테이너 배포·격리, W4 — 통합 인수 및 W 종료 (+1 more)
 
-### Community 393 - "b1-w3-acceptance-evidence.md"
-Cohesion: 0.22
-Nodes (8): Gap disposition, Gap disposition, Regression lanes, Regression lanes run, Round80 file and scratch inventory, Round81 — ADDENDUM78 final implementation evidence (parent verification pending), Round81 workspace and scratch inventory, Round 80 — ADDENDUM77 section 3 residual rubric work (implementer evidence; parent verification pending)
+### Community 393 - "emit.rs"
+Cohesion: 0.40
+Nodes (5): emit_named(), emit_with(), EmitLog, EmitOutcome, EmitSink
 
 ### Community 394 - "B1 W3 Gate3 — 계획·루브릭 v1 (동결 대기 초안)"
 Cohesion: 0.22
@@ -1580,6 +1640,10 @@ Nodes (9): Alternatives — untested candidates, Atomicity, authority and eviden
 ### Community 396 - "B2 W0 수렴 후보 — DRAFT, 미동결"
 Cohesion: 0.22
 Nodes (9): B2 W0 수렴 후보 — DRAFT, 미동결, D-ISOLATION — BLOCKED, D-LEGACY — BLOCKED, D-PIN — BLOCKED, D-PRODUCER — BLOCKED, D-TASK — BLOCKED, D-TRACE — BLOCKED, W2a/A01 및 E01 선행 격리 — 독립 구체화 후보 (DRAFT) (+1 more)
+
+### Community 397 - "W23 broker usage translation · independent adjudication 11"
+Cohesion: 0.29
+Nodes (7): Cycle 10 findings on host11, Finding governing acceptance, Frozen W32 rows across eleven captures, Independent scratch measurements, Measurement integrity and remaining gates, Translation and prior defects, W23 broker usage translation · independent adjudication 11
 
 ### Community 398 - "B1 W3 Gate2 — 계획·루브릭 v1 (동결 대기 초안)"
 Cohesion: 0.25
@@ -1597,9 +1661,9 @@ Nodes (7): 0. Measured facts (parent, 2026-10-25), 1. Scope proposal — two lan
 Cohesion: 0.29
 Nodes (6): DispatchResult, Executor, LifecycleError, outcome_from(), ResumeAction, RunStep
 
-### Community 403 - "Gate3 — crash/ambiguous-recovery/migration/isolation wave (2026-10-23/24)"
-Cohesion: 0.29
-Nodes (7): G17 final waiver chain (decision 1-A), Gate3 — crash/ambiguous-recovery/migration/isolation wave (2026-10-23/24), Gate3 remediation cycle (2026-10-23/24, sol round105), Gate3 remediation cycle 2 (2026-10-23/24, sol round107), Implementation and verification (luna99 + parent-direct T3), Rubric row adjudication (round104, proc 406794, all measurements below), Spec cycle (ADD89 → ADD91, correction caps consumed)
+### Community 403 - "B1 W5 Gate2 evidence"
+Cohesion: 0.33
+Nodes (5): ADDENDUM 101 remediation verification (2026-10-25), B1 W5 Gate2 evidence, Changes, Commands and measurements, Post-luna118 and parent verification (2026-10-24)
 
 ### Community 404 - "B2 W0 A01 success bridge — DRAFT candidate, BLOCKED"
 Cohesion: 0.29
@@ -1657,6 +1721,10 @@ Nodes (4): git_head(), rehydrate(), rehydrate_runs_on_a_seeded_ledger(), Rehydra
 Cohesion: 0.40
 Nodes (6): evaluate(), eval(), eval_boolean(), eval_condition(), eval_condition_checked(), eval_count_lt()
 
+### Community 422 - ".publish_named"
+Cohesion: 0.20
+Nodes (4): host_key(), key_json(), receipt(), SqliteReviewSink
+
 ### Community 423 - "의사결정 제안 (전부 DRAFT)"
 Cohesion: 0.40
 Nodes (5): D1 — 팩 선택과 pin, D2 — 업무 입력, D3 — 실행과 격리, D4 — 변경 권한과 동결, 의사결정 제안 (전부 DRAFT)
@@ -1665,48 +1733,96 @@ Nodes (5): D1 — 팩 선택과 pin, D2 — 업무 입력, D3 — 실행과 격�
 Cohesion: 0.80
 Nodes (4): pack_path(), plain_engine(), plain_pack_loads_routes_and_runs_alongside_the_golden_pack_in_one_binary(), run_input()
 
-### Community 425 - "Round83 — ADDENDUM80 final implementation evidence (parent verification pending)"
-Cohesion: 0.50
-Nodes (4): Changes and G08 result, Final gap status, Regression lanes, Round83 — ADDENDUM80 final implementation evidence (parent verification pending)
+### Community 425 - "g1_journal_bytes_identical_direct_vs_engine"
+Cohesion: 0.52
+Nodes (6): at(), attempt_for(), g1_journal_bytes_identical_direct_vs_engine(), make_actor(), scenarios(), tmp_path()
 
 ### Community 427 - "read_binding_row"
 Cohesion: 0.67
 Nodes (4): count_transparency_log_rows(), read_binding_row(), read_tenant_artifact_on(), table_exists()
 
-### Community 429 - "Gate2 — consumer/root/integrity bundle (2026-10-23)"
-Cohesion: 0.67
-Nodes (3): Gate2 — consumer/root/integrity bundle (2026-10-23), Gate2 final adjudication (2026-10-23, sol round101→103), Gate2 remediation cycle (2026-10-23, sol round99 → ADD87 → round100)
+### Community 429 - "W23 broker usage translation · independent adjudication 10"
+Cohesion: 0.29
+Nodes (7): Findings governing acceptance, Frozen W32 rows across ten captures, Host10 closure of the cycle 9 findings, Independent scratch measurements, Measurement integrity and outstanding gates, Translation and prior findings, W23 broker usage translation · independent adjudication 10
 
-### Community 431 - "handoff_manifest_digest"
+### Community 431 - "policy_http.rs"
 Cohesion: 0.67
-Nodes (3): field(), handoff_manifest_digest(), manifest_encoding_unambiguous()
+Nodes (3): apply(), bearer_token(), PolicyState
+
+### Community 432 - "t26_promotion_paths.rs"
+Cohesion: 0.39
+Nodes (5): full_orchestration_promote_with_token_works(), path1_cli_no_token_refused(), path2_domain_direct_call_still_needs_token(), path4_inconclusive_with_token_refused(), run()
+
+### Community 433 - "W23 candidate · final W32 adjudication"
+Cohesion: 0.50
+Nodes (4): Final row verdicts, I05 billable requests and denials, Integrity and qualification scope, W23 candidate · final W32 adjudication
+
+### Community 434 - "t30_scope_gate.rs"
+Cohesion: 0.30
+Nodes (8): board_requires_authentication(), db(), FastHasher, foreign_order_invisible_even_to_owner(), get(), intake_admission_single_org(), login(), setup()
+
+### Community 440 - "W23 candidate and W32 inert qualification handoff"
+Cohesion: 0.50
+Nodes (4): W23 candidate and W32 inert qualification handoff, What ran locally, What the candidate implements, What the host must establish
 
 ### Community 441 - "main"
 Cohesion: 0.50
 Nodes (7): advance_to_gate(), advance_to_gate_real_die(), approve_and_ship(), banner(), demo_dir(), main(), mkorder()
 
-### Community 443 - "ADDENDUM81 final batch reconciliation"
+### Community 442 - "W23 candidate and W32 independent re-adjudication"
+Cohesion: 0.33
+Nodes (6): Binding and transport, Frozen row verdicts, I05 accounting and lifecycle, Identity, integrity and authority, Successful cleanup and supporting qualification, W23 candidate and W32 independent re-adjudication
+
+### Community 443 - "Gate3 — crash/ambiguous-recovery/migration/isolation wave (2026-10-23/24)"
+Cohesion: 0.29
+Nodes (7): G17 final waiver chain (decision 1-A), Gate3 — crash/ambiguous-recovery/migration/isolation wave (2026-10-23/24), Gate3 remediation cycle (2026-10-23/24, sol round105), Gate3 remediation cycle 2 (2026-10-23/24, sol round107), Implementation and verification (luna99 + parent-direct T3), Rubric row adjudication (round104, proc 406794, all measurements below), Spec cycle (ADD89 → ADD91, correction caps consumed)
+
+### Community 446 - "W23 broker usage translation · independent adjudication 6"
+Cohesion: 0.33
+Nodes (6): Findings that determine acceptance, Frozen W32 verdicts across six captures, Host6 translation and refusal evidence, Independent scratch checks, Measurement identity and remaining gates, W23 broker usage translation · independent adjudication 6
+
+### Community 449 - "run_scale_preset"
+Cohesion: 0.60
+Nodes (5): multi_preset_routing_selects_by_source(), preset_path(), run_scale_preset(), scale1_quickloop_preset_proves_full_cycle(), scale2_feature_prd_preset_proves_full_cycle()
+
+### Community 451 - "Round 67 — implementer-run Gate1 producer and continuation evidence (not parent-certified)"
+Cohesion: 0.40
+Nodes (5): Gate1 rows still GAP after this round, Gate1 rows with concrete positive evidence, Required broader lanes and environment results, Round67 file and temporary-artifact inventory, Round 67 — implementer-run Gate1 producer and continuation evidence (not parent-certified)
+
+### Community 452 - "Round83 — ADDENDUM80 final implementation evidence (parent verification pending)"
+Cohesion: 0.50
+Nodes (4): Changes and G08 result, Final gap status, Regression lanes, Round83 — ADDENDUM80 final implementation evidence (parent verification pending)
+
+### Community 455 - "b1_auth_http.rs"
+Cohesion: 0.60
+Nodes (4): registered_product_approval_rejects_unbound_result_without_consuming_grant(), registered_product_approval_route_consumes_genuine_result_and_replays_exact_receipt(), registered_product_login_session_and_logout_use_product_store(), temp_db()
+
+### Community 456 - "Gate2 — consumer/root/integrity bundle (2026-10-23)"
 Cohesion: 0.67
-Nodes (3): ADDENDUM81 final batch reconciliation, Final inventory, Nine regression lanes
+Nodes (3): Gate2 — consumer/root/integrity bundle (2026-10-23), Gate2 final adjudication (2026-10-23, sol round101→103), Gate2 remediation cycle (2026-10-23, sol round99 → ADD87 → round100)
+
+### Community 463 - "dispatch_product_tick"
+Cohesion: 0.40
+Nodes (4): check(), claimed_rejects_unavailable_producer(), CountingUnavailableProducer, dispatch_product_tick()
 
 ## Knowledge Gaps
-- **7 isolated node(s):** `foundry-inspector`, `ProductStore`, `foundry_ledger::ProductApprovalReceipt`, `DispatchResult`, `WorkflowEngine` (+2 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2625 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **130 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **7 isolated node(s):** `foundry-inspector`, `foundry_ledger::ProductApprovalReceipt`, `DispatchResult`, `OrderEvent`, `ProductStore` (+2 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2711 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **140 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `temp_dir()` connect `temp_dir` to `m51_gate.rs`, `w1_isolated_store.rs`, `holds_attempt_budget.rs`, `review_host_live.rs`, `.new_with_root`, `foundry-ledger/src/product.rs`, `review.rs`, `t32_jira_intake.rs`, `chainer.rs`, `audit_fixture_rows`, `gc.rs`, `b2_a01_harness_live.rs`, `state`, `load_preset`, `b2_w2a_harness.rs`, `a01_isolated_store.rs`, `post`, `host_durability.rs`, `tests/graph.rs`, `discord_notifier.rs`, `read_emit`, `rehydrate`, `.load_all`, `review_host.rs`, `.new`, `.open_with_clock`, `b1_scope_cli.rs`, `graph_durability.rs`, `.with_product_store`, `fixtures.rs`, `b1_export_audit.rs`, `unauthenticated_approval_is_refused`, `foundry-orch/src/lib.rs`, `main`, `t31_privacy_gate.rs`, `ledger_integrity.rs`, `lifecycle_durability.rs`, `refusal.rs`, `t29_identity_gate.rs`, `.cron`, `tuple_store.rs`, `main`, `jira_intake.rs`, `t60g_stress_linearization.rs`, `selected_review.rs`, `b1_scope.rs`, `main`, `t60f_reader_regressions.rs`, `review_hold_http.rs`, `mirror.rs`, `b1_product_atomic.rs`, `coordinator.rs`, `serve_wiring.rs`, `aprime_crash.rs`, `.new`, `main`, `foundry-serve/src/lib.rs`, `a01_marker_feature_off.rs`, `t58w_crash_injection.rs`, `casting_wiring.rs`, `hold.rs`, `dry_die.rs`, `tests/die_executor.rs`, `g1_journal_bytes_identical_direct_vs_engine`, `b1_scope_http.rs`, `review_run_gate.rs`, `t30_scope_gate.rs`, `benchmark.rs`?**
-  _High betweenness centrality (0.093) - this node is a cross-community bridge._
+- **Why does `temp_dir()` connect `temp_dir` to `m51_gate.rs`, `w1_isolated_store.rs`, `foundry-ledger/src/product.rs`, `holds_attempt_budget.rs`, `.new_with_root`, `foundry-ledger/src/product.rs`, `review.rs`, `review_host_live.rs`, `chainer.rs`, `t32_jira_intake.rs`, `gc.rs`, `b2_a01_harness_live.rs`, `audit_fixture_rows`, `b2_w2a_harness.rs`, `state`, `a01_isolated_store.rs`, `b1_scope.rs`, `host_durability.rs`, `post`, `review_hold_http.rs`, `.cron`, `discord_notifier.rs`, `.default`, `rehydrate`, `review_host.rs`, `.new`, `.open_with_clock`, `g1_journal_bytes_identical_direct_vs_engine`, `b1_scope_cli.rs`, `graph_durability.rs`, `.with_product_store`, `fixtures.rs`, `t30_scope_gate.rs`, `b1_export_audit.rs`, `unauthenticated_approval_is_refused`, `foundry-orch/src/lib.rs`, `main`, `t31_privacy_gate.rs`, `ledger_integrity.rs`, `lifecycle_durability.rs`, `refusal.rs`, `engine`, `run_scale_preset`, `t29_identity_gate.rs`, `.cron`, `tuple_store.rs`, `main`, `jira_intake.rs`, `t60g_stress_linearization.rs`, `t60f_reader_regressions.rs`, `main`, `mirror.rs`, `b1_product_atomic.rs`, `coordinator.rs`, `serve_wiring.rs`, `read_emit`, `.new`, `main`, `foundry-serve/src/lib.rs`, `a01_marker_feature_off.rs`, `t58w_crash_injection.rs`, `.load_all`, `hold.rs`, `casting_wiring.rs`, `dispatch.rs`, `dry_die.rs`, `tests/die_executor.rs`, `b1_scope_http.rs`, `review_run_gate.rs`, `ApprovalLedgerAdapter`, `foundry-approval/src/product.rs`, `benchmark.rs`?**
+  _High betweenness centrality (0.075) - this node is a cross-community bridge._
 - **Are the 126 inferred relationships involving `temp_dir()` (e.g. with `main()` and `tmp()`) actually correct?**
   _`temp_dir()` has 126 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `foundry-inspector`, `ProductStore`, `foundry_ledger::ProductApprovalReceipt` to the rest of the system?**
+- **What connects `foundry-inspector`, `foundry_ledger::ProductApprovalReceipt`, `DispatchResult` to the rest of the system?**
   _7 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Communities (333 total, 48 thin omitted)` be split into smaller, more focused modules?**
   _Cohesion score 0.008130081300813009 - nodes in this community are weakly interconnected._
-- **Why does `load_pack()` connect `load_pack` to `review_host_live.rs`, `.create_product_pin_store`, `review.rs`, `result.rs`, `b2_w1_product_open.rs`, `tests/graph.rs`, `read_emit`, `.try_dispatch_with_product_work`, `main.rs`, `tuple_durability.rs`, `review_host.rs`, `plain_pack_loads_routes_and_runs_alongside_the_golden_pack_in_one_binary`, `graph_durability.rs`, `.with_product_store`, `fixtures.rs`, `PackSnapshot`, `denied`, `selected_review.rs`, `GraphDriver<'a, L, H, S, C, ES, EL>`, `golden_executor.rs`, `legacy.rs`, `fixture`?**
-  _High betweenness centrality (0.027) - this node is a cross-community bridge._
+- **Why does `load_pack()` connect `load_pack` to `review_host_live.rs`, `.create_product_pin_store`, `tests/graph.rs`, `.try_dispatch_with_product_work`, `.default`, `main.rs`, `tuple_durability.rs`, `review_host.rs`, `plain_pack_loads_routes_and_runs_alongside_the_golden_pack_in_one_binary`, `graph_durability.rs`, `.with_product_store`, `fixtures.rs`, `PackSnapshot`, `denied`, `selected_review.rs`, `b2_w1_product_open.rs`, `src/graph.rs`, `read_emit`, `dispatch.rs`, `legacy.rs`, `golden_executor.rs`, `fixture`?**
+  _High betweenness centrality (0.021) - this node is a cross-community bridge._
 - **Are the 45 inferred relationships involving `load_pack()` (e.g. with `validate_inspection_pack()` and `matrix_cell()`) actually correct?**
   _`load_pack()` has 45 INFERRED edges - model-reasoned connections that need verification._
 - **Should `Communities (338 total, 49 thin omitted)` be split into smaller, more focused modules?**

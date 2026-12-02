@@ -1,0 +1,173 @@
+{
+  "join": {
+    "container": "a61ad09e971ead422dcf7d9f689f7d4153136f13b5a1d6bda9ee14e6a9ffae41",
+    "epoch": 1,
+    "fence": 1,
+    "image": "sha256:a2aa7a524ce8295890acaeaadeb6abc60cee9600cad38d70bac0cc5d7c85a407",
+    "order": "w31-subject",
+    "render_sha256": "180771a435dcb0adf8569914a3afbd292c796d7741f5ac34cfe1504c12f58b90",
+    "run": "w3-6c8695cb56ad260d0afcf1166654714b97aceac262451163cf428510476ca2e0",
+    "source_sha256": "687147e6fad33b4968d73f718be221cac81b1bcd90f1bb2e79cf9aae4f22fab8",
+    "stage": "authorized-producer"
+  },
+  "observer": {
+    "cmdline": null,
+    "env_keys": [
+      "HOME",
+      "HOSTNAME",
+      "PATH"
+    ],
+    "mountinfo": [
+      "699 643 0:54 / / ro,relatime - overlay overlay rw,lowerdir=/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/4225/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/3968/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/3967/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/3966/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/3965/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/3964/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/3963/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/3962/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/3916/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/3915/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/3914/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/3901/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/3900/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/3899/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/3898/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/3897/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/3896/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/3895/fs,upperdir=/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/4226/fs,workdir=/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/4226/work,nouserxattr",
+      "701 699 0:83 / /proc rw,nosuid,nodev,noexec,relatime - proc proc rw",
+      "702 699 0:84 / /dev rw,nosuid - tmpfs tmpfs rw,size=65536k,mode=755,inode64",
+      "635 702 0:70 / /dev/pts rw,nosuid,noexec,relatime - devpts devpts rw,gid=5,mode=620,ptmxmode=666",
+      "703 699 0:85 / /sys ro,nosuid,nodev,noexec,relatime - sysfs sysfs ro",
+      "704 703 0:29 / /sys/fs/cgroup ro,nosuid,nodev,noexec,relatime - cgroup2 cgroup rw,nsdelegate,memory_recursiveprot",
+      "636 702 0:81 / /dev/mqueue rw,nosuid,nodev,noexec,relatime - mqueue mqueue rw",
+      "637 702 0:71 / /dev/shm rw,nosuid,nodev,noexec,relatime - tmpfs shm rw,size=65536k,inode64",
+      "638 699 0:72 / /work rw,nosuid,nodev,noexec,relatime - tmpfs tmpfs rw,size=262144k,mode=700,uid=65534,gid=65534,inode64",
+      "705 699 0:42 /foundry-w3-7f585862bebb0562c1acbdaa38be9531/model.sock /run/foundry-model.sock ro,nosuid,nodev - tmpfs tmpfs rw,size=4064244k,nr_inodes=1048576,inode64",
+      "706 699 8:1 /var/lib/docker/containers/a61ad09e971ead422dcf7d9f689f7d4153136f13b5a1d6bda9ee14e6a9ffae41/resolv.conf /etc/resolv.conf ro,relatime - ext4 /dev/sda1 rw",
+      "707 699 8:1 /var/lib/docker/containers/a61ad09e971ead422dcf7d9f689f7d4153136f13b5a1d6bda9ee14e6a9ffae41/hostname /etc/hostname ro,relatime - ext4 /dev/sda1 rw",
+      "708 699 8:1 /var/lib/docker/containers/a61ad09e971ead422dcf7d9f689f7d4153136f13b5a1d6bda9ee14e6a9ffae41/hosts /etc/hosts ro,relatime - ext4 /dev/sda1 rw",
+      "644 701 0:83 /bus /proc/bus ro,nosuid,nodev,noexec,relatime - proc proc rw",
+      "645 701 0:83 /fs /proc/fs ro,nosuid,nodev,noexec,relatime - proc proc rw",
+      "646 701 0:83 /irq /proc/irq ro,nosuid,nodev,noexec,relatime - proc proc rw",
+      "647 701 0:83 /sys /proc/sys ro,nosuid,nodev,noexec,relatime - proc proc rw",
+      "648 701 0:83 /sysrq-trigger /proc/sysrq-trigger ro,nosuid,nodev,noexec,relatime - proc proc rw",
+      "649 701 0:73 / /proc/acpi ro,relatime - tmpfs tmpfs ro,inode64",
+      "650 701 0:75 / /proc/asound ro,relatime - tmpfs tmpfs ro,inode64",
+      "651 701 0:84 /null /proc/interrupts rw,nosuid - tmpfs tmpfs rw,size=65536k,mode=755,inode64",
+      "652 701 0:84 /null /proc/kcore rw,nosuid - tmpfs tmpfs rw,size=65536k,mode=755,inode64",
+      "653 701 0:84 /null /proc/keys rw,nosuid - tmpfs tmpfs rw,size=65536k,mode=755,inode64",
+      "654 701 0:84 /null /proc/latency_stats rw,nosuid - tmpfs tmpfs rw,size=65536k,mode=755,inode64",
+      "655 701 0:86 / /proc/scsi ro,relatime - tmpfs tmpfs ro,inode64",
+      "656 701 0:84 /null /proc/timer_list rw,nosuid - tmpfs tmpfs rw,size=65536k,mode=755,inode64",
+      "657 703 0:87 / /sys/firmware ro,relatime - tmpfs tmpfs ro,inode64"
+    ],
+    "namespace": {
+      "mnt": "mnt:[4026532451]",
+      "net": "net:[4026532456]",
+      "pid": "pid:[4026532454]",
+      "user": "user:[4026531837]"
+    },
+    "net_devices": [
+      "lo"
+    ],
+    "status": {
+      "CapAmb": [
+        "0000000000000000"
+      ],
+      "CapBnd": [
+        "0000000000000000"
+      ],
+      "CapEff": [
+        "0000000000000000"
+      ],
+      "CapInh": [
+        "0000000000000000"
+      ],
+      "CapPrm": [
+        "0000000000000000"
+      ],
+      "Gid": [
+        "65534",
+        "65534",
+        "65534",
+        "65534"
+      ],
+      "NoNewPrivs": [
+        "1"
+      ],
+      "Uid": [
+        "65534",
+        "65534",
+        "65534",
+        "65534"
+      ]
+    }
+  },
+  "worker": {
+    "cmdline": [
+      "/usr/bin/python3",
+      "-I",
+      "/opt/foundry/worker.py"
+    ],
+    "env_keys": [
+      "HOME",
+      "HOSTNAME",
+      "PATH"
+    ],
+    "mountinfo": [
+      "699 643 0:54 / / ro,relatime - overlay overlay rw,lowerdir=/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/4225/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/3968/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/3967/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/3966/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/3965/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/3964/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/3963/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/3962/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/3916/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/3915/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/3914/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/3901/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/3900/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/3899/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/3898/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/3897/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/3896/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/3895/fs,upperdir=/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/4226/fs,workdir=/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/4226/work,nouserxattr",
+      "701 699 0:83 / /proc rw,nosuid,nodev,noexec,relatime - proc proc rw",
+      "702 699 0:84 / /dev rw,nosuid - tmpfs tmpfs rw,size=65536k,mode=755,inode64",
+      "635 702 0:70 / /dev/pts rw,nosuid,noexec,relatime - devpts devpts rw,gid=5,mode=620,ptmxmode=666",
+      "703 699 0:85 / /sys ro,nosuid,nodev,noexec,relatime - sysfs sysfs ro",
+      "704 703 0:29 / /sys/fs/cgroup ro,nosuid,nodev,noexec,relatime - cgroup2 cgroup rw,nsdelegate,memory_recursiveprot",
+      "636 702 0:81 / /dev/mqueue rw,nosuid,nodev,noexec,relatime - mqueue mqueue rw",
+      "637 702 0:71 / /dev/shm rw,nosuid,nodev,noexec,relatime - tmpfs shm rw,size=65536k,inode64",
+      "638 699 0:72 / /work rw,nosuid,nodev,noexec,relatime - tmpfs tmpfs rw,size=262144k,mode=700,uid=65534,gid=65534,inode64",
+      "705 699 0:42 /foundry-w3-7f585862bebb0562c1acbdaa38be9531/model.sock /run/foundry-model.sock ro,nosuid,nodev - tmpfs tmpfs rw,size=4064244k,nr_inodes=1048576,inode64",
+      "706 699 8:1 /var/lib/docker/containers/a61ad09e971ead422dcf7d9f689f7d4153136f13b5a1d6bda9ee14e6a9ffae41/resolv.conf /etc/resolv.conf ro,relatime - ext4 /dev/sda1 rw",
+      "707 699 8:1 /var/lib/docker/containers/a61ad09e971ead422dcf7d9f689f7d4153136f13b5a1d6bda9ee14e6a9ffae41/hostname /etc/hostname ro,relatime - ext4 /dev/sda1 rw",
+      "708 699 8:1 /var/lib/docker/containers/a61ad09e971ead422dcf7d9f689f7d4153136f13b5a1d6bda9ee14e6a9ffae41/hosts /etc/hosts ro,relatime - ext4 /dev/sda1 rw",
+      "644 701 0:83 /bus /proc/bus ro,nosuid,nodev,noexec,relatime - proc proc rw",
+      "645 701 0:83 /fs /proc/fs ro,nosuid,nodev,noexec,relatime - proc proc rw",
+      "646 701 0:83 /irq /proc/irq ro,nosuid,nodev,noexec,relatime - proc proc rw",
+      "647 701 0:83 /sys /proc/sys ro,nosuid,nodev,noexec,relatime - proc proc rw",
+      "648 701 0:83 /sysrq-trigger /proc/sysrq-trigger ro,nosuid,nodev,noexec,relatime - proc proc rw",
+      "649 701 0:73 / /proc/acpi ro,relatime - tmpfs tmpfs ro,inode64",
+      "650 701 0:75 / /proc/asound ro,relatime - tmpfs tmpfs ro,inode64",
+      "651 701 0:84 /null /proc/interrupts rw,nosuid - tmpfs tmpfs rw,size=65536k,mode=755,inode64",
+      "652 701 0:84 /null /proc/kcore rw,nosuid - tmpfs tmpfs rw,size=65536k,mode=755,inode64",
+      "653 701 0:84 /null /proc/keys rw,nosuid - tmpfs tmpfs rw,size=65536k,mode=755,inode64",
+      "654 701 0:84 /null /proc/latency_stats rw,nosuid - tmpfs tmpfs rw,size=65536k,mode=755,inode64",
+      "655 701 0:86 / /proc/scsi ro,relatime - tmpfs tmpfs ro,inode64",
+      "656 701 0:84 /null /proc/timer_list rw,nosuid - tmpfs tmpfs rw,size=65536k,mode=755,inode64",
+      "657 703 0:87 / /sys/firmware ro,relatime - tmpfs tmpfs ro,inode64"
+    ],
+    "namespace": {
+      "mnt": "mnt:[4026532451]",
+      "net": "net:[4026532456]",
+      "pid": "pid:[4026532454]",
+      "user": "user:[4026531837]"
+    },
+    "net_devices": [
+      "lo"
+    ],
+    "status": {
+      "CapAmb": [
+        "0000000000000000"
+      ],
+      "CapBnd": [
+        "0000000000000000"
+      ],
+      "CapEff": [
+        "0000000000000000"
+      ],
+      "CapInh": [
+        "0000000000000000"
+      ],
+      "CapPrm": [
+        "0000000000000000"
+      ],
+      "Gid": [
+        "65534",
+        "65534",
+        "65534",
+        "65534"
+      ],
+      "NoNewPrivs": [
+        "1"
+      ],
+      "Uid": [
+        "65534",
+        "65534",
+        "65534",
+        "65534"
+      ]
+    }
+  }
+}

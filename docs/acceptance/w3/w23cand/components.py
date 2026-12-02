@@ -1,8 +1,11 @@
 """Local component checks. The image operand is synthetic unless supplied by the host."""
+from contextlib import closing
+import io
 import json
 import os
 from pathlib import Path
 import runpy
+import sqlite3
 import sys
 from types import SimpleNamespace
 import tempfile
@@ -26,14 +29,27 @@ events=[]
 def responder(status, usage):
     def request(*args,**kwargs):
         events.append((args[:2],sorted(kwargs)))
-    return SimpleNamespace(request=request, close=lambda:None, getresponse=lambda:SimpleNamespace(status=status,
-        read=lambda _:json.dumps(dict(usage=usage)).encode()))
+    body = json.dumps(dict(usage=usage)).encode()
+    stream = io.BytesIO(f"HTTP/1.1 {status} Fixture\r\nContent-Length: {len(body)}\r\n\r\n".encode() + body)
+    def getresponse():
+        response = conn.response_class(SimpleNamespace(makefile=lambda _: stream), method="POST")
+        response.begin()
+        return response
+    conn = SimpleNamespace(request=request, close=stream.close, getresponse=getresponse)
+    return conn
 for status in (200,302):
     wire["attempt"]=str(status)
     before=len(events)
-    reply=broker["exchange"](wire,config,lambda:responder(status,{"input_tokens":3,"output_tokens":1}),lambda _:4,"fixture")
-    assert len(events)==before+1 and reply["actual_microusd"]==5 and reply["reply"]["status"]==status
-    assert (reply["reply"]["body"]=="") == (status==302)
+    try:
+        reply=broker["exchange"](wire,config,lambda:responder(status,{"input_tokens":3,"output_tokens":1}),lambda _:4,"fixture")
+    except ValueError as exc:
+        assert status == 302 and str(exc) == "provider refused request"
+    else:
+        assert status == 200 and reply["actual_microusd"] == 5 and reply["reply"]["status"] == status
+        assert reply["reply"]["body"] == json.dumps(dict(usage={"input_tokens":3,"output_tokens":1}))
+    assert len(events) == before+1
+with closing(sqlite3.connect(config["audit_db"])) as db:
+    assert db.execute("SELECT http_status,actual_microusd FROM contacts ORDER BY rowid").fetchall() == [(200,5),(302,None)]
 for n in (0,9):
     try:
         broker["exchange"](wire,config,lambda:1/0,lambda _:n,"fixture")
@@ -42,4 +58,4 @@ for n in (0,9):
     else:
         raise AssertionError("counter cap")
 scratch.cleanup()
-print("synthetic broker: two separate single POSTs, 200/302 with confirmed 5 fixture units; under/over input cap denied before connect")
+print("Synthetic broker made one POST each for 200 and 302. Confirmed 5 on 200, NULL actual on 302. Both input cap refusals preceded connect.")

@@ -1,0 +1,8 @@
+/home/cosmo/worktrees/w23-inputs/SHA256SUMS: OK
+rustain: OK
+toolchain.tar: OK
+vendor.tar: OK
+qualification.commit: OK
+qualification.pack: OK
+transport-fixture.json: OK
+provenance.json: OK

@@ -1,6 +1,7 @@
 """Fixture-owned listeners and read-only ledger observations across controller lifetimes."""
 from collections import Counter
 import contextlib
+import hashlib
 import http.client
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -27,6 +28,33 @@ DENIAL_WINDOWS = {
 }
 CONTACT_COUNTS = ("broker_accepts", "broker_requests", "first", "first_requests",
                   "redirect_target", "redirect_requests")
+MALFORMED_USAGE = {
+    "total-nan": ("total_tokens", float("nan")),
+    "prompt-float": ("prompt_tokens", 1.0),
+    "prompt-bool": ("prompt_tokens", True),
+    "prompt-string": ("prompt_tokens", "1"),
+}
+ADJUDICATION5_CASES = ("truncated-200", "conflicting-302", "conflicting-403")
+CHUNK_CONTROLS = ("chunked-plain", "chunked-ows")
+CHUNK_REFUSALS = ("chunked-no-zero", "chunked-bad-size", "chunked-bad-delimiter", "chunked-short-trailer")
+INTERIM_CONTROLS = {"interim-103": 103, "interim-100": 100}
+BOUNDARY_CASES = ("persistent-length", "no-content-204", "not-modified-304", "reset-content-205")
+HEADER_CASES = ("header-stall-200", "header-stall-103-200", "header-conflicting-length", "header-parser-defect")
+LINE_CASES = ("first-status-stall", "header-bare-lf", "status-bare-lf", "header-bare-cr")
+LENGTH_WIDTHS = {"length-pad-16": 16, "length-pad-4300": 4300,
+                 "length-pad-4301": 4301, "length-pad-65519": 65519}
+LENGTH_CASES = (*LENGTH_WIDTHS, "length-list", "length-repeated", "length-split-65530",
+                "length-conflict", "length-over")
+INTEGER_WIDTHS = {f"integer-ignored-{n}": n for n in (4300, 4301, 10000, 65000)}
+INTEGER_CASES = (*INTEGER_WIDTHS, "integer-nested", "integer-padded", "integer-billable")
+# Each pair pins the exact fake upstream line and its expected audit value.
+STATUS_CASES = {
+    "switch-101": ("HTTP/1.1 101 Switching Protocols", 101),
+    "status-four-digits": ("HTTP/1.1 2000 OK", "raw:2000"),
+    "status-leading-zero": ("HTTP/1.1 0200 OK", "raw:0200"),
+    "status-nondigit": ("HTTP/1.1 2_00 OK", "raw:2_00"),
+    "status-missing-sp": ("HTTP/1.1\t200 OK", "raw:200"),
+}
 
 
 def contact_delta(before, after, keys=CONTACT_COUNTS):
@@ -95,6 +123,9 @@ def endpoint(stack, family, case, location=None, transcript=None):
                 self.server.race_posts.append(label)
             answer=ANSWER
             status=302 if location else 200
+            declared_length = None
+            transfer_encoding = None
+            persistent = False
             if transcript is not None:
                 turn=self.server.contacts-1
                 if case=="w32-transport-denied":
@@ -104,14 +135,38 @@ def endpoint(stack, family, case, location=None, transcript=None):
                     needle = transcript[turn]["request_contains"]
                     role = "user" if turn == 0 else "tool"
                     assert any(m["role"] == role and needle in m["content"] for m in observed["messages"])
-                    answer=json.dumps(transcript[turn]["response"])
+                    fixture = transcript[turn]
+                    answer = fixture["response_wire"] if "response_wire" in fixture else json.dumps(fixture["response"])
+                    declared_length = fixture.get("content_length")
+                    transfer_encoding = fixture.get("transfer_encoding")
+                    status = fixture.get("status", status)
+                    persistent = fixture.get("persistent", False)
+                    if "response_head" in fixture:
+                        self.close_connection = not persistent
+                        self.wfile.write(fixture["response_head"].encode("ascii") + answer.encode())
+                        return
+                    if "interim_status" in fixture:
+                        self.protocol_version = "HTTP/1.1"
+                        self.send_response_only(fixture["interim_status"])
+                        self.send_header("X-Fixture", "interim")
+                        self.end_headers()
 
             if case == "w32-loss":
                 return
+            if transfer_encoding is not None or persistent:
+                self.protocol_version = "HTTP/1.1"
             self.send_response(status)
+            if persistent:
+                # BaseHTTPRequestHandler will wait for another request. Only
+                # the broker can end this exchange at the length boundary.
+                self.send_header("Connection", "keep-alive")
             if location:
                 self.send_header("Location", location)
-            self.send_header("Content-Length", str(len(answer.encode())))
+            if transfer_encoding is None:
+                self.send_header("Content-Length", str(len(answer.encode()) if declared_length is None else declared_length))
+            else:
+                self.send_header("Transfer-Encoding", transfer_encoding)
+                self.send_header("Connection", "close")
             self.end_headers()
             if case == "w32-slow":
                 for byte in ANSWER[:13].encode():
@@ -160,6 +215,10 @@ def serve(root, out):
         transcript = json.loads((out.parent / "transport-fixture.json").read_bytes())["turns"]
     errors = []
     reply = {}
+    if case in ("w32-redirect", "w32-transport-denied") or (transcript and "response_wire" in transcript[0]):
+        reply["settlement_writes"] = 0
+    if transcript and "response_wire" in transcript[0] and "response" in transcript[0]:
+        reply["body_sha256"] = []
     release = threading.Event()
     attempted = threading.Event()
     handler_finished = threading.Event()
@@ -167,8 +226,9 @@ def serve(root, out):
 
     with contextlib.ExitStack() as stack:
         target = endpoint(stack, socket.AF_INET, "target")
+        redirect = case == "w32-redirect" or (transcript and transcript[0].get("status") == 302)
         first = endpoint(stack, socket.AF_INET, case, "http://127.0.0.1:%d/redirect" % target.server_port
-                         if case == "w32-redirect" else None, transcript)
+                         if redirect else None, transcript)
 
         class Broker(CountAccepts, socketserver.ThreadingMixIn, socketserver.UnixStreamServer):
             daemon_threads = True
@@ -178,6 +238,11 @@ def serve(root, out):
                 return self.request.makefile(*args)
 
             def sendall(self, data):
+                if "settlement_writes" in reply:
+                    reply["settlement_writes"] += 1
+                if "body_sha256" in reply:
+                    body = json.loads(data[4:])["reply"]["body"].encode()
+                    reply["body_sha256"].append(hashlib.sha256(body).hexdigest())
                 # Delay the genuine, already computed broker reply only in this control.
                 if case != "w32-expiry":
                     return self.request.sendall(data)
@@ -198,8 +263,10 @@ def serve(root, out):
             def handle(self):
                 nonlocal handler_finished_ns
                 try:
+                    # Let the fixture's idle peer produce a read timeout while the stock grant is live.
+                    timeout = 2 if transcript and transcript[0].get("stall_headers") else 65
                     BROKER["handle"](self, {"policy": policy, "path": "/inert", "audit_db": str(audit)},
-                                     lambda: http.client.HTTPConnection(*first.server_address, timeout=65),
+                                     lambda: http.client.HTTPConnection(*first.server_address, timeout=timeout),
                                      lambda _: 2, "Bearer fixture-only")
                 except (OSError, KeyError, ValueError, TypeError, http.client.HTTPException) as exc:
                     errors.append(type(exc).__name__)
@@ -329,10 +396,231 @@ def stable(sample):
     return {k: v for k, v in sample.items() if k not in ("monotonic_ns", "wall_ns", "broker_errors")}
 
 
+def openai_fixture(source, destination):
+    """Vary only the upstream usage for the stock tool and final turns."""
+    transcript = json.loads(source.read_bytes())
+    for turn, (prompt, completion) in zip(transcript["turns"], [(2, 7), (1, 0)], strict=True):
+        turn["response"]["usage"] = dict(prompt_tokens=prompt, completion_tokens=completion,
+                                         total_tokens=prompt + completion,
+                                         prompt_tokens_details={"cached_tokens": 1})
+    with destination.open("x") as stream:
+        json.dump(transcript, stream, indent=2)
+
+
+def integer_fixture(source, destination, case):
+    """Keep trusted stock expectations separate from the literal provider entity."""
+    transcript = json.loads(source.read_bytes())
+    first, final = transcript["turns"]
+    first["response_wire"] = json.dumps(first["response"])
+    response = final["response"]
+    usage = json.dumps(response["usage"])
+    if case == "integer-billable":
+        replacement = usage.replace('"prompt_tokens": 1', '"prompt_tokens": ' + "7" * 5000)
+    elif case == "integer-padded":
+        # Only JSON whitespace may pad the integer on the wire.
+        replacement = usage.replace('"prompt_tokens": 1', '"prompt_tokens": ' + "1".rjust(5001))
+    else:
+        if case == "integer-nested":
+            reference = '[{"values": [-' + "7" * 5000 + ']}]'
+        else:
+            reference = "7" * INTEGER_WIDTHS[case]
+        replacement = usage[:-1] + ', "reference": ' + reference + '}'
+    body = json.dumps(response)
+    assert body.count(usage) == 1 and replacement != usage
+    final["response_wire"] = body.replace(usage, replacement)
+    assert len(final["response_wire"].encode()) <= 65536
+    if case == "integer-billable":
+        transcript["turns"] = [dict(request_contains=first["request_contains"], response_wire=final["response_wire"])]
+    with destination.open("x") as stream:
+        json.dump(transcript, stream, indent=2)
+
+
+def malformed_fixture(source, destination, case):
+    """Send the adjudicated final reply on the first POST, with one changed value."""
+    transcript = json.loads(source.read_bytes())
+    first, final = transcript["turns"]
+    response = final["response"]
+    key, value = MALFORMED_USAGE[case]
+    assert response["usage"]["prompt_tokens"] == response["usage"]["total_tokens"] == 1
+    assert response["usage"]["completion_tokens"] == 0
+    response["usage"][key] = value
+    # Keep the fixture file valid JSON. Only the HTTP body contains bare NaN.
+    transcript["turns"] = [dict(request_contains=first["request_contains"], response_wire=json.dumps(response))]
+    with destination.open("x") as stream:
+        json.dump(transcript, stream, indent=2, allow_nan=False)
+
+
+def adjudication5_fixture(source, destination, case):
+    transcript = json.loads(source.read_bytes())
+    first, final = transcript["turns"]
+    turn = dict(request_contains=first["request_contains"])
+    if case == "truncated-200":
+        turn["response_wire"] = json.dumps(final["response"])
+        assert len(turn["response_wire"].encode()) == 247
+        turn["content_length"] = 248
+    else:
+        assert case in ("conflicting-302", "conflicting-403")
+        turn["status"] = int(case[-3:])
+        # Preserve the two conflicting names on the wire. Encoding a dict
+        # directly would lose the first reading before the broker sees it.
+        final["response"]["usage"] = {"input_tokens": 2, "output_tokens": 1}
+        body = json.dumps(final["response"])
+        assert body.count('"input_tokens": 2') == 1
+        turn["response_wire"] = body.replace('"input_tokens": 2', '"input_tokens": 8, "input_tokens": 2')
+    transcript["turns"] = [turn]
+    with destination.open("x") as stream:
+        json.dump(transcript, stream, indent=2, allow_nan=False)
+
+
+def chunked_fixture(source, destination, case):
+    """Frame the sealed legacy bodies, splitting each after the first 31 bytes."""
+    transcript = json.loads(source.read_bytes())
+    first, final = transcript["turns"]
+    if case in CHUNK_CONTROLS or case in INTERIM_CONTROLS:
+        turns = transcript["turns"]
+    else:
+        assert case in CHUNK_REFUSALS
+        turns = [dict(final, request_contains=first["request_contains"])]
+    for turn in turns:
+        body = json.dumps(turn["response"])
+        head, tail = body[:31], body[31:]
+        delimiter = "XX" if case == "chunked-bad-delimiter" else "\r\n"
+        size = f"{len(tail):X}"
+        if case == "chunked-bad-size":
+            size = "+" + size
+        wire = f"{len(head):X}\r\n{head}{delimiter}{size}\r\n{tail}\r\n"
+        if case != "chunked-no-zero":
+            wire += "0\r\n" + ("X-Fixture: done\r\n" if case == "chunked-short-trailer" else "\r\n")
+        turn["response_wire"] = wire
+        turn["transfer_encoding"] = "chunked \t" if case == "chunked-ows" else "chunked"
+        if case in INTERIM_CONTROLS:
+            turn["interim_status"] = INTERIM_CONTROLS[case]
+        if case in CHUNK_REFUSALS:
+            del turn["response"]
+    transcript["turns"] = turns
+    with destination.open("x") as stream:
+        json.dump(transcript, stream, indent=2)
+
+
+def boundary_fixture(source, destination, case):
+    transcript = json.loads(source.read_bytes())
+    if case == "persistent-length":
+        for turn in transcript["turns"]:
+            turn["response_wire"] = json.dumps(turn["response"])
+            size = len(turn["response_wire"].encode())
+            turn.update(persistent=True, content_length=f"{size}, {size}")
+    else:
+        status = {"no-content-204": 204, "not-modified-304": 304, "reset-content-205": 205}[case]
+        transcript["turns"] = [dict(request_contains=transcript["turns"][0]["request_contains"],
+                                    status=status, transfer_encoding="chunked",
+                                    response_wire="7\r\nignored\r\n0\r\n\r\n")]
+    with destination.open("x") as stream:
+        json.dump(transcript, stream, indent=2)
+
+
+def status_fixture(source, destination, case):
+    transcript = json.loads(source.read_bytes())
+    first, final = transcript["turns"]
+    line, expected = STATUS_CASES[case]
+    if expected == 101:
+        body = ""
+        headers = "Connection: Upgrade\r\nUpgrade: fixture\r\n"
+    else:
+        body = json.dumps(final["response"])
+        headers = f"Content-Length: {len(body.encode())}\r\n"
+    transcript["turns"] = [dict(request_contains=first["request_contains"], status=expected, persistent=True,
+                                response_head=line + "\r\n" + headers + "\r\n", response_wire=body)]
+    with destination.open("x") as stream:
+        json.dump(transcript, stream, indent=2)
+
+
+def header_fixture(source, destination, case):
+    transcript = json.loads(source.read_bytes())
+    first, final = transcript["turns"]
+    turn = dict(request_contains=first["request_contains"], response_head="HTTP/1.1 200 OK\r\n", response_wire="")
+    if case in ("header-stall-200", "header-stall-103-200"):
+        if case == "header-stall-103-200":
+            turn["response_head"] = "HTTP/1.1 103 Early Hints\r\n\r\n" + turn["response_head"]
+        turn.update(persistent=True, stall_headers=True)
+    else:
+        turn["response_wire"] = json.dumps(final["response"])
+        length = len(turn["response_wire"].encode())
+        field = f"Content-Length: {length + 1}" if case == "header-conflicting-length" else "Missing colon"
+        turn["response_head"] += f"Content-Length: {length}\r\n{field}\r\n\r\n"
+    transcript["turns"] = [turn]
+    with destination.open("x") as stream:
+        json.dump(transcript, stream, indent=2)
+
+
+def line_fixture(source, destination, case):
+    transcript = json.loads(source.read_bytes())
+    first, final = transcript["turns"]
+    turn = dict(request_contains=first["request_contains"])
+    if case == "first-status-stall":
+        turn.update(status=None, response_head="HTTP/1", response_wire="", persistent=True, stall_headers=True)
+    else:
+        body = json.dumps(final["response"])
+        status_end = "\n" if case == "status-bare-lf" else "\r\n"
+        field_end = {"header-bare-lf": "\n", "header-bare-cr": "\r", "status-bare-lf": "\r\n"}[case]
+        head = f"HTTP/1.1 200 OK{status_end}Content-Length: {len(body.encode())}\r\nX-Fixture: final{field_end}\r\n"
+        turn.update(status="raw:200" if case == "status-bare-lf" else 200, response_head=head, response_wire=body)
+    transcript["turns"] = [turn]
+    with destination.open("x") as stream:
+        json.dump(transcript, stream, indent=2)
+
+
+def length_fixture(source, destination, case):
+    transcript = json.loads(source.read_bytes())
+    if case in ("length-conflict", "length-over"):
+        first, final = transcript["turns"]
+        transcript["turns"] = [dict(request_contains=first["request_contains"],
+                                    response_wire=json.dumps(final["response"]))]
+    for turn in transcript["turns"]:
+        if "response" in turn:
+            turn["response_wire"] = json.dumps(turn["response"])
+        size = len(turn["response_wire"].encode())
+        if case in LENGTH_WIDTHS:
+            space = "" if case == "length-pad-65519" else " "
+            field = "Content-Length:" + space + str(size).zfill(LENGTH_WIDTHS[case])
+        elif case == "length-list":
+            field = f"Content-Length: {size}, 0{size}"
+        elif case == "length-over":
+            field = "Content-Length: 00065537"
+        elif case == "length-split-65530":
+            # 65,530 decimal digits across two legal fields for the same length.
+            field = f"Content-Length: {str(size).zfill(32764)}\r\nContent-Length: {str(size).zfill(32766)}"
+        else:
+            repeated = size + 1 if case == "length-conflict" else size
+            field = f"Content-Length: {size}\r\nContent-Length: 0{repeated}"
+        turn.update(response_head=f"HTTP/1.1 200 OK\r\n{field}\r\n\r\n", persistent=True)
+    with destination.open("x") as stream:
+        json.dump(transcript, stream, indent=2)
+
+
 if __name__ == "__main__":
     mode, root, out = sys.argv[1:]
     if mode == "serve":
         serve(Path(root), Path(out))
+    elif mode == "openai-fixture":
+        openai_fixture(Path(root), Path(out))
+    elif mode in MALFORMED_USAGE:
+        malformed_fixture(Path(root), Path(out), mode)
+    elif mode in ADJUDICATION5_CASES:
+        adjudication5_fixture(Path(root), Path(out), mode)
+    elif mode in CHUNK_CONTROLS + CHUNK_REFUSALS or mode in INTERIM_CONTROLS:
+        chunked_fixture(Path(root), Path(out), mode)
+    elif mode in STATUS_CASES:
+        status_fixture(Path(root), Path(out), mode)
+    elif mode in HEADER_CASES:
+        header_fixture(Path(root), Path(out), mode)
+    elif mode in LINE_CASES:
+        line_fixture(Path(root), Path(out), mode)
+    elif mode in LENGTH_CASES:
+        length_fixture(Path(root), Path(out), mode)
+    elif mode in INTEGER_CASES:
+        integer_fixture(Path(root), Path(out), mode)
+    elif mode in BOUNDARY_CASES:
+        boundary_fixture(Path(root), Path(out), mode)
     else:
         assert mode in ("before-restart", "after-restart")
         restart_snapshot(mode, Path(root), Path(out))

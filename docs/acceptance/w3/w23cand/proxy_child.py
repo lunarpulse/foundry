@@ -98,11 +98,21 @@ elif op.get("transport"):
     private.mkdir(mode=0o700)
     (private / "sessions").mkdir(mode=0o700)
     bridge = runpy.run_path("/opt/foundry/model-client")
+    if op.get("observe_usage"):
+        bridge_usage = []
+        completion = bridge["completion"]
+        def observe_completion(data, binding):
+            result = completion(data, binding)
+            bridge_usage.append(json.loads(data)["usage"])
+            return result
+        bridge["serve_turn"].__globals__["completion"] = observe_completion
     env = dict(PATH="/opt/foundry/toolchain/bin:/usr/bin:/bin", GIT_ALLOW_PROTOCOL="",
                GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL="/dev/null")
     with (scratch / "final").open("xb") as stdout:
         result = bridge["ask"](op["binding"], op["prompt"], env, private, stdout)
     result["matched"] = (scratch / "final").read_text().strip() == op["expected"]
+    if op.get("observe_usage"):
+        result["bridge_usage"] = bridge_usage
 
 else:
     env = {"PATH": "/usr/bin:/bin", **op["env"]}

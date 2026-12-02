@@ -1,0 +1,21 @@
+{
+  "join": {
+    "container": "bf8d8c231d2acf9858b0d43f64f8f79e8d9e88028c2962aef6e07935d15e6025",
+    "epoch": 1,
+    "fence": 1,
+    "image": "sha256:a2aa7a524ce8295890acaeaadeb6abc60cee9600cad38d70bac0cc5d7c85a407",
+    "order": "w31-subject",
+    "render_sha256": "d287e1c411cdcbaa6c8d7abcb50f2520eb7c4663f7c7da7b5ca51d613b0f1544",
+    "run": "w3-af1b31c0cae072a8556499cd52b6601bca526987f6a050bd75e697a169210843",
+    "source_sha256": "7b9df65f316d13f037998eec4119dfc18770eda5c22c81e9fc870b69b6128de8",
+    "stage": "authorized-producer"
+  },
+  "other": {
+    "after": "dbea9325179efe46ea2add94f7b6b745ca983fabb208dc6d34aa064623d7ee23",
+    "before": "dbea9325179efe46ea2add94f7b6b745ca983fabb208dc6d34aa064623d7ee23"
+  },
+  "watch": {
+    "after": "bdd613fb9a697428feb999b60435e86f1a074f1652b4b1fa372f8870c8938d36",
+    "before": "bdd613fb9a697428feb999b60435e86f1a074f1652b4b1fa372f8870c8938d36"
+  }
+}

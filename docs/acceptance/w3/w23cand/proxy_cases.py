@@ -154,6 +154,7 @@ def probe(spec, ns, out, root, join):
     with contextlib.ExitStack() as stack:
         transport = case.startswith("w32-transport")
         transcript = json.loads((out.parent/"transport-fixture.json").read_bytes()) if transport else None
+        refused_transport = transport and ("response" not in transcript["turns"][0] or case.endswith("denied"))
         def sample():
             return COUNTERS["observe"](root)
         initial = sample()
@@ -233,7 +234,7 @@ def probe(spec, ns, out, root, join):
             if added:
                 only, = added
                 assert only["request_id"]==request_id and only["reserved"]==128
-                assert only["actual"] == (None if expected=="loss" else 3)
+                assert only["actual"] == (3 if expected=="success" else None)
                 assert only["delivered"]==int(expected=="success")
                 if denial_window:
                     audit, = post["broker_audit"]
@@ -241,6 +242,9 @@ def probe(spec, ns, out, root, join):
                     assert audit["grant_id"] == policy["grant_id"] and audit["run"] == join["run"]
                     assert audit["contacted"] == 1 and audit["http_status"] == (302 if expected == "redirect" else 200)
                     assert audit["actual_microusd"] == only["actual"]
+                    if expected == "redirect":
+                        assert audit["possible_dispatch"] == 1 and only["state"] == "uncertain"
+                        assert post["broker_errors"] == ["ValueError"] and post["reply"]["settlement_writes"] == 0
 
         if transport:
             if case.endswith("absent"):
@@ -249,7 +253,9 @@ def probe(spec, ns, out, root, join):
             binding = {key: spec[key] for key in (
                 "token", "run", "provider", "model", "budget_scope", "token_limits", "stage_end_ms"
             )}
-            result = child({"transport": True, "binding": binding, "prompt": transcript["prompt"],
+            observe_usage = refused_transport or (case == "w32-transport" and any(
+                "prompt_tokens" in turn["response"]["usage"] for turn in transcript["turns"]))
+            result = child({"transport": True, "binding": binding, "observe_usage": observe_usage, "prompt": transcript["prompt"],
                             "expected": transcript["expected_final"]})
             # Delivery is recorded asynchronously after the bridge ACK.
             for _ in range(100):
@@ -267,8 +273,8 @@ def probe(spec, ns, out, root, join):
             append(out/"I04/charges.jsonl", dict(evidence, before=initial["ledger"]["attempts"], after=after,
                 ledger_before=initial["ledger"], ledger_after=post["ledger"]))
             append(out/"I04/results.jsonl", {**evidence, **result})
-            success = case == "w32-transport"
-            count = 2 if success else int(case.endswith("denied"))
+            success = case == "w32-transport" and not refused_transport
+            count = 2 if success else int(refused_transport)
             assert result["posts"] == len(result["request_ids"]) == (2 if success else 1)
             assert result["verified_peer"] and not result["forced_stop"] and result["pid"] != result["bridge_pid"]
             assert (result["exit"] == 0) == result["complete"] == result["matched"] == success
@@ -276,10 +282,42 @@ def probe(spec, ns, out, root, join):
             assert post["broker_accepts"] == post["first"] == len(after) == len(audits) == count
             assert [r["request_id"] for r in after] == result["request_ids"][:count]
             assert [(r["attempt"], r["request_id"]) for r in after] == [(r["attempt"], r["request_id"]) for r in audits]
-            for i, (row, audit) in enumerate(zip(after, audits)):
-                usage = transcript["turns"][i]["response"]["usage"] if success else json.loads(ANSWER)["usage"]
-                assert row["reserved"] == 128 and row["actual"] == audit["actual_microusd"] == sum(usage.values())
-                assert row["delivered"] == int(success) and audit["contacted"] == 1
+            if refused_transport:
+                row, = after
+                audit, = audits
+                assert initial["ledger"]["attempts"] == initial["broker_audit"] == []
+                assert post["broker_requests"] == post["first_requests"] == 1
+                assert row["state"] == "uncertain" and row["reserved"] == post["ledger"]["uncertain_hold"] == 128
+                assert row["actual"] is audit["actual_microusd"] is None and row["delivered"] == 0
+                assert audit["grant_id"] == policy["grant_id"] and audit["run"] == join["run"]
+                expected_status = 403 if case.endswith("denied") else transcript["turns"][0].get("status", 200)
+                assert audit["possible_dispatch"] == audit["contacted"] == 1 and audit["http_status"] == expected_status
+                assert post["ledger"]["charged"] == post["redirect_requests"] == 0
+                error, = post["broker_errors"]
+                chunked = "transfer_encoding" in transcript["turns"][0]
+                if transcript["turns"][0].get("stall_headers"):
+                    assert error == "TimeoutError"
+                else:
+                    assert error == "ValueError" or (chunked and error == "IncompleteRead")
+                assert post["reply"]["settlement_writes"] == 0
+                assert result["exit"] == 1 and result["bridge_usage"] == []
+            else:
+                if "transfer_encoding" in transcript["turns"][0]:
+                    assert post["reply"]["settlement_writes"] == count
+                    assert post["reply"]["body_sha256"] == [
+                        hashlib.sha256(json.dumps(turn["response"]).encode()).hexdigest() for turn in transcript["turns"]
+                    ]
+                if observe_usage:
+                    assert len(result["bridge_usage"]) == count
+                for i, (row, audit) in enumerate(zip(after, audits)):
+                    usage = transcript["turns"][i]["response"]["usage"]
+                    if observe_usage:
+                        usage = {"input_tokens": usage["prompt_tokens"], "output_tokens": usage["completion_tokens"]}
+                        assert result["bridge_usage"][i] == usage
+                    cost = (usage["input_tokens"] * policy["input_microusd_per_token"]
+                            + usage["output_tokens"] * policy["output_microusd_per_token"])
+                    assert row["reserved"] == 128 and row["actual"] == audit["actual_microusd"] == cost
+                    assert row["delivered"] == int(success) and audit["contacted"] == 1
         elif case == "w32-zero":
             assert policy is None and spec["provider"] == "none" and spec["calls"] == spec["max_cost_microusd"] == 0
             call("none-zero", replay=True)
@@ -303,7 +341,7 @@ def probe(spec, ns, out, root, join):
                 time.sleep(.01)
             assert sample()["redirect_target"] == 1
             call("first",expected="redirect")
-            # The first billable reply leaves one slot and 253 synthetic units.
+            # The 128 hold leaves one slot and 128 synthetic units.
             # Revoke the original owner's scope via a second fixture owner.
             binaries = json.loads((out.parent / "binaries.json").read_bytes())
             cli, = (path for path in binaries if Path(path).name == "foundry")
@@ -358,13 +396,13 @@ def probe(spec, ns, out, root, join):
         live = sample()
         forwarded = {"w32-bind":1, "w32-bind-only":1, "w32-zero":0, "w32-cost":1,
                      "w32-redirect":1, "w32-loss":1, "w32-slow":1, "w32-expiry":1, "w32-race":1,
-                     "w32-transport":2, "w32-transport-denied":1, "w32-transport-absent":0}[case]
+                     "w32-transport":1 if refused_transport else 2, "w32-transport-denied":1, "w32-transport-absent":0}[case]
         append(out/"I05/removal-span.jsonl", dict(join=join, phase="child-live", sample=live))
         assert live["identity"] == identity
         assert live["broker_accepts"] == live["first"] == live["ledger"]["reservations"] == forwarded
         assert live["redirect_target"] == int(case == "w32-redirect")
-        held = case in ("w32-loss", "w32-slow", "w32-expiry")
-        delivered = case in ("w32-bind", "w32-bind-only", "w32-cost", "w32-race", "w32-transport")
+        held = refused_transport or case in ("w32-redirect", "w32-loss", "w32-slow", "w32-expiry")
+        delivered = not refused_transport and case in ("w32-bind", "w32-bind-only", "w32-cost", "w32-race", "w32-transport")
         assert live["ledger"]["uncertain_hold"] == (128 if held else 0)
         assert live["ledger"]["delivered"] == (forwarded if delivered else 0)
         if not transport:

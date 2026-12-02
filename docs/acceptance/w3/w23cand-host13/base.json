@@ -1,0 +1,64 @@
+[
+    {
+        "Id": "sha256:0e9902aecfe4e59359719fbcb14692b87d4e63e05297d5e7485e54b25e8ca90f",
+        "RepoTags": [
+            "foundry-base:w3"
+        ],
+        "RepoDigests": [
+            "foundry-base@sha256:0e9902aecfe4e59359719fbcb14692b87d4e63e05297d5e7485e54b25e8ca90f"
+        ],
+        "Comment": "buildkit.dockerfile.v0",
+        "Created": "2026-11-26T20:38:56.334851567+10:00",
+        "Config": {
+            "Env": [
+                "PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "LANG=C.UTF-8",
+                "GPG_KEY=7169605F62C751356D054A26A821E680E5FA6305",
+                "PYTHON_VERSION=3.12.16",
+                "PYTHON_SHA256=b5796915dc45ff745cfb4e990a7e7c93d6f546328a102ce31448d69ebc37575c"
+            ],
+            "Cmd": [
+                "python3"
+            ]
+        },
+        "Architecture": "amd64",
+        "Os": "linux",
+        "Size": 428105814,
+        "RootFS": {
+            "Type": "layers",
+            "Layers": [
+                "sha256:5a13ab4fd379b4a5b3e5e0b199e5ebc916896237a7b3775975b960743d34373d",
+                "sha256:659e96a3451280f2aaa6413e0719cbc261683886e44409b9c023244aa7785432",
+                "sha256:0cb57ba75d8944a94e4da61cfa72bef30f7f39526d228e0993ca575f9a4ac012",
+                "sha256:eb48e6d293c47c956dcefef857bd52fda8631857a9dc63073377662b485fbe2a",
+                "sha256:a45b9dec78ded920cea3a419c98f9bfcd059f275224d4bf1199b2243316d9453",
+                "sha256:948c453d8caf82ca3c558a830ffdda7494f77d0604e7f1a896800a9469531a3b",
+                "sha256:86850ec45231d44f7d6c3216771a0107bf0049da3c2e6a979fa1fec637350d4f",
+                "sha256:1baffb29e57f86f0110c16eee52f0b03f34a7a0de5b91ed74cfa425997a55334",
+                "sha256:25b54110f83ec420e1f427cae09d9a7271701eb04a8af22f9d137e1090a97126",
+                "sha256:ee11964707746f7d31f5f7580310ba139384e367f4ae20e4cf8778ee8ba09ed2"
+            ]
+        },
+        "Metadata": {
+            "LastTagTime": "2026-11-26T10:38:57.689337779Z"
+        },
+        "Descriptor": {
+            "mediaType": "application/vnd.oci.image.index.v1+json",
+            "digest": "sha256:0e9902aecfe4e59359719fbcb14692b87d4e63e05297d5e7485e54b25e8ca90f",
+            "size": 856
+        },
+        "Identity": {
+            "Pull": [
+                {
+                    "Repository": "docker.io/library/foundry-base"
+                }
+            ],
+            "Build": [
+                {
+                    "Ref": "ttjeyon6q3id7yef5ftv8afy1",
+                    "CreatedAt": "2026-11-26T20:38:57.970561464+10:00"
+                }
+            ]
+        }
+    }
+]

@@ -1,0 +1,107 @@
+legacy turn 1 settled 3, body matched
+OpenAI turn 1 settled 9, body matched
+legacy turn 2 settled 3, body matched
+OpenAI turn 2 settled 1, body matched
+total-nan refused, audit actual NULL, zero frames
+prompt-float refused, audit actual NULL, zero frames
+prompt-bool refused, audit actual NULL, zero frames
+prompt-string refused, audit actual NULL, zero frames
+truncated-200 refused, audit actual NULL, zero frames
+truncated 403 before status refused, audit actual NULL, zero frames
+conflicting-302 refused, audit actual NULL, zero frames
+conflicting-302 same bytes on 200 refused, audit actual NULL, zero frames
+conflicting-403 refused, audit actual NULL, zero frames
+conflicting-403 same bytes on 200 refused, audit actual NULL, zero frames
+chunked-plain turn 1 settled 3, body matched
+chunked-plain turn 2 settled 3, body matched
+chunked-ows turn 1 settled 3, body matched
+chunked-ows turn 2 settled 3, body matched
+chunked-no-zero refused, audit actual NULL, zero frames
+chunked-bad-size refused, audit actual NULL, zero frames
+chunked-bad-delimiter refused, audit actual NULL, zero frames
+chunked-short-trailer refused, audit actual NULL, zero frames
+close delimited settled 3, body matched
+chunked settled 3, body matched
+missing final chunk refused, audit actual NULL, zero frames
+short chunk refused, audit actual NULL, zero frames
+chunk extensions and trailers settled 3, body matched
+bare LF on size refused, audit actual NULL, zero frames
+unterminated empty trailer refused, audit actual NULL, zero frames
+bare LF on trailer refused, audit actual NULL, zero frames
+partial trailer field refused, audit actual NULL, zero frames
+OWS inside coding token refused, audit actual NULL, zero frames
+exact body limit settled 3, body matched
+exact chunked body limit settled 3, body matched
+exact limit without final CRLF refused, audit actual NULL, zero frames
+oversize close delimited refused, audit actual NULL, zero frames
+oversize chunked refused, audit actual NULL, zero frames
+ambiguous framing refused, audit actual NULL, zero frames
+length with OWS settled 3, body matched
+short length with OWS refused, audit actual NULL, zero frames
+matching length list with OWS settled 3, body matched
+repeated matching length settled 3, body matched
+conflicting length refused, audit actual NULL, zero frames
+invalid length refused, audit actual NULL, zero frames
+byte preservation settled 1, body matched
+OpenAI extra NaN refused, audit actual NULL, zero frames
+legacy 200 extra NaN refused, audit actual NULL, zero frames
+legacy 403 extra NaN refused, audit actual NULL, zero frames
+OpenAI extra Infinity refused, audit actual NULL, zero frames
+legacy 200 extra Infinity refused, audit actual NULL, zero frames
+legacy 403 extra Infinity refused, audit actual NULL, zero frames
+OpenAI extra -Infinity refused, audit actual NULL, zero frames
+legacy 200 extra -Infinity refused, audit actual NULL, zero frames
+legacy 403 extra -Infinity refused, audit actual NULL, zero frames
+legacy 302 refused, audit actual NULL, zero frames
+legacy 403 refused, audit actual NULL, zero frames
+legacy 500 refused, audit actual NULL, zero frames
+conflicting top-level usage 200 refused, audit actual NULL, zero frames
+conflicting top-level usage 302 refused, audit actual NULL, zero frames
+conflicting top-level usage 403 refused, audit actual NULL, zero frames
+OpenAI 403 refused, audit actual NULL, zero frames
+invalid JSON literal +1 refused, audit actual NULL, zero frames
+invalid JSON literal 01 refused, audit actual NULL, zero frames
+invalid JSON literal undefined refused, audit actual NULL, zero frames
+prompt_tokens=1.0 refused, audit actual NULL, zero frames
+prompt_tokens=True refused, audit actual NULL, zero frames
+prompt_tokens='1' refused, audit actual NULL, zero frames
+prompt_tokens=-1 refused, audit actual NULL, zero frames
+prompt_tokens=65 refused, audit actual NULL, zero frames
+completion_tokens=1.0 refused, audit actual NULL, zero frames
+completion_tokens=True refused, audit actual NULL, zero frames
+completion_tokens='1' refused, audit actual NULL, zero frames
+completion_tokens=-1 refused, audit actual NULL, zero frames
+completion_tokens=65 refused, audit actual NULL, zero frames
+interim-103 turn 1 settled 3, body matched
+interim-103 turn 2 settled 3, body matched
+interim-100 turn 1 settled 3, body matched
+interim-100 turn 2 settled 3, body matched
+persistent-length turn 1 settled 3, body matched
+persistent-length turn 2 settled 3, body matched
+no-content-204 refused, audit actual NULL, zero frames
+not-modified-304 refused, audit actual NULL, zero frames
+reset-content-205 refused, audit actual NULL, zero frames
+205 Reset Content refused, audit actual NULL, zero frames
+multiple interim responses settled 3, body matched
+103 then final 403 refused, audit actual NULL, zero frames
+interim without final refused, audit actual NULL, zero frames
+too many interim responses refused, audit actual NULL, zero frames
+bare LF on interim status refused, audit actual NULL, zero frames
+bare LF on interim headers refused, audit actual NULL, zero frames
+unterminated interim headers refused, audit actual NULL, zero frames
+framed interim refused, audit actual NULL, zero frames
+switch-101 refused, audit actual NULL, zero frames
+status-four-digits refused, audit actual NULL, zero frames
+status-leading-zero refused, audit actual NULL, zero frames
+status-nondigit refused, audit actual NULL, zero frames
+status-missing-sp refused, audit actual NULL, zero frames
+101 stops at status line refused, audit actual NULL, zero frames
+interim with stray body refused, audit actual NULL, zero frames
+interim with transfer coding refused, audit actual NULL, zero frames
+missing protocol refused, audit actual NULL, zero frames
+unknown status refused, audit actual NULL, zero frames
+missing version separator refused, audit actual NULL, zero frames
+missing reason separator refused, audit actual NULL, zero frames
+malformed interim before valid final refused, audit actual NULL, zero frames
+malformed final after interim refused, audit actual NULL, zero frames
+status without reason phrase settled 3, body matched

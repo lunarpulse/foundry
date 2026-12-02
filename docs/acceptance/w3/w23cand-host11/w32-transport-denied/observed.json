@@ -1,0 +1,14 @@
+{
+  "case": "w32-transport-denied",
+  "join": {
+    "container": "f622babc7fddd99898c37798362008a9aac41fc14acecc31247b04f4238c224e",
+    "epoch": 1,
+    "fence": 1,
+    "image": "sha256:a2aa7a524ce8295890acaeaadeb6abc60cee9600cad38d70bac0cc5d7c85a407",
+    "order": "w31-subject",
+    "render_sha256": "372471c1f0658f4f6ef6b90226937e72a04ad4d6c73214a118b5dab092963696",
+    "run": "w3-cb1b0cb8265b0ea604ed3a45fc0baca9dc150840fbddc89db1dd5aa232c6b18f",
+    "source_sha256": "920ee286287989a14cbdd6fce75846b34c9be0082bbbdaec12bca7c310a09de2",
+    "stage": "authorized-producer"
+  }
+}

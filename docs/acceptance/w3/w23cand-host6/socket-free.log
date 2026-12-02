@@ -1,0 +1,55 @@
+legacy turn 1 settled 3, body matched
+OpenAI turn 1 settled 9, body matched
+legacy turn 2 settled 3, body matched
+OpenAI turn 2 settled 1, body matched
+total-nan refused, audit actual NULL, zero frames
+prompt-float refused, audit actual NULL, zero frames
+prompt-bool refused, audit actual NULL, zero frames
+prompt-string refused, audit actual NULL, zero frames
+truncated-200 refused, audit actual NULL, zero frames
+truncated 403 before status refused, audit actual NULL, zero frames
+conflicting-302 refused, audit actual NULL, zero frames
+conflicting-302 same bytes on 200 refused, audit actual NULL, zero frames
+conflicting-403 refused, audit actual NULL, zero frames
+conflicting-403 same bytes on 200 refused, audit actual NULL, zero frames
+close delimited settled 3, body matched
+chunked settled 3, body matched
+missing final chunk refused, audit actual NULL, zero frames
+short chunk refused, audit actual NULL, zero frames
+exact body limit settled 3, body matched
+oversize close delimited refused, audit actual NULL, zero frames
+oversize chunked refused, audit actual NULL, zero frames
+ambiguous framing refused, audit actual NULL, zero frames
+repeated matching length settled 3, body matched
+conflicting length refused, audit actual NULL, zero frames
+invalid length refused, audit actual NULL, zero frames
+byte preservation settled 1, body matched
+OpenAI extra NaN refused, audit actual NULL, zero frames
+legacy 200 extra NaN refused, audit actual NULL, zero frames
+legacy 403 extra NaN refused, audit actual NULL, zero frames
+OpenAI extra Infinity refused, audit actual NULL, zero frames
+legacy 200 extra Infinity refused, audit actual NULL, zero frames
+legacy 403 extra Infinity refused, audit actual NULL, zero frames
+OpenAI extra -Infinity refused, audit actual NULL, zero frames
+legacy 200 extra -Infinity refused, audit actual NULL, zero frames
+legacy 403 extra -Infinity refused, audit actual NULL, zero frames
+legacy 302 refused, audit actual NULL, zero frames
+legacy 403 refused, audit actual NULL, zero frames
+legacy 500 refused, audit actual NULL, zero frames
+conflicting top-level usage 200 refused, audit actual NULL, zero frames
+conflicting top-level usage 302 refused, audit actual NULL, zero frames
+conflicting top-level usage 403 refused, audit actual NULL, zero frames
+OpenAI 403 refused, audit actual NULL, zero frames
+invalid JSON literal +1 refused, audit actual NULL, zero frames
+invalid JSON literal 01 refused, audit actual NULL, zero frames
+invalid JSON literal undefined refused, audit actual NULL, zero frames
+prompt_tokens=1.0 refused, audit actual NULL, zero frames
+prompt_tokens=True refused, audit actual NULL, zero frames
+prompt_tokens='1' refused, audit actual NULL, zero frames
+prompt_tokens=-1 refused, audit actual NULL, zero frames
+prompt_tokens=65 refused, audit actual NULL, zero frames
+completion_tokens=1.0 refused, audit actual NULL, zero frames
+completion_tokens=True refused, audit actual NULL, zero frames
+completion_tokens='1' refused, audit actual NULL, zero frames
+completion_tokens=-1 refused, audit actual NULL, zero frames
+completion_tokens=65 refused, audit actual NULL, zero frames

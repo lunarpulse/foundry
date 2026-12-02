@@ -1,0 +1,15 @@
+49afeb455cc33a34716be91ba379bbc2635803d48d82af85ba4302d3d2da9a34  /home/cosmo/worktrees/foundry-w3-integration/docs/acceptance/w3/w23cand-host7/transport-fixture.json
+7c5a02ebcb817f9585d16b7ff741bafa01b8bcbb3f79eecef03106e49245c14e  /home/cosmo/worktrees/foundry-w3-integration/docs/acceptance/w3/w23cand-host7/openai/transport-fixture.json
+85631f060947c648369f206e10435f1df0432a7a10283be98c8d7ebda032a0cb  /home/cosmo/worktrees/foundry-w3-integration/docs/acceptance/w3/w23cand-host7/total-nan/transport-fixture.json
+f4da96640919b9996743ffcb8efcf9b5aba93ef6976012ed676e657618f1158e  /home/cosmo/worktrees/foundry-w3-integration/docs/acceptance/w3/w23cand-host7/prompt-float/transport-fixture.json
+db595c41823629e78e8f32147649cf0c1f817ca1da3809f230ea158c310b64c5  /home/cosmo/worktrees/foundry-w3-integration/docs/acceptance/w3/w23cand-host7/prompt-bool/transport-fixture.json
+88e07ecb977741a07b76240f781929c4076b82e99689f1283482bfe8c5a0e500  /home/cosmo/worktrees/foundry-w3-integration/docs/acceptance/w3/w23cand-host7/prompt-string/transport-fixture.json
+df068a6fea959cfaeb46a264f1fe97bb8ce406367920f96f74f60f8920bbe29c  /home/cosmo/worktrees/foundry-w3-integration/docs/acceptance/w3/w23cand-host7/truncated-200/transport-fixture.json
+ed1e2a01b2cfcfa680b44563efb5b2c913a373b88df9e6c0b2aa18b724638f73  /home/cosmo/worktrees/foundry-w3-integration/docs/acceptance/w3/w23cand-host7/conflicting-302/transport-fixture.json
+e5893379d38e1146a4ec00a2b6cd5e6a4aa081c9ff823f7edff811320bb78600  /home/cosmo/worktrees/foundry-w3-integration/docs/acceptance/w3/w23cand-host7/conflicting-403/transport-fixture.json
+565d960cc65b34399f8b6dd61b6fff5194638dc1c31a984d3d080474140a73b6  /home/cosmo/worktrees/foundry-w3-integration/docs/acceptance/w3/w23cand-host7/chunked-plain/transport-fixture.json
+1696527a31dd7aebc4541d76968ec67549c39f50fb4f9280ed911000021ef1d5  /home/cosmo/worktrees/foundry-w3-integration/docs/acceptance/w3/w23cand-host7/chunked-ows/transport-fixture.json
+1bc0448fb1ebce8d5fbe3480f507aa41b52b6215326c2e003ca95cf44c083c0e  /home/cosmo/worktrees/foundry-w3-integration/docs/acceptance/w3/w23cand-host7/chunked-no-zero/transport-fixture.json
+07cf0f9cc472f90b57e506342519be830c643207c3a0fdbb475b7b33bcec8064  /home/cosmo/worktrees/foundry-w3-integration/docs/acceptance/w3/w23cand-host7/chunked-bad-size/transport-fixture.json
+7eaee38a8ba5e5b344b299f502cf327d93948ad17dd59a4d4fdf8c3c04b150e3  /home/cosmo/worktrees/foundry-w3-integration/docs/acceptance/w3/w23cand-host7/chunked-bad-delimiter/transport-fixture.json
+33f7fe3f8492e50b66ba9759c57a84f377bdcad93729a2746f9e5eea8d269015  /home/cosmo/worktrees/foundry-w3-integration/docs/acceptance/w3/w23cand-host7/chunked-short-trailer/transport-fixture.json

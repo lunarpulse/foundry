@@ -1,0 +1,12 @@
+{
+  "expected_final": "fixture exchange complete",
+  "prompt": "Read fixture.txt with the supplied tool call, then return the fixture answer.",
+  "turns": [
+    {
+      "request_contains": "Read fixture.txt with the supplied tool call, then return the fixture answer.",
+      "status": 304,
+      "transfer_encoding": "chunked",
+      "response_wire": "7\r\nignored\r\n0\r\n\r\n"
+    }
+  ]
+}

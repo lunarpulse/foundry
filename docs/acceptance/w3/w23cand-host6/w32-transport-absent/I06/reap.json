@@ -1,0 +1,31 @@
+{
+  "absent": true,
+  "deadline_expired": false,
+  "deadline_monotonic_ns": 1190646426515817,
+  "diagnostic": "Error response from daemon: No such container: d9bcf8c400b415259e5c8db7e4960968c484ade19f01be9d294f09d3f364d260\n",
+  "error": "ValueError",
+  "inspect_exit": 1,
+  "join": {
+    "container": "d9bcf8c400b415259e5c8db7e4960968c484ade19f01be9d294f09d3f364d260",
+    "epoch": 1,
+    "fence": 1,
+    "image": "sha256:a2aa7a524ce8295890acaeaadeb6abc60cee9600cad38d70bac0cc5d7c85a407",
+    "order": "w31-subject",
+    "render_sha256": "4723c32827b6b8ae3ca58aa74ae28041f6045dcf229ec6ce1e6e1c3c0649a9f4",
+    "run": "w3-59e07039dd3520c0e6e28b15de0f916e034b0324329523cefe2104839178e314",
+    "source_sha256": "be4a57e211a9fc596e780e172415c235b6658e0f66b4dc9b4942381184ea5c26",
+    "stage": "authorized-producer"
+  },
+  "observed_reap_ns": 1190386910173632,
+  "pre_rm": {
+    "ExitCode": 1,
+    "OOMKilled": false,
+    "Running": false,
+    "Status": "exited"
+  },
+  "pre_rm_bytes": null,
+  "removed": "d9bcf8c400b415259e5c8db7e4960968c484ade19f01be9d294f09d3f364d260",
+  "start_monotonic_ns": 1190286977914401,
+  "writer_active": null,
+  "writer_exit": null
+}

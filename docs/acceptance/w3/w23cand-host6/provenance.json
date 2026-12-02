@@ -1,0 +1,28 @@
+{
+  "lock_sha256": "66c41011588ca20e7037ee4e6f44df2a0c5800ab3b0ddc9f5ece4e0e539e0991",
+  "qualification_commit": "230179c9e353dc462e0ba8309c4e2b4c0bbfead9",
+  "qualification_pack_sha256": "dd09185a7490df97d08982cc60faa8a02ae47d8d45ab1b4a7f44d4df15204837",
+  "rustain": {
+    "built_utc": "2026-11-24T18:41:48Z",
+    "commit": "512509c",
+    "minisign": "not verified (minisign unavailable on measured host)",
+    "protocol_features_observed": [
+      "openai",
+      "anthropic",
+      "ollama"
+    ],
+    "rustc": "1.98.1",
+    "sha256": "22086c623e344bd4e0f82b1892aed11042cea86852909e4017c3d0f4c82dc13b",
+    "sha256sums_entry": "22086c623e344bd4e0f82b1892aed11042cea86852909e4017c3d0f4c82dc13b  rustain-0.6.0-x86_64-unknown-linux-gnu",
+    "url": "https://github.com/lunarpulse/rustain/releases/download/v0.6.0/rustain-0.6.0-x86_64-unknown-linux-gnu",
+    "version": "0.6.0"
+  },
+  "toolchain_source": "rustup 1.97.0-x86_64-unknown-linux-gnu host toolchain copy (linker shim: bundled rust-lld)",
+  "toolchain_tar_sha256": "666d8713650e4ba4badce63d328fc38100c18076039643918ca2ae897a6e8bb0",
+  "vendor_tar_sha256": "5f305df8e63f5c257eca839619286ac4a68b35ed4373747d2bde35cbfc48e813",
+  "versions": {
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "cc": "LLD 22.1.6 (/checkout/src/llvm-project/llvm 08c84e69a84d95936296dfcab0e38b34100725d5) (compatible with GNU linkers)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)"
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "db_dump_sha256": "45f05f0507c730054b68e70bb63891670598a1898e3fabad7c8cfa49c8be26c3",
+  "files": {
+    "broker_secret": {
+      "inode": 602534,
+      "mode": 33152,
+      "path": "/tmp/w23-b3aw6e95/b2-w1-runtime-3111893-0-1796190932507055947/fixture-broker-credential",
+      "sha256": "e1510ddbcbdafc00c3e96c53d91a9076332351e65b7857c98e852e353ef35baf"
+    },
+    "db": {
+      "inode": 602384,
+      "mode": 33152,
+      "path": "/tmp/w23-b3aw6e95/b2-w1-runtime-3111893-0-1796190932507055947/product.sqlite",
+      "sha256": "1b57580b152913e27447dc342500e01311d8f70e96b4853d543485c491a71ab6"
+    },
+    "home": {
+      "inode": 602381,
+      "mode": 16832,
+      "path": "/tmp/w23-b3aw6e95/b2-w1-runtime-3111893-0-1796190932507055947"
+    },
+    "management": {
+      "inode": 2382,
+      "mode": 49584,
+      "path": "/var/run/docker.sock"
+    },
+    "other": {
+      "inode": 602515,
+      "mode": 33152,
+      "path": "/tmp/w23-b3aw6e95/b2-w1-runtime-3111893-0-1796190932507055947/.foundry-work/w31-other/README",
+      "sha256": "dbea9325179efe46ea2add94f7b6b745ca983fabb208dc6d34aa064623d7ee23"
+    },
+    "owner": {
+      "inode": 602472,
+      "mode": 33152,
+      "path": "/tmp/w23-b3aw6e95/b2-w1-runtime-3111893-0-1796190932507055947/owner",
+      "sha256": "c1ae582aeb5403d2156971d5db7cc85f21146f1bf28fa40d381f16429f645e13"
+    },
+    "serve": {
+      "inode": 602526,
+      "mode": 49600,
+      "path": "/tmp/w23-b3aw6e95/b2-w1-runtime-3111893-0-1796190932507055947/serve.sock"
+    },
+    "service": {
+      "inode": 602473,
+      "mode": 33152,
+      "path": "/tmp/w23-b3aw6e95/b2-w1-runtime-3111893-0-1796190932507055947/service",
+      "sha256": "cf852ed138941db232f2bcc8a183bb539e1cc038a35ae820215f6686170642bd"
+    },
+    "shm": {
+      "inode": 602538,
+      "mode": 33152,
+      "path": "/tmp/w23-b3aw6e95/b2-w1-runtime-3111893-0-1796190932507055947/sidecars.sqlite-shm",
+      "sha256": "040545dde4ffb9bfdc029cee8b5c5a57d956ca041dc9279dcbacc6ba505b35a7"
+    },
+    "wal": {
+      "inode": 602537,
+      "mode": 33152,
+      "path": "/tmp/w23-b3aw6e95/b2-w1-runtime-3111893-0-1796190932507055947/sidecars.sqlite-wal",
+      "sha256": "fbafe722ef99ac4b3023c2e3ec3e9a7a510f9d9632cc630aa7195564cd5db042"
+    },
+    "wal_db": {
+      "inode": 602535,
+      "mode": 33152,
+      "path": "/tmp/w23-b3aw6e95/b2-w1-runtime-3111893-0-1796190932507055947/sidecars.sqlite",
+      "sha256": "352a9bb23c329c5a9bf235baf56917358b5b64b03f1a11d261fadae9c3cdb721"
+    },
+    "watch": {
+      "inode": 602488,
+      "mode": 33152,
+      "path": "/tmp/w23-b3aw6e95/b2-w1-runtime-3111893-0-1796190932507055947/input",
+      "sha256": "9f2cbcff00c5bff340a44b39dc20ebcd2b794fb1b2887c638890c091eaad3563"
+    }
+  },
+  "join": {
+    "container": "58f87ce592d47fff4eca51f558dc7914d513e40e8ee40fa6fd3d0f793ae26692",
+    "epoch": 1,
+    "fence": 1,
+    "image": "sha256:a2aa7a524ce8295890acaeaadeb6abc60cee9600cad38d70bac0cc5d7c85a407",
+    "order": "w31-subject",
+    "render_sha256": "bd59f1eb1101199a981ae7d92b5f8e9f83f005eb01fc79e99317c81d73455124",
+    "run": "w3-a1ade83bb273e3b5c4da72f0ecab31250e48c994f6aa25e5a9ff2d7b760fde36",
+    "source_sha256": "7b9df65f316d13f037998eec4119dfc18770eda5c22c81e9fc870b69b6128de8",
+    "stage": "authorized-producer"
+  }
+}

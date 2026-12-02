@@ -1,0 +1,33 @@
+legacy turn 1 settled 3, body matched
+OpenAI turn 1 settled 9, body matched
+legacy turn 2 settled 3, body matched
+OpenAI turn 2 settled 1, body matched
+total-nan refused, audit actual NULL, zero frames
+prompt-float refused, audit actual NULL, zero frames
+prompt-bool refused, audit actual NULL, zero frames
+prompt-string refused, audit actual NULL, zero frames
+byte preservation settled 1, body matched
+OpenAI extra NaN refused, audit actual NULL, zero frames
+legacy 200 extra NaN refused, audit actual NULL, zero frames
+legacy 403 extra NaN refused, audit actual NULL, zero frames
+OpenAI extra Infinity refused, audit actual NULL, zero frames
+legacy 200 extra Infinity refused, audit actual NULL, zero frames
+legacy 403 extra Infinity refused, audit actual NULL, zero frames
+OpenAI extra -Infinity refused, audit actual NULL, zero frames
+legacy 200 extra -Infinity refused, audit actual NULL, zero frames
+legacy 403 extra -Infinity refused, audit actual NULL, zero frames
+legacy 403 settled 1, body matched
+OpenAI 403 refused, audit actual NULL, zero frames
+invalid JSON literal +1 refused, audit actual NULL, zero frames
+invalid JSON literal 01 refused, audit actual NULL, zero frames
+invalid JSON literal undefined refused, audit actual NULL, zero frames
+prompt_tokens=1.0 refused, audit actual NULL, zero frames
+prompt_tokens=True refused, audit actual NULL, zero frames
+prompt_tokens='1' refused, audit actual NULL, zero frames
+prompt_tokens=-1 refused, audit actual NULL, zero frames
+prompt_tokens=65 refused, audit actual NULL, zero frames
+completion_tokens=1.0 refused, audit actual NULL, zero frames
+completion_tokens=True refused, audit actual NULL, zero frames
+completion_tokens='1' refused, audit actual NULL, zero frames
+completion_tokens=-1 refused, audit actual NULL, zero frames
+completion_tokens=65 refused, audit actual NULL, zero frames
