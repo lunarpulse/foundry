@@ -1,0 +1,48 @@
+{
+  "expected_final": "fixture exchange complete",
+  "prompt": "Read fixture.txt with the supplied tool call, then return the fixture answer.",
+  "turns": [
+    {
+      "request_contains": "Read fixture.txt with the supplied tool call, then return the fixture answer.",
+      "response": {
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "index": 0,
+            "message": {
+              "content": null,
+              "role": "assistant",
+              "tool_calls": [
+                {
+                  "function": {
+                    "arguments": "{\"command\": \"/usr/bin/python3 -I -c 'import os,sys; sys.exit(any(k.startswith(\\\"FOUNDRY_PROXY_\\\") for k in os.environ))' && cat fixture.txt\"}",
+                    "name": "Bash"
+                  },
+                  "id": "w32_read_1",
+                  "type": "function"
+                }
+              ],
+              "reasoning_content": "fixture reasoning"
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 2,
+          "completion_tokens": 7,
+          "total_tokens": 9,
+          "prompt_tokens_details": {
+            "cached_tokens": 1
+          }
+        }
+      },
+      "response_wire": "{\"choices\": [{\"finish_reason\": \"tool_calls\", \"index\": 0, \"message\": {\"content\": null, \"role\": \"assistant\", \"tool_calls\": [{\"index\":47,\"function\": {\"arguments\": \"{\\\"command\\\": \\\"/usr/bin/python3 -I -c 'import os,sys; sys.exit(any(k.startswith(\\\\\\\"FOUNDRY_PROXY_\\\\\\\") for k in os.environ))' && cat fixture.txt\\\"}\", \"name\": \"Bash\"}, \"id\": \"w32_read_1\", \"type\": \"function\"}], \"reasoning_content\": \"fixture reasoning\"}}], \"usage\": {\"prompt_tokens\": 2, \"completion_tokens\": 7, \"total_tokens\": 9, \"prompt_tokens_details\": {\"cached_tokens\": 1}}}",
+      "expect_disabled": false
+    },
+    {
+      "request_contains": "synthetic-tool-result",
+      "expect_disabled": false,
+      "status": 400,
+      "response_wire": "{\"error\": {\"message\": \"The reasoning_content in the thinking mode must be passed back to the API\"}}"
+    }
+  ]
+}

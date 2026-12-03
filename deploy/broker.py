@@ -26,6 +26,10 @@ Adjudication 12 found that an ignored 4,301-digit JSON integer stranded a
 128 reservation on a final turn priced at 1. The shared provider decoder
 retains the digit count of oversized integers during both syntax and span
 reads. Only the two selected billable counts must fit the policy caps.
+
+Adjudication 14 found that reversing two disable_thinking members in the
+configuration changed dispatch. Reject repeated decoded names in every JSON
+object before binding the listener, forwarding a request or pricing a reply.
 """
 import datetime
 import http.client
@@ -162,7 +166,21 @@ def provider_integer(token):
     return -value if token.startswith("-") else value
 
 
-PROVIDER_JSON = json.JSONDecoder(parse_int=provider_integer, parse_constant=reject_provider_constant)
+def unique_object(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("ambiguous JSON object: duplicate key")
+        obj[key] = value
+    return obj
+
+
+def strict_loads(data):
+    return json.loads(data, object_pairs_hook=unique_object)
+
+
+PROVIDER_JSON = json.JSONDecoder(parse_int=provider_integer, parse_constant=reject_provider_constant,
+                                 object_pairs_hook=unique_object)
 
 
 def exact(reader, n):
@@ -173,29 +191,74 @@ def exact(reader, n):
 
 
 def member_spans(text, start):
-    """Yield each member's name and value span in an already parsed JSON object."""
+    """Yield decoded name, name start, value start and value end in a parsed object."""
     skip_space = json.decoder.WHITESPACE.match
     pos = skip_space(text, start + 1).end()
     while text[pos] != "}":
         key, end = PROVIDER_JSON.raw_decode(text, pos)
         value_start = skip_space(text, text.index(":", end) + 1).end()
         _, end = PROVIDER_JSON.raw_decode(text, value_start)
-        yield key, value_start, end
+        yield key, pos, value_start, end
         pos = skip_space(text, end).end()
         if text[pos] == ",":
             pos = skip_space(text, pos + 1).end()
 
 
+def named_member(spans, name):
+    matches = [(start, end) for key, _, start, end in spans if key == name]
+    if len(matches) > 1:
+        raise ValueError("ambiguous " + name)
+    return matches[0] if matches else None
+
+
+def object_items(text, array):
+    """Locate object elements in a previously validated JSON array."""
+    if array is None or text[array[0]] != "[":
+        return
+    skip = json.decoder.WHITESPACE.match
+    pos = skip(text, array[0] + 1).end()
+    while text[pos] != "]":
+        if text[pos] == "{":
+            yield member_spans(text, pos)
+        _, end = PROVIDER_JSON.raw_decode(text, pos)
+        pos = skip(text, end).end()
+        if text[pos] == ",":
+            pos = skip(text, pos + 1).end()
+
+
+def tool_index_edits(text, choices):
+    for choice in object_items(text, choices):
+        message = named_member(choice, "message")
+        if message is None or text[message[0]] != "{":
+            continue
+        calls = named_member(member_spans(text, message[0]), "tool_calls")
+        for members in object_items(text, calls):
+            previous_end = None
+            found = False
+            for key, start, _, end in members:
+                if key == "index":
+                    if found:
+                        raise ValueError("ambiguous tool call index")
+                    found = True
+                    yield start, end, ""
+                    # Remove just the comma. Preserve whitespace on both sides.
+                    boundary = end if previous_end is None else previous_end
+                    comma = json.decoder.WHITESPACE.match(text, boundary).end()
+                    if text[comma] == ",":
+                        yield comma, comma + 1, ""
+                previous_end = end
+
+
 def success_usage(text, usage, policy):
     if not isinstance(usage, dict):
         raise ValueError("usage must be an object")
-    # Retain provider whitespace, escapes, order and number spellings outside
-    # this value. Decoded member names also catch escaped or repeated counters.
-    spans = member_spans(text, text.index("{"))
-    (start, end), = ((first, last) for key, first, last in spans if key == "usage")
+    # Decoded names catch escaped or repeated members. All edit offsets refer
+    # to the original text, including when usage precedes the choices.
+    spans = list(member_spans(text, text.index("{")))
+    start, end = named_member(spans, "usage")  # usage was required by the document decode
     units = {"input_tokens", "output_tokens"}
     openai = {"prompt_tokens", "completion_tokens"}
-    counters = [key for key, _, _ in member_spans(text, start) if key in units or key in openai]
+    counters = [key for key, _, _, _ in member_spans(text, start) if key in units or key in openai]
     if len(counters) != len(set(counters)):
         raise ValueError("ambiguous usage")
     legacy = set(usage) == units
@@ -207,9 +270,19 @@ def success_usage(text, usage, policy):
         count = usage[axis + "_tokens"]
         if type(count) is not int or not 0 <= count <= policy["max_" + axis + "_tokens"]:
             raise ValueError("usage mismatch")
-    if legacy:
+    # The frozen bridge assigns positional indices when building the SSE delta.
+    edits = list(tool_index_edits(text, named_member(spans, "choices")))
+    if not legacy:
+        edits.append((start, end, json.dumps(usage, separators=(",", ":"))))
+    if not edits:
         return usage, text
-    return usage, text[:start] + json.dumps(usage, separators=(",", ":")) + text[end:]
+    parts = []
+    pos = 0
+    for first, last, replacement in sorted(edits):
+        parts.extend((text[pos:first], replacement))
+        pos = last
+    parts.append(text[pos:])
+    return usage, "".join(parts)
 
 
 def bounded_size(digits, maximum, base):
@@ -286,17 +359,28 @@ def provider_body(res):
     return answer
 
 
+def disable_thinking(config):
+    value = config.get("disable_thinking", False)
+    if type(value) is not bool:
+        raise ValueError("disable_thinking must be boolean")
+    return value
+
+
 def exchange(raw, config, connect, count_input, authorization):
     policy = raw["policy"]
     if policy != config["policy"] or raw["request"]["provider"] != policy["provider"]:
         raise ValueError("broker policy mismatch")
     if datetime.datetime.fromisoformat(policy["expires_at"].replace("Z", "+00:00")).timestamp() <= datetime.datetime.now().timestamp():
         raise ValueError("expired grant")
-    body = json.loads(raw["request"]["body"])
+    body = strict_loads(raw["request"]["body"])
     if (set(body) - {"model", "messages", "max_tokens", "tools", "tool_choice"}
             or body["model"] != policy["model"] or not isinstance(body["messages"], list)
             or type(body["max_tokens"]) is not int or not 0 < body["max_tokens"] <= policy["max_output_tokens"]):
         raise ValueError("unsupported billable request")
+    # The frozen bridge cannot round-trip reasoning_content. Providers that
+    # require it in thinking mode refuse the next tool-result turn with 400.
+    if disable_thinking(config):
+        body.setdefault("thinking", {"type": "disabled"})
     data = json.dumps(body, separators=(",", ":")).encode()
     # The custodian pins a model-specific upper-bound counter including chat
     # templates and tool definitions. Missing/unknown pricing or units deny.
@@ -378,7 +462,7 @@ def handle(client, config, connect, count_input, authorization, clamp_deadline=F
         n = int.from_bytes(exact(reader, 4), "big")
         if n > FRAME:
             raise ValueError("frame limit")
-        request = json.loads(exact(reader, n))
+        request = strict_loads(exact(reader, n))
         if clamp_deadline:
             left = request["deadline_ms"] / 1000 - time.time()
             if left <= 0:
@@ -390,7 +474,8 @@ def handle(client, config, connect, count_input, authorization, clamp_deadline=F
 
 
 def main(config_path):
-    config = json.loads(Path(config_path).read_bytes())
+    config = strict_loads(Path(config_path).read_bytes())
+    disable_thinking(config)
     origin = urlsplit(config["policy"]["origin"])
     if (origin.scheme != "https" or origin.netloc != origin.hostname or origin.path or origin.query
             or origin.fragment or not config["path"].startswith("/") or config["path"].startswith("//")):

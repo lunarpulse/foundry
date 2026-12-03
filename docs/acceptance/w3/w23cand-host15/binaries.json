@@ -1,0 +1,20 @@
+{
+  "target/w31/host15.BLETeNH8/debug/deps/foundry-ad88af93b1442e04": {
+    "logs": [
+      "build.log"
+    ],
+    "sha256": "e223591a905344f71288575a6a9f088dd655d637d551a56a47c27bb9e14e6326"
+  },
+  "target/w31/host15.BLETeNH8/debug/deps/w2-6c3992339f29af01": {
+    "logs": [
+      "build.log"
+    ],
+    "sha256": "b1f1a3e18c4b5c0a79c9ae5933e9e2e6581aa2e65e4c6d06c53fba0cb93fb3c9"
+  },
+  "target/w31/host15.BLETeNH8/debug/foundry": {
+    "logs": [
+      "build.log"
+    ],
+    "sha256": "cecefc19810b6f02a408c427bf60bb5a3b666e1b099f0815dfb39caf2a8c5b17"
+  }
+}

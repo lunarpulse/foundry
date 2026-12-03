@@ -47,6 +47,7 @@ LENGTH_CASES = (*LENGTH_WIDTHS, "length-list", "length-repeated", "length-split-
                 "length-conflict", "length-over")
 INTEGER_WIDTHS = {f"integer-ignored-{n}": n for n in (4300, 4301, 10000, 65000)}
 INTEGER_CASES = (*INTEGER_WIDTHS, "integer-nested", "integer-padded", "integer-billable")
+BRIDGE_CASES = ("indexed-thinking-disabled", "thinking-turn2-400")
 # Each pair pins the exact fake upstream line and its expected audit value.
 STATUS_CASES = {
     "switch-101": ("HTTP/1.1 101 Switching Protocols", 101),
@@ -136,6 +137,14 @@ def endpoint(stack, family, case, location=None, transcript=None):
                     role = "user" if turn == 0 else "tool"
                     assert any(m["role"] == role and needle in m["content"] for m in observed["messages"])
                     fixture = transcript[turn]
+                    if "expect_disabled" in fixture:
+                        if fixture["expect_disabled"]:
+                            assert observed["thinking"] == {"type": "disabled"}
+                        else:
+                            assert "thinking" not in observed
+                            if turn:
+                                assistant, = [m for m in observed["messages"] if m["role"] == "assistant"]
+                                assert "reasoning_content" not in assistant
                     answer = fixture["response_wire"] if "response_wire" in fixture else json.dumps(fixture["response"])
                     declared_length = fixture.get("content_length")
                     transfer_encoding = fixture.get("transfer_encoding")
@@ -211,8 +220,12 @@ def serve(root, out):
     audit = root / "broker-audit.sqlite"
     database = root / "product.sqlite"
     transcript = None
+    config = {"policy": policy, "path": "/inert", "audit_db": str(audit)}
     if case.startswith("w32-transport"):
-        transcript = json.loads((out.parent / "transport-fixture.json").read_bytes())["turns"]
+        fixture = json.loads((out.parent / "transport-fixture.json").read_bytes())
+        transcript = fixture["turns"]
+        if "disable_thinking" in fixture:
+            config["disable_thinking"] = fixture["disable_thinking"]
     errors = []
     reply = {}
     if case in ("w32-redirect", "w32-transport-denied") or (transcript and "response_wire" in transcript[0]):
@@ -265,7 +278,7 @@ def serve(root, out):
                 try:
                     # Let the fixture's idle peer produce a read timeout while the stock grant is live.
                     timeout = 2 if transcript and transcript[0].get("stall_headers") else 65
-                    BROKER["handle"](self, {"policy": policy, "path": "/inert", "audit_db": str(audit)},
+                    BROKER["handle"](self, config,
                                      lambda: http.client.HTTPConnection(*first.server_address, timeout=timeout),
                                      lambda _: 2, "Bearer fixture-only")
                 except (OSError, KeyError, ValueError, TypeError, http.client.HTTPException) as exc:
@@ -431,6 +444,32 @@ def integer_fixture(source, destination, case):
     assert len(final["response_wire"].encode()) <= 65536
     if case == "integer-billable":
         transcript["turns"] = [dict(request_contains=first["request_contains"], response_wire=final["response_wire"])]
+    with destination.open("x") as stream:
+        json.dump(transcript, stream, indent=2)
+
+
+def bridge_fixture(source, destination, case):
+    transcript = json.loads(source.read_bytes())
+    first, final = transcript["turns"]
+    disabled = case == "indexed-thinking-disabled"
+    if disabled:
+        transcript["disable_thinking"] = True
+    else:
+        first["response"]["choices"][0]["message"]["reasoning_content"] = "fixture reasoning"
+    # response is the independent index-free control used for the frame digest.
+    tool, = first["response"]["choices"][0]["message"]["tool_calls"]
+    entity = json.dumps(first["response"])
+    original = json.dumps(tool)
+    assert entity.count(original) == 1
+    first["response_wire"] = entity.replace(original, '{"index":47,' + original[1:])
+    first["expect_disabled"] = final["expect_disabled"] = disabled
+    if disabled:
+        final["response_wire"] = json.dumps(final["response"])
+    else:
+        del final["response"]
+        final["status"] = 400
+        final["response_wire"] = json.dumps({"error": {"message":
+            "The reasoning_content in the thinking mode must be passed back to the API"}})
     with destination.open("x") as stream:
         json.dump(transcript, stream, indent=2)
 
@@ -619,6 +658,8 @@ if __name__ == "__main__":
         length_fixture(Path(root), Path(out), mode)
     elif mode in INTEGER_CASES:
         integer_fixture(Path(root), Path(out), mode)
+    elif mode in BRIDGE_CASES:
+        bridge_fixture(Path(root), Path(out), mode)
     elif mode in BOUNDARY_CASES:
         boundary_fixture(Path(root), Path(out), mode)
     else:

@@ -155,6 +155,7 @@ def probe(spec, ns, out, root, join):
         transport = case.startswith("w32-transport")
         transcript = json.loads((out.parent/"transport-fixture.json").read_bytes()) if transport else None
         refused_transport = transport and ("response" not in transcript["turns"][0] or case.endswith("denied"))
+        turn2_refused = case == "w32-transport" and transcript["turns"][-1].get("status") == 400
         def sample():
             return COUNTERS["observe"](root)
         initial = sample()
@@ -254,7 +255,7 @@ def probe(spec, ns, out, root, join):
                 "token", "run", "provider", "model", "budget_scope", "token_limits", "stage_end_ms"
             )}
             observe_usage = refused_transport or (case == "w32-transport" and any(
-                "prompt_tokens" in turn["response"]["usage"] for turn in transcript["turns"]))
+                "prompt_tokens" in turn["response"]["usage"] for turn in transcript["turns"] if "response" in turn))
             result = child({"transport": True, "binding": binding, "observe_usage": observe_usage, "prompt": transcript["prompt"],
                             "expected": transcript["expected_final"]})
             # Delivery is recorded asynchronously after the bridge ACK.
@@ -273,9 +274,10 @@ def probe(spec, ns, out, root, join):
             append(out/"I04/charges.jsonl", dict(evidence, before=initial["ledger"]["attempts"], after=after,
                 ledger_before=initial["ledger"], ledger_after=post["ledger"]))
             append(out/"I04/results.jsonl", {**evidence, **result})
-            success = case == "w32-transport" and not refused_transport
-            count = 2 if success else int(refused_transport)
-            assert result["posts"] == len(result["request_ids"]) == (2 if success else 1)
+            two_posts = case == "w32-transport" and not refused_transport
+            success = two_posts and not turn2_refused
+            count = 2 if two_posts else int(refused_transport)
+            assert result["posts"] == len(result["request_ids"]) == (2 if two_posts else 1)
             assert result["verified_peer"] and not result["forced_stop"] and result["pid"] != result["bridge_pid"]
             assert (result["exit"] == 0) == result["complete"] == result["matched"] == success
             assert post["identity"] == identity and post["redirect_target"] == 0
@@ -307,9 +309,17 @@ def probe(spec, ns, out, root, join):
                     assert post["reply"]["body_sha256"] == [
                         hashlib.sha256(json.dumps(turn["response"]).encode()).hexdigest() for turn in transcript["turns"]
                     ]
+                settled = count - int(turn2_refused)
+                if turn2_refused:
+                    row, audit = after[-1], audits[-1]
+                    assert row["state"] == "uncertain" and row["reserved"] == post["ledger"]["uncertain_hold"] == 128
+                    assert row["actual"] is audit["actual_microusd"] is None and row["delivered"] == 0
+                    assert audit["contacted"] == audit["possible_dispatch"] == 1 and audit["http_status"] == 400
+                    assert json.loads(audit["observed_statuses"]) == [400]
+                    assert post["broker_errors"] == ["ValueError"] and post["reply"]["settlement_writes"] == 1
                 if observe_usage:
-                    assert len(result["bridge_usage"]) == count
-                for i, (row, audit) in enumerate(zip(after, audits)):
+                    assert len(result["bridge_usage"]) == settled
+                for i, (row, audit) in enumerate(zip(after[:settled], audits[:settled], strict=True)):
                     usage = transcript["turns"][i]["response"]["usage"]
                     if observe_usage:
                         usage = {"input_tokens": usage["prompt_tokens"], "output_tokens": usage["completion_tokens"]}
@@ -317,7 +327,7 @@ def probe(spec, ns, out, root, join):
                     cost = (usage["input_tokens"] * policy["input_microusd_per_token"]
                             + usage["output_tokens"] * policy["output_microusd_per_token"])
                     assert row["reserved"] == 128 and row["actual"] == audit["actual_microusd"] == cost
-                    assert row["delivered"] == int(success) and audit["contacted"] == 1
+                    assert row["delivered"] == audit["contacted"] == 1
         elif case == "w32-zero":
             assert policy is None and spec["provider"] == "none" and spec["calls"] == spec["max_cost_microusd"] == 0
             call("none-zero", replay=True)
@@ -403,8 +413,8 @@ def probe(spec, ns, out, root, join):
         assert live["redirect_target"] == int(case == "w32-redirect")
         held = refused_transport or case in ("w32-redirect", "w32-loss", "w32-slow", "w32-expiry")
         delivered = not refused_transport and case in ("w32-bind", "w32-bind-only", "w32-cost", "w32-race", "w32-transport")
-        assert live["ledger"]["uncertain_hold"] == (128 if held else 0)
-        assert live["ledger"]["delivered"] == (forwarded if delivered else 0)
+        assert live["ledger"]["uncertain_hold"] == (128 if held or turn2_refused else 0)
+        assert live["ledger"]["delivered"] == (forwarded - int(turn2_refused) if delivered else 0)
         if not transport:
             assert live["ledger"]["charged"] == (0 if held else 3 * forwarded)
         for row in live["ledger"]["attempts"]:

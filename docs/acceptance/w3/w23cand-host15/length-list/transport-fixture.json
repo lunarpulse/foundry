@@ -1,0 +1,60 @@
+{
+  "expected_final": "fixture exchange complete",
+  "prompt": "Read fixture.txt with the supplied tool call, then return the fixture answer.",
+  "turns": [
+    {
+      "request_contains": "Read fixture.txt with the supplied tool call, then return the fixture answer.",
+      "response": {
+        "choices": [
+          {
+            "finish_reason": "tool_calls",
+            "index": 0,
+            "message": {
+              "content": null,
+              "role": "assistant",
+              "tool_calls": [
+                {
+                  "function": {
+                    "arguments": "{\"command\": \"/usr/bin/python3 -I -c 'import os,sys; sys.exit(any(k.startswith(\\\"FOUNDRY_PROXY_\\\") for k in os.environ))' && cat fixture.txt\"}",
+                    "name": "Bash"
+                  },
+                  "id": "w32_read_1",
+                  "type": "function"
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 1
+        }
+      },
+      "response_wire": "{\"choices\": [{\"finish_reason\": \"tool_calls\", \"index\": 0, \"message\": {\"content\": null, \"role\": \"assistant\", \"tool_calls\": [{\"function\": {\"arguments\": \"{\\\"command\\\": \\\"/usr/bin/python3 -I -c 'import os,sys; sys.exit(any(k.startswith(\\\\\\\"FOUNDRY_PROXY_\\\\\\\") for k in os.environ))' && cat fixture.txt\\\"}\", \"name\": \"Bash\"}, \"id\": \"w32_read_1\", \"type\": \"function\"}]}}], \"usage\": {\"input_tokens\": 2, \"output_tokens\": 1}}",
+      "response_head": "HTTP/1.1 200 OK\r\nContent-Length: 413, 0413\r\n\r\n",
+      "persistent": true
+    },
+    {
+      "request_contains": "synthetic-tool-result",
+      "response": {
+        "choices": [
+          {
+            "finish_reason": "stop",
+            "index": 0,
+            "message": {
+              "content": "fixture exchange complete",
+              "role": "assistant"
+            }
+          }
+        ],
+        "usage": {
+          "input_tokens": 2,
+          "output_tokens": 1
+        }
+      },
+      "response_wire": "{\"choices\": [{\"finish_reason\": \"stop\", \"index\": 0, \"message\": {\"content\": \"fixture exchange complete\", \"role\": \"assistant\"}}], \"usage\": {\"input_tokens\": 2, \"output_tokens\": 1}}",
+      "response_head": "HTTP/1.1 200 OK\r\nContent-Length: 176, 0176\r\n\r\n",
+      "persistent": true
+    }
+  ]
+}

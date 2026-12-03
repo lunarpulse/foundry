@@ -7,9 +7,10 @@ import json
 from pathlib import Path
 import runpy
 import sqlite3
+import subprocess
 import sys
 import tempfile
-from unittest.mock import Mock, patch
+from unittest.mock import MagicMock, Mock, patch
 
 HERE = Path(__file__).resolve().parent
 fixture = runpy.run_path(str(HERE / "model_counters.py"))
@@ -20,7 +21,12 @@ policy = dict(grant_id="fixture", provider="fixture", model="inert", expires_at=
 binding = dict(token_limits=[64, 64])
 request = dict(attempt="a", request_id="r", policy=policy, deadline_ms=4070908800000,
                request=dict(run="component", provider="fixture", body=json.dumps(dict(model="inert", messages=[], max_tokens=64))))
-wire = json.dumps(request).encode()
+
+
+def request_wire(body):
+    envelope = dict(request, request=dict(request["request"], body=json.dumps(body)))
+    wire = json.dumps(envelope).encode()
+    return len(wire).to_bytes(4, "big") + wire
 
 
 class OpenPeer(io.BytesIO):
@@ -48,7 +54,8 @@ class StalledPeer(io.BytesIO):
 
 def check(name, status, body, cost=None, expected_body=None, *, headers=None, refusal=None,
           prelude=b"", persistent=False, observed=None, status_line=None, history=None, stall=False,
-          forbid_entity_read=False, through_bridge=True, json_error=None):
+          forbid_entity_read=False, through_bridge=True, json_error=None, indices=None,
+          request_body=None, broker_options=None, expected_post=None, count_input=None, predispatch=None, wire=None):
     if headers is None:
         headers = f"Content-Length: {len(body)}\r\n".encode()
     if status_line is None:
@@ -60,10 +67,13 @@ def check(name, status, body, cost=None, expected_body=None, *, headers=None, re
     peer = OpenPeer if persistent else io.BytesIO
     upstream.request = Mock(wraps=upstream.request)
     client = Mock()
-    client.makefile.return_value = io.BytesIO(len(wire).to_bytes(4, "big") + wire)
+    if wire is None:
+        wire = request_wire(json.loads(request["request"]["body"]) if request_body is None else request_body)
+    client.makefile.return_value = io.BytesIO(wire)
     with tempfile.TemporaryDirectory() as tmp:
         audit = Path(tmp) / "audit.sqlite"
-        config = dict(policy=policy, path="/inert", audit_db=str(audit))
+        config = dict(policy=policy, path="/inert", audit_db=str(audit), **(broker_options or {}))
+        counter = Mock(side_effect=count_input or (lambda _: 2))
         def before_timeout():
             with closing(sqlite3.connect(audit)) as db:
                 row, = db.execute("SELECT contacted,http_status,observed_statuses,actual_microusd FROM contacts")
@@ -80,9 +90,19 @@ def check(name, status, body, cost=None, expected_body=None, *, headers=None, re
                   body_guard if no_body else nullcontext(),
                   patch.object(http.client.HTTPResponse, "read", side_effect=AssertionError("read refused entity"))
                   if forbid_entity_read else nullcontext()):
-                handle(client, config, lambda: upstream, lambda _: 2, "fixture")
+                handle(client, config, lambda: upstream, counter, "fixture")
         except (ValueError, http.client.HTTPException, TimeoutError) as exc:
             assert isinstance(exc, TimeoutError) == stall, (name, exc)
+            if predispatch:
+                assert str(exc) == predispatch and not audit.exists(), (name, exc)
+                upstream.request.assert_not_called()
+                client.sendall.assert_not_called()
+                if expected_post is None:
+                    counter.assert_not_called()
+                else:
+                    counter.assert_called_once_with(expected_post)
+                print(name, "refused before dispatch:", predispatch)
+                return
             if cost is not None:
                 raise
             if refusal:
@@ -99,8 +119,16 @@ def check(name, status, body, cost=None, expected_body=None, *, headers=None, re
             assert (frame["request_id"], frame["attempt"], frame["actual_microusd"]) == ("r", "a", cost)
             assert frame["reply"]["status"] == status and frame["reply"]["body"].encode() == expected_body
             if through_bridge and 200 <= status < 300:
-                completion(expected_body, binding)
+                events, pending = completion(frame["reply"]["body"].encode(), binding)
+                if indices is not None:
+                    first = json.loads(events.splitlines()[0].removeprefix(b"data: "))
+                    calls = first["choices"][0]["delta"]["tool_calls"]
+                    assert [call["index"] for call in calls] == indices
+                    assert [call["id"] for call in calls] == pending
         upstream.request.assert_called_once()
+        if expected_post is not None:
+            counter.assert_called_once_with(expected_post)
+            assert upstream.request.call_args.kwargs["body"] == expected_post
         assert upstream.sock is None
         with closing(sqlite3.connect(audit)) as db:
             contact, code = observed if observed is not None else (1 if status is not None else None, status)
@@ -446,6 +474,196 @@ def main(source):
     for name, entity in (("translated", original), ("legacy", expected)):
         check(name + " preserved large integer", 200, b"{" + extra + entity[1:], 1,
               b"{" + extra + expected[1:], history=[200], through_bridge=False)
+
+
+    bridge_translation_cases()
+    config_file_cases()
+    duplicate_wire_cases()
+
+
+def bridge_translation_cases():
+    # Independent expected bytes keep punctuation-adjacent whitespace, Unicode,
+    # escaped keys, decimal spellings, nested indices and lookalike paths.
+    call = br'"type":"function","function":{"index":5,"name":"read","arguments":"{}"}'
+    raw_calls = [br'{ "i\u006edex" : 81 ' + b',\t' + call + b',"id":"a"}',
+                 b'{' + call + b' ,\r\n"index":-0 \t, "id":"b"}',
+                 b'{"id":"c",' + call + b' , "index":2e0  }']
+    clean_calls = [b'{  \t' + call + b',"id":"a"}',
+                   b'{' + call + b' \r\n \t, "id":"b"}',
+                   b'{"id":"c",' + call + b'    }']
+    message = br'"index":0,"finish_reason":"tool_calls","m\u0065ssage":{"role":"assistant","tool_calls":'
+    choice = b'{' + message + b'[' + b','.join(raw_calls) + b']}}'
+    clean = b'{' + message + b'[' + b','.join(clean_calls) + b']}}'
+    top = '{"é":{"tool_calls":[{"index":7}]},"number":1E+01,"choices":['.encode()
+    tail = b'], "usage": {"input_tokens":2, "output_tokens":1}}\r\n'
+    check("indexed legacy calls and positional SSE", 200, top + choice + tail, 3, top + clean + tail,
+          indices=[0, 1, 2])
+    check("index-free legacy calls exact", 200, top + clean + tail, 3, top + clean + tail, indices=[0, 1, 2])
+    openai = b'], "usage": {"prompt_tokens":2,"completion_tokens":1,"index":91}}\r\n'
+    mapped = b'], "usage": {"input_tokens":2,"output_tokens":1}}\r\n'
+    check("indexed OpenAI calls and positional SSE", 200, top + choice + openai, 3,
+          top + clean + mapped, indices=[0, 1, 2])
+    check("usage before escaped choices", 200,
+          br'{"usage":{"completion_tokens":1,"prompt_tokens":2},"ch\u006fices":[' + choice + b']}',
+          3, br'{"usage":{"input_tokens":2,"output_tokens":1},"ch\u006fices":[' + clean + b']}',
+          indices=[0, 1, 2])
+    single = b'{"message":{"tool_calls":[{ "index":9 },{"id":"x"},null]}}'
+    check("all choices and single-member call", 200, top + choice + b',' + single + tail, 3,
+          top + clean + b',' + single.replace(b'"index":9', b'') + tail, through_bridge=False)
+    for key, target in ((b"choices", b'"choices":'), (b"message", br'"m\u0065ssage":'),
+                        (b"tool_calls", b'"tool_calls":[' + raw_calls[0]),
+                        (b"index", br'"i\u006edex" :')):
+        body = (top + choice + tail).replace(target, b'"' + key + b'":null,' + target, 1)
+        check("duplicate tool path " + key.decode(), 200, body, history=[200], json_error="ambiguous")
+    turn2 = {"model": "inert", "messages": [
+        {"role": "assistant", "tool_calls": [{"id": "a", "type": "function",
+                                             "function": {"name": "read", "arguments": "{}"}}]},
+        {"role": "tool", "tool_call_id": "a", "content": "fixture"}], "max_tokens": 64}
+    plain = json.dumps(turn2, separators=(",", ":")).encode()
+    injected = plain[:-1] + b',"thinking":{"type":"disabled"}}'
+    for label, options, sent in (("absent", {}, plain), ("false", {"disable_thinking": False}, plain),
+                                 ("true", {"disable_thinking": True}, injected)):
+        check("counted and forwarded thinking " + label, 200, top + clean + tail, 3, top + clean + tail,
+              request_body=turn2, broker_options=options, expected_post=sent)
+    check("thinking injection exceeds counter cap", 200, b"", request_body=turn2,
+          broker_options={"disable_thinking": True}, expected_post=injected,
+          count_input=lambda data: 64 if data == plain else 65, predispatch="input cap")
+    check("explicit agent thinking", 200, b"", request_body=dict(turn2, thinking={"type": "enabled"}),
+          broker_options={"disable_thinking": True}, predispatch="unsupported billable request")
+    for value in (None, 0, 1, "false", {}):
+        check(f"invalid disable_thinking {value!r}", 200, b"", broker_options={"disable_thinking": value},
+              predispatch="disable_thinking must be boolean")
+    error = b'{"error":{"message":"The reasoning_content in the thinking mode must be passed back to the API"}}'
+    check("thinking turn two 400", 400, error, refusal="provider refused request",
+          history=[400], request_body=turn2, expected_post=plain)
+
+
+def config_file_cases():
+    broker = fixture["BROKER"]
+    broker_path = broker["__file__"]
+    # Run the actual CLI. Any attempted socket construction fails the probe
+    # before the OS can allocate a socket, even if bind would otherwise fail.
+    guarded_cli = """
+import runpy, sys
+def guard(event, args):
+    if event.startswith("socket."):
+        raise AssertionError("unexpected socket operation: " + event)
+sys.addaudithook(guard)
+sys.argv = sys.argv[1:]
+runpy.run_path(sys.argv[0], run_name="__main__")
+"""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        config_path, audit = root / "config.json", root / "audit.sqlite"
+        counter = root / "counter"
+        counter.write_text('#!/bin/sh\ncat > "$0.bytes"\nwc -c < "$0.bytes"\n')
+        counted = root / "counter.bytes"
+        counter.chmod(0o700)
+        approved = dict(policy, origin="https://fixture.invalid", max_input_tokens=84,
+                        input_microusd_per_token=2, output_microusd_per_token=3)
+        config = dict(policy=approved, path="/inert", token_counter=str(counter), audit_db=str(audit))
+        raw = json.dumps(config, separators=(",", ":"))
+        for name, before, after in (
+            ("true then false", "{", '{"disable_thinking":true,"disable_thinking":false,'),
+            ("false then true", "{", '{"disable_thinking":false,"disable_thinking":true,'),
+            ("duplicate path", '"path":', '"path":"/inert","path":'),
+            ("nested policy", '"origin":', '"origin":"https://other.invalid","origin":'),
+            ("escaped setting", "{", r'{"disable_thinking":true,"disable\u005Fthinking":false,'),
+            ("escaped invalid setting", "{", r'{"disable_think\u0069ng":null,"disable_thinking":true,'),
+        ):
+            config_path.write_text(raw.replace(before, after, 1))
+            proc = subprocess.run([sys.executable, "-IB", "-c", guarded_cli, broker_path, str(config_path)],
+                                  capture_output=True, timeout=5)
+            assert proc.returncode > 0 and proc.stderr.splitlines()[-1:] == [
+                b"ValueError: ambiguous JSON object: duplicate key"], (name, proc)
+            assert not audit.exists() and not counted.exists(), name
+            print("disk config", name, "refused at startup, zero binds and audit rows")
+
+        for setting, cap in ((None, 84), (False, 84), (True, 115), (True, 84)):
+            approved["max_input_tokens"] = cap
+            if setting is not None:
+                config["disable_thinking"] = setting
+            config_path.write_text(json.dumps(config))
+            disk_request(config_path, approved, setting, cap, counted, audit)
+            counted.unlink()
+            audit.unlink(missing_ok=True)
+
+
+def disk_request(config_path, approved, setting, cap, counted, audit):
+    # Exercise one production child in memory. The real executable counter
+    # records stdin, and the HTTP connection writes the broker's POST to a mock.
+    broker = fixture["BROKER"]
+    plain = b'{"model":"inert","messages":[{"role":"user","content":"fixture15"}],"max_tokens":64}'
+    expected = plain[:-1] + b',"thinking":{"type":"disabled"}}' if setting else plain
+    assert len(expected) == (115 if setting else 84)
+    envelope = dict(request, policy=approved, request=dict(request["request"], body=plain.decode()))
+    raw = json.dumps(envelope).encode()
+    client = MagicMock()
+    client.makefile.return_value = io.BytesIO(len(raw).to_bytes(4, "big") + raw)
+    listener = MagicMock()
+    listener.__enter__.return_value = listener
+    listener.accept.side_effect = [(client, None), StopIteration]
+    body = b'{"usage":{"input_tokens":2,"output_tokens":3}}'
+    upstream = http.client.HTTPConnection("fixture.invalid")
+    upstream.connect = Mock(side_effect=AssertionError("unexpected connect"))
+    upstream.sock = Mock()
+    upstream.sock.makefile.return_value = io.BytesIO(
+        f"HTTP/1.1 200 OK\r\nContent-Length: {len(body)}\r\n\r\n".encode() + body)
+    upstream.request = Mock(wraps=upstream.request)
+    child = Mock(wraps=broker["os"])
+    child.X_OK = broker["os"].X_OK
+    child.environ = {"FOUNDRY_PROVIDER_KEY": "fixture"}
+    child.umask = Mock()
+    child.fork.return_value = 0
+    child._exit = Mock()
+    signals = Mock()
+    signals.getitimer.return_value = (60, 0)
+    with (patch.dict(broker["main"].__globals__, os=child, signal=signals),
+          patch.object(broker["socket"], "socket", return_value=listener),
+          patch.object(http.client, "HTTPSConnection", return_value=upstream)):
+        try:
+            broker["main"](config_path)
+        except StopIteration:
+            assert len(expected) <= cap
+        except ValueError as exc:
+            assert len(expected) > cap and str(exc) == "input cap", exc
+    listener.bind.assert_called_once_with(broker["SOCKET"])
+    listener.listen.assert_called_once()
+    assert counted.read_bytes() == expected
+    if len(expected) <= cap:
+        upstream.request.assert_called_once()
+        assert upstream.request.call_args.kwargs["body"] == expected
+        client.sendall.assert_called_once()
+        packet, = client.sendall.call_args.args
+        assert int.from_bytes(packet[:4], "big") == len(packet) - 4
+        frame = json.loads(packet[4:])
+        assert frame == dict(attempt="a", request_id="r", actual_microusd=13,
+                             reply=dict(status=200, body=body.decode()))
+        with closing(sqlite3.connect(audit)) as db:
+            row, = db.execute("SELECT possible_dispatch,contacted,observed_statuses,actual_microusd FROM contacts")
+            assert row == (1, 1, "[200]", 13)
+        result = "settled 13"
+    else:
+        upstream.request.assert_not_called()
+        client.sendall.assert_not_called()
+        assert not audit.exists()
+        result = "refused before dispatch"
+    print("disk config", "absent" if setting is None else str(setting).lower(),
+          f"cap {cap}: bound, counted {len(expected)} bytes,", result)
+
+
+def duplicate_wire_cases():
+    for label, extra in (("top-level", b'"extra":0,"extra":1'),
+                         ("nested escaped", br'"nested":[{"tag":1,"t\u0061g":2}]')):
+        reply = b'{' + extra + b',"usage":{"input_tokens":2,"output_tokens":1}}'
+        check("duplicate reply " + label, 200, reply, history=[200], json_error="duplicate key")
+
+    frame = json.dumps(request).encode()
+    inner = dict(request["request"], body=r'{"mod\u0065l":"other",' + request["request"]["body"][1:])
+    for label, raw in (("controller frame", b'{"attempt":"other",' + frame[1:]),
+                       ("embedded request", json.dumps(dict(request, request=inner)).encode())):
+        check("duplicate " + label, 200, b"", wire=len(raw).to_bytes(4, "big") + raw,
+              predispatch="ambiguous JSON object: duplicate key")
 
 
 if __name__ == "__main__":
