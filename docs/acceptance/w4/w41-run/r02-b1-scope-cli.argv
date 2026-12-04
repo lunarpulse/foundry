@@ -1,0 +1,1 @@
+argv=cargo test --locked --offline -p foundry --no-default-features --test b1_scope_cli real_scope_cli_and_loopback_product_server_enforce_two_user_source_isolation -- --exact

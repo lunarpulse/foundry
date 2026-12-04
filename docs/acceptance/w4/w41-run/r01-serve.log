@@ -1,0 +1,269 @@
+   Compiling syn v3.0.6
+   Compiling serde_core v1.0.229
+   Compiling smallvec v1.16.2
+   Compiling synstructure v0.14.0
+   Compiling serde_derive v1.0.229
+   Compiling serde v1.0.229
+   Compiling zerofrom-derive v0.1.8
+   Compiling zerofrom v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling stable_deref_trait v1.2.1
+   Compiling yoke v0.8.3
+   Compiling memchr v2.8.3
+   Compiling zerovec-derive v0.11.6
+   Compiling zerovec v0.11.8
+   Compiling parking_lot_core v0.9.12
+   Compiling displaydoc v0.2.7
+   Compiling futures-core v0.3.34
+   Compiling parking_lot v0.12.5
+   Compiling tokio-macros v2.7.2
+   Compiling tokio v1.53.1
+   Compiling serde_json v1.0.151
+   Compiling log v0.4.34
+   Compiling tracing v0.1.44
+   Compiling tinystr v0.8.4
+   Compiling http v1.5.0
+   Compiling thiserror-impl v2.0.21
+   Compiling futures-sink v0.3.34
+   Compiling writeable v0.6.4
+   Compiling litemap v0.8.3
+   Compiling icu_locale_core v2.3.0
+   Compiling thiserror v2.0.21
+   Compiling http-body v1.1.0
+   Compiling zerotrie v0.2.5
+   Compiling potential_utf v0.1.6
+   Compiling ring v0.17.14
+   Compiling utf8_iter v1.0.4
+   Compiling percent-encoding v2.3.2
+   Compiling icu_normalizer_data v2.3.0
+   Compiling icu_properties_data v2.3.0
+   Compiling chrono v0.4.45
+   Compiling icu_collections v2.3.0
+   Compiling icu_provider v2.3.1
+   Compiling futures-task v0.3.34
+   Compiling httparse v1.10.1
+   Compiling tower-service v0.3.3
+   Compiling slab v0.4.12
+   Compiling futures-io v0.3.34
+   Compiling zeroize v1.9.0
+   Compiling rustls-pki-types v1.15.1
+   Compiling futures-util v0.3.34
+   Compiling toml_datetime v0.6.11
+   Compiling serde_spanned v0.6.9
+   Compiling try-lock v0.2.5
+   Compiling untrusted v0.9.0
+   Compiling toml_edit v0.22.27
+   Compiling want v0.3.1
+   Compiling icu_properties v2.3.0
+   Compiling icu_normalizer v2.3.0
+   Compiling foundry-domain v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-domain)
+   Compiling form_urlencoded v1.2.2
+   Compiling futures-channel v0.3.34
+   Compiling sync_wrapper v1.0.2
+   Compiling atomic-waker v1.1.2
+   Compiling httpdate v1.0.3
+   Compiling tower-layer v0.3.3
+   Compiling rustls v0.23.45
+   Compiling hyper v1.11.1
+   Compiling rusqlite v0.32.1
+   Compiling idna_adapter v1.2.2
+   Compiling toml v0.8.23
+   Compiling rustls-webpki v0.103.15
+   Compiling ipnet v2.12.2
+   Compiling base64 v0.23.1
+   Compiling hyper-util v0.1.21
+   Compiling foundry-pack v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-pack)
+   Compiling idna v1.1.0
+   Compiling tower v0.5.3
+   Compiling http-body-util v0.1.5
+   Compiling ryu v1.0.23
+   Compiling serde_urlencoded v0.7.1
+   Compiling url v2.5.8
+   Compiling foundry-exec v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-exec)
+   Compiling tokio-rustls v0.26.6
+   Compiling foundry-approval v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-approval)
+   Compiling webpki-roots v1.0.9
+   Compiling foundry-ledger v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-ledger)
+   Compiling hyper-rustls v0.27.10
+   Compiling tower-http v0.6.11
+   Compiling foundry-furnace v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-furnace)
+warning: function `nothing` is never used
+ --> crates/foundry-furnace/src/lib.rs:2:4
+  |
+2 | fn nothing() {}
+  |    ^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `foundry-furnace` (lib) generated 1 warning
+   Compiling foundry-harness-cli v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-harness-cli)
+   Compiling base64 v0.22.1
+   Compiling mime v0.3.17
+   Compiling axum-core v0.5.6
+   Compiling reqwest v0.12.28
+   Compiling foundry-line v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-line)
+   Compiling serde_path_to_error v0.1.20
+   Compiling matchit v0.8.4
+   Compiling axum v0.8.9
+   Compiling foundry-watch v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-watch)
+warning: unused import: `CostFields`
+  --> crates/foundry-watch/src/benchmark.rs:22:37
+   |
+22 | use crate::corpus::{CorpusManifest, CostFields};
+   |                                     ^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `foundry_domain::OrderState`
+  --> crates/foundry-watch/src/corpus_emit.rs:15:5
+   |
+15 | use foundry_domain::OrderState;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `Sha256`
+   --> crates/foundry-watch/src/dry_die.rs:101:28
+    |
+101 |         use sha2::{Digest, Sha256};
+    |                            ^^^^^^
+
+warning: unused import: `Sha256`
+   --> crates/foundry-watch/src/dry_die.rs:145:24
+    |
+145 |     use sha2::{Digest, Sha256};
+    |                        ^^^^^^
+
+warning: unused import: `std::os::unix::ffi::OsStrExt`
+  --> crates/foundry-watch/src/gc.rs:58:9
+   |
+58 |     use std::os::unix::ffi::OsStrExt;
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `foundry-watch` (lib) generated 5 warnings (run `cargo fix --lib -p foundry-watch` to apply 4 suggestions)
+   Compiling hmac v0.12.1
+   Compiling foundry-serve v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-serve)
+warning: unused imports: `IdentityError` and `Role`
+  --> crates/foundry-serve/src/scope.rs:16:54
+   |
+16 | use crate::identity::{AuthenticatedUser, Capability, IdentityError, Role};
+   |                                                      ^^^^^^^^^^^^^  ^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `foundry-serve` (lib) generated 1 warning (run `cargo fix --lib -p foundry-serve` to apply 1 suggestion)
+warning: variable does not need to be mutable
+   --> crates/foundry-serve/tests/../../foundry-line/tests/support/product_result_fixture.rs:448:9
+    |
+448 |     let mut conn = rusqlite::Connection::open(db_path).unwrap();
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: methods `arm`, `wait_until_reached`, and `release` are never used
+  --> crates/foundry-serve/tests/../../foundry-line/tests/support/product_result_fixture.rs:38:12
+   |
+37 | impl StagePause {
+   | --------------- methods in this implementation
+38 |     pub fn arm(&self, stage: impl Into<String>) {
+   |            ^^^
+...
+65 |     pub fn wait_until_reached(&self) {
+   |            ^^^^^^^^^^^^^^^^^^
+...
+77 |     pub fn release(&self) {
+   |            ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `set` is never used
+  --> crates/foundry-serve/tests/../../foundry-line/tests/support/product_result_fixture.rs:98:12
+   |
+94 | impl AdjustableFixtureClock {
+   | --------------------------- method in this implementation
+...
+98 |     pub fn set(&self, now: chrono::DateTime<Utc>) {
+   |            ^^^
+
+warning: methods `with_stale_admission_preparation_probe` and `with_g05_retry_ledger` are never used
+   --> crates/foundry-serve/tests/../../foundry-line/tests/support/product_result_fixture.rs:220:12
+    |
+160 | impl FixtureIdentity {
+    | -------------------- methods in this implementation
+...
+220 |     pub fn with_stale_admission_preparation_probe(mut self) -> Self {
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+234 |     pub fn with_g05_retry_ledger(mut self) -> Self {
+    |            ^^^^^^^^^^^^^^^^^^^^^
+
+warning: fields `stage_id`, `session_id`, `artifact_commit`, and `inputs` are never read
+   --> crates/foundry-serve/tests/../../foundry-line/tests/support/product_result_fixture.rs:251:9
+    |
+250 | pub struct TaskObservation {
+    |            --------------- fields in this struct
+251 |     pub stage_id: String,
+    |         ^^^^^^^^
+252 |     pub session_id: String,
+    |         ^^^^^^^^^^
+253 |     pub artifact_commit: String,
+    |         ^^^^^^^^^^^^^^^
+254 |     pub inputs: std::collections::BTreeMap<String, String>,
+    |         ^^^^^^
+    |
+    = note: `TaskObservation` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: fields `preclaim_db_path`, `claim`, `stage_pause`, `host_clock`, and `task_observations` are never read
+   --> crates/foundry-serve/tests/../../foundry-line/tests/support/product_result_fixture.rs:354:9
+    |
+349 | pub struct GenuineResultFixture {
+    |            -------------------- fields in this struct
+...
+354 |     pub preclaim_db_path: std::path::PathBuf,
+    |         ^^^^^^^^^^^^^^^^
+...
+375 |     pub claim: foundry_ledger::ProductWorkClaim,
+    |         ^^^^^
+...
+386 |     pub stage_pause: Arc<StagePause>,
+    |         ^^^^^^^^^^^
+387 |     pub host_clock: Option<AdjustableFixtureClock>,
+    |         ^^^^^^^^^^
+388 |     pub task_observations: Arc<Mutex<Vec<TaskObservation>>>,
+    |         ^^^^^^^^^^^^^^^^^
+
+warning: function `genuine_host_done_with_stage_start_observer` is never used
+   --> crates/foundry-serve/tests/../../foundry-line/tests/support/product_result_fixture.rs:551:8
+    |
+551 | pub fn genuine_host_done_with_stage_start_observer(
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `foundry-serve` (test "b1_auth_http") generated 7 warnings (run `cargo fix --test "b1_auth_http" -p foundry-serve` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 18s
+     Running tests/b1_auth_http.rs (target/debug/deps/b1_auth_http-9add54788fd6b334)
+
+running 3 tests
+test registered_product_login_session_and_logout_use_product_store ... ok
+test registered_product_approval_rejects_unbound_result_without_consuming_grant ... ok
+test registered_product_approval_route_consumes_genuine_result_and_replays_exact_receipt ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 33.39s
+
+     Running tests/b1_scope_http.rs (target/debug/deps/b1_scope_http-1127bd96b6d7d345)
+
+running 1 test
+test product_http_scope_admin_and_order_reads_are_isolated_and_revocable ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.02s
+
+     Running tests/review_hold_http.rs (target/debug/deps/review_hold_http-adf549b2a491166f)
+
+running 3 tests
+test all_review_hold_routes_require_an_authenticated_session ... ok
+test review_hold_routes_enforce_approver_observer_and_disabled_session_matrix ... ok
+test cold_serve_resolves_holds_and_unavailable_resume_returns_500_without_consuming has been running for over 60 seconds
+test cold_serve_resolves_holds_and_unavailable_resume_returns_500_without_consuming ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 71.11s
+
+LANE_EXIT=0

@@ -1,0 +1,6 @@
+producer_cell=F:no-default-features
+producer_selector=emit_genuine_feature_off_v3_preimage
+preimage_path=/home/cosmo/foundry/.hermes/evidence/w41-run/w1-v3-preimage
+installation_id=w1-genuine-v3-install
+database_id=w1-genuine-v3-database
+product_schema_version=3

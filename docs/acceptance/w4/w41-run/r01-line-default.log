@@ -1,0 +1,92 @@
+   Compiling syn v3.0.6
+   Compiling libc v0.2.190
+   Compiling serde_derive v1.0.229
+   Compiling serde v1.0.229
+   Compiling once_cell v1.21.4
+   Compiling thiserror-impl v2.0.21
+   Compiling thiserror v2.0.21
+   Compiling chrono v0.4.45
+   Compiling ahash v0.8.12
+   Compiling hashbrown v0.14.5
+   Compiling toml_datetime v0.6.11
+   Compiling serde_spanned v0.6.9
+   Compiling parking_lot_core v0.9.12
+   Compiling toml_edit v0.22.27
+   Compiling hashlink v0.9.1
+   Compiling foundry-domain v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-domain)
+   Compiling getrandom v0.2.17
+   Compiling scopeguard v1.2.0
+   Compiling lock_api v0.4.14
+   Compiling rusqlite v0.32.1
+   Compiling rand_core v0.6.4
+   Compiling toml v0.8.23
+   Compiling errno v0.3.14
+   Compiling syn v2.0.119
+   Compiling pin-project-lite v0.2.17
+   Compiling password-hash v0.5.0
+   Compiling tracing-attributes v0.1.31
+   Compiling signal-hook-registry v1.4.8
+   Compiling foundry-pack v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-pack)
+   Compiling parking_lot v0.12.5
+   Compiling tracing-core v0.1.36
+   Compiling mio v1.2.3
+   Compiling socket2 v0.6.5
+   Compiling tokio-macros v2.7.2
+   Compiling bytes v1.12.1
+   Compiling tokio v1.53.1
+   Compiling argon2 v0.5.3
+   Compiling tracing v0.1.44
+   Compiling foundry-exec v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-exec)
+   Compiling foundry-approval v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-approval)
+   Compiling foundry-ledger v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-ledger)
+   Compiling foundry-harness-cli v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-harness-cli)
+   Compiling foundry-furnace v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-furnace)
+warning: function `nothing` is never used
+ --> crates/foundry-furnace/src/lib.rs:2:4
+  |
+2 | fn nothing() {}
+  |    ^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `foundry-furnace` (lib) generated 1 warning
+   Compiling foundry-line v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-line)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 10s
+     Running tests/b1_product_restore.rs (target/debug/deps/b1_product_restore-72ee45d1b9367020)
+
+running 14 tests
+test product_host_rejects_reclaimed_claim_then_dispatches_only_new_owner ... ok
+test product_publish_composition_rejects_uncommitted_receipt_before_publisher ... ok
+test product_restore_uses_verified_s1_anchor_and_keeps_memory_on_bad_mirror ... ok
+test accepted_commit_pass_finalizes_without_dispatching_another_stage ... ok
+test product_accepted_hold_missing_pack_snapshot_preflight_is_read_only ... ok
+test accepted_commit_fail_and_abort_finalize_without_dispatching_another_stage ... ok
+test standalone_review_host_refuses_product_contract_before_creating_host_schema ... ok
+test product_accepted_hold_missing_pack_snapshot_characterization ... ok
+test product_terminal_trigger_failure_rolls_back_result_and_work_completion ... ok
+test product_continuation_rejects_corrupt_provenance_before_terminal_result_or_s1_write ... ok
+test product_source_disable_during_accepted_stage_persists_cleanup_and_stops_next_stage ... ok
+test product_accepted_hold_uses_verified_bytes_after_snapshot_path_swap ... ok
+test product_store_host_writes_real_frozen_hold_then_accepts_exact_snapshot ... ok
+test product_accepted_hold_tampered_pack_snapshot_preflight_is_read_only ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 56.34s
+
+     Running tests/b1_service_review.rs (target/debug/deps/b1_service_review-5218ed8615251673)
+
+running 9 tests
+test product_review_continuation_child ... ok
+test service_expiry_at_stage_transaction_boundary_prevents_budget_and_external_call ... ok
+test service_claim_drives_shared_host_and_revocation_preserves_accepted_stage_but_blocks_next ... ok
+test source_rebind_committed_before_host_stage_start_leaves_continuation_unchanged ... ok
+test human_revoke_during_external_stage_preserves_result_and_denies_next_stage_start ... ok
+test service_revoke_committed_after_stage_start_preserves_exact_result_and_denies_next_stage ... ok
+test committed_stage_crash_reopens_as_recovery_required_without_reexecution ... ok
+test genuine_host_resume_rejects_revoked_then_regranted_human_acceptance_authority has been running for over 60 seconds
+test service_mutation_and_real_stage_start_are_linearized_across_processes_in_both_orders has been running for over 60 seconds
+test genuine_host_resume_rejects_revoked_then_regranted_human_acceptance_authority ... ok
+test service_mutation_and_real_stage_start_are_linearized_across_processes_in_both_orders ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 88.82s
+
+LANE_EXIT=0

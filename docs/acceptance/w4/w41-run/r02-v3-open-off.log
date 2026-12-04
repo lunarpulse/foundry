@@ -1,0 +1,12 @@
+   Compiling foundry-ledger v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-ledger)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.92s
+     Running tests/b2_w1_product_open.rs (target/debug/deps/b2_w1_product_open-7995496de24062b0)
+
+running 3 tests
+test reopen_feature_off_rejected_v4 ... ok
+test emit_genuine_feature_off_v3_preimage ... ok
+test fresh_v3_reopen_is_untouched_and_has_no_w1_schema ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+LANE_EXIT=0

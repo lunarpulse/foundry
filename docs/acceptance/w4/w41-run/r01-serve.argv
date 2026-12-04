@@ -1,0 +1,1 @@
+argv=cargo test --locked --offline -p foundry-serve --features p2-test-support --test b1_auth_http --test b1_scope_http --test review_hold_http

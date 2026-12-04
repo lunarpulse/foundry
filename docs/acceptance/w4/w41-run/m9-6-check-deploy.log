@@ -1,0 +1,3 @@
+usage: check-deploy.py [-h] [--profile PROFILE] --image IMAGE --socket SOCKET
+check-deploy.py: error: the following arguments are required: --image, --socket
+LANE_EXIT=2

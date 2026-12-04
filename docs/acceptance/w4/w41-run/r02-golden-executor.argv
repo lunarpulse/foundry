@@ -1,0 +1,1 @@
+argv=cargo test --locked --offline -p foundry-pack --test golden_executor

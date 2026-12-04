@@ -1,0 +1,1 @@
+argv=cargo test --locked --offline -p foundry-ledger --no-default-features --test b2_w1_product_open

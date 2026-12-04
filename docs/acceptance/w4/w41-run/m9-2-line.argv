@@ -1,0 +1,1 @@
+argv=cargo test --locked --offline -p foundry-line --test die_executor --test review_host_live --test review_evidence

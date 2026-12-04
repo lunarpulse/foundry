@@ -1,0 +1,1 @@
+argv=cargo test --locked --offline -p foundry --no-default-features --features p2-test-support --test b2_w1_runtime r1_resume_reopens_the_same_product_store_and_continues_the_accepted_hold -- --exact

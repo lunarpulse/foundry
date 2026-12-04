@@ -1,0 +1,1 @@
+argv=cargo test --locked --offline -p foundry --features product-pack-pins,p2-test-support --test b2_w1_runtime product_pin::feature_on_genuine_v3_resumes_accepted_fixed_pack_hold -- --exact

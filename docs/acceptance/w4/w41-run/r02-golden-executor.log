@@ -1,0 +1,19 @@
+   Compiling digest v0.10.7
+   Compiling sha2 v0.10.9
+   Compiling foundry-pack v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-pack)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.32s
+     Running tests/golden_executor.rs (target/debug/deps/golden_executor-8d57290c69d0a2d6)
+
+running 8 tests
+test all_sixty_original_first_decisions_match_fixture ... ok
+test counter_overflow_holds_and_missing_counter_never_falls_through_to_pass ... ok
+test intent_gap_holds_after_bump_and_revert_then_resumes_to_common_cap ... ok
+test engine_state_round_trip_preserves_the_next_resumed_outcome ... ok
+test repeated_bad_plan_walk_matches_fixture_and_counter_inheritance ... ok
+test resume_target_and_unknown_state_are_rejected ... ok
+test staged_error_policies_hold_before_routing_and_failed_redrive_does_not_bump ... ok
+test golden_trace_graph_cases_are_preserved ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+LANE_EXIT=0

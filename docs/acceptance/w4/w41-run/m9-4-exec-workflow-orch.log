@@ -1,0 +1,386 @@
+   Compiling foundry-domain v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-domain)
+   Compiling foundry-approval v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-approval)
+   Compiling foundry-ledger v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-ledger)
+   Compiling foundry-workflow v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-workflow)
+   Compiling foundry-orch v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-orch)
+   Compiling foundry-exec v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-exec)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 44.04s
+     Running unittests src/lib.rs (target/debug/deps/foundry_exec-91aafa4eb7418e4e)
+
+running 2 tests
+test graph::review_tests::b2c_restore_empty_pending_completed_chain_and_self_loop ... ok
+test graph::review_tests::b2c_direct_self_and_two_node_cycles_restore_every_visit ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/graph.rs (target/debug/deps/graph-620efe39ed7bf1e4)
+
+running 34 tests
+test b2c_outcome_fixture_latest_observes_committed_bindings ... ok
+test b2c_emit_recovery_preserves_original_branch_and_completion_order ... ok
+test b2c_restore_never_reuses_a_completion_from_an_earlier_visit ... ok
+test b3a_fixture_uses_configured_temp_directory ... ok
+test duplicate_emit_returns_same_receipt_without_publishing_twice ... ok
+test b2c_rejects_under_over_and_duplicate_pending_bumps_before_effects ... ok
+test b2c_pending_restore_selects_the_original_route_branch ... ok
+test b2c_each_bump_action_is_recorded_and_replayed_in_order ... ok
+test fixture_pack_dispatches_to_route_and_route_emits ... ok
+test review_completion_requires_emit_and_stale_rejection_precedes_missing_promotion ... ok
+test b2c_bound_redrive_recovery_does_not_dispatch_another_activation ... ok
+test review_duplicate_receipts_precede_fencing_and_promotion_checks ... ok
+test graph_w3_and_w4_resume_without_republishing ... ok
+test review_emit_node_forwards_its_event_and_payload_reference ... ok
+test b3a_die_graph_w2_restart_uses_pack_continuation_and_complete_host_receipt ... ok
+test b3a_die_worker_errors_reach_graph_fault_and_retry_never_repeats_work ... ok
+test b2c_legacy_host_history_fails_closed_when_activation_is_ambiguous ... ok
+test review_activation_exhaustion_stops_before_dispatch ... ok
+test review_revert_stops_before_staged_bump_or_graph_advance ... ok
+test review_route_bump_is_not_replayed_or_used_for_branch_selection_after_crash ... ok
+test review_sink_only_receipt_is_reconciled_before_completion ... ok
+test review_route_first_match_spaced_actions_and_bump_state ... ok
+test review_graph_rejects_artifact_identity_from_another_run ... ok
+test route_condition_uses_current_counter_values ... ok
+test stale_first_emit_is_rejected ... ok
+test w3_recovery_emits_promoted_tuple_once ... ok
+test w4_recovery_only_marks_completion ... ok
+test review_redrive_pending_activation_survives_driver_recreation ... ok
+test redrive_dispatches_next_activation_with_payload_context ... ok
+test review_dispatch_then_redrive_uses_the_next_unused_activation ... ok
+test review_redrive_w1_w2_retries_keep_activation_and_bump_once ... ok
+test review_route_refuses_unknown_context_before_fallback_or_emit ... ok
+test review_w3_requires_promotion_and_duplicates_skip_both_crash_windows ... ok
+test review_w3_w4_reopen_both_stores_and_recover_via_receipts ... ok
+
+test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/graph_durability.rs (target/debug/deps/graph_durability-50de16a85e795ed4)
+
+running 15 tests
+test b3a_fixture_uses_configured_temp_directory ... ok
+test completed_route_restores_to_next_node_without_rebumping ... ok
+test b2c_disk_log_isolates_orders_with_the_same_run ... ok
+test counter_log_keeps_runs_isolated_across_driver_restarts ... ok
+test b4_graph_forwards_attempt_gate_to_dispatch_and_redrive ... ok
+test b4_crash_after_open_restores_same_hold_entry ... ok
+test pending_bump_is_adopted_once_after_crash ... ok
+test b4_amended_hold_resumes_from_durable_destination ... ok
+test route_append_then_reentry_reuses_value_without_double_bump ... ok
+test b4_pending_hold_restart_preserves_host_activation ... ok
+test redrive_counter_survives_crash_before_dispatch_commit_and_reuses_on_retry ... ok
+test route_counter_restores_after_driver_drop_and_matches_uninterrupted_run ... ok
+test durable_hold_waits_then_resumes_only_to_registered_destination_after_restart ... ok
+test n_x_n_cycle_bumps_on_every_n_visit ... ok
+test route_self_loop_records_each_visit ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/holds_attempt_budget.rs (target/debug/deps/holds_attempt_budget-fd8a961310e242b8)
+
+running 6 tests
+test r7_attempt_budget_counts_unique_runs_and_rejects_new_run_after_exhaustion ... ok
+test b4_all_operations_compare_instances_before_lookup_or_validation ... ok
+test hold_cas_transitions_evidence_reentry_info_and_human_resolution ... ok
+test hold_waiting_and_resolution_survive_store_restart ... ok
+test b4_amend_destination_and_evidence_are_independently_persisted ... ok
+test b4_exact_resolution_identity_survives_restart_for_approve_and_reject ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/host_durability.rs (target/debug/deps/host_durability-6b9a74ad6a94d80c)
+
+running 20 tests
+test b3a_conversion_retains_nonzero_exit_and_all_metadata_without_routing_changes ... ok
+test b3a_crash_child ... ok
+test b3a_host_receipt_rejects_unknown_fields_inside_an_outcome ... ok
+test accept_survives_adapter_drop_and_reopen_without_a_result ... ok
+test b3a_accept_after_error_interrupts ... ok
+test b3a_adapter_drives_executor_and_preserves_complete_result_without_repeat_effects ... ok
+test b3a_accept_before_error_interrupts ... ok
+test b3a_unreadable_receipt_is_not_reported_absent ... ok
+test b3a_save_before_error_interrupts ... ok
+test b3a_save_without_acceptance_writes_nothing_and_receipt_repeats_preserve_result ... ok
+test b3a_real_host_w1_w2_recovery_reopens_ledger_and_repeats_no_completed_work ... ok
+test resume_waits_for_accepted_host_and_redispatches_when_receipt_is_absent ... ok
+test b3a_save_after_error_interrupts ... ok
+test b3a_worker_error_interrupts_without_panic_and_restart_waits ... ok
+test dispatch_persists_receipt_before_work_and_result_before_return_and_reuses_result ... ok
+test worker_failure_keeps_receipt_without_result_and_retry_runs_worker_again ... ok
+test saved_result_is_recovered_after_adapter_drop_and_reopen ... ok
+test b3a_actual_adapter_partitions_receipts_and_results_by_every_identity_field ... ok
+test b3a_actual_adapter_run_and_resume_cover_all_reachable_receipt_states ... ok
+test b3a_process_crashes_observe_only_published_receipts_and_results_without_repeat_effects ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/lifecycle.rs (target/debug/deps/lifecycle-96ad639d070ab8fa)
+
+running 21 tests
+test already_bound_resume_returns_the_outcome_without_external_effects ... ok
+test b4_resume_cannot_dispatch_an_unadmitted_attempt ... ok
+test activation_distinguishes_reissued_intents_with_the_same_key ... ok
+test b3a_legacy_host_without_receipts_waits_on_run_and_resume ... ok
+test happy_path_appends_starts_dispatches_and_binds_once ... ok
+test b4_attempt_consumption_survives_w1_and_w2_restart ... ok
+test review_delayed_duplicate_returns_its_own_receipt_without_hiding_new_activation ... ok
+test dispatch_is_reachable_only_after_the_intent_and_started_marker ... ok
+test executor_consumes_attempt_before_dispatch_and_keeps_it_after_success ... ok
+test r7_executor_retries_and_activations_share_a_run_but_run_99_cannot_bypass_exhaustion ... ok
+test review_no_intent_requires_a_fresh_run_without_external_effects ... ok
+test review_repeated_run_returns_the_original_outcome_without_dispatch ... ok
+test review_resume_can_crash_at_w2_and_recover_without_redispatch ... ok
+test review_started_without_a_result_waits_and_never_dispatches ... ok
+test review_w1_of_new_activation_does_not_return_the_previous_outcome ... ok
+test review_run_retries_both_crash_windows_without_a_second_intent_or_dispatch ... ok
+test review_w2_of_new_activation_recovers_its_own_result ... ok
+test review_same_activation_cannot_change_external_execution_identity ... ok
+test review_unbound_activation_cannot_be_hidden_by_a_new_one ... ok
+test w2_resume_rebinds_without_a_second_dispatch ... ok
+test w1_resume_redispatches_an_intent_that_never_started ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/lifecycle_durability.rs (target/debug/deps/lifecycle_durability-4feb1289090605f5)
+
+running 3 tests
+test b3a_fixture_uses_configured_temp_directory ... ok
+test failed_durable_intent_write_stops_before_any_host_effect ... ok
+test all_ports_reopen_after_w1_and_w2_and_bind_the_complete_outcome_once ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/review_regressions.rs (target/debug/deps/review_regressions-d75b2339cf5ad2f9)
+
+running 5 tests
+test budget_subtracts_spend_before_clamping_the_total ... ok
+test carry_over_deducts_settlement_from_carried_funds ... ok
+test carry_over_preserves_available_budget_at_boundaries ... ok
+test receipt_wrapper_rejects_unknown_fields_inside_an_outcome ... ok
+test session_digest_distinguishes_absent_and_empty_restore_source ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/review_run_gate.rs (target/debug/deps/review_run_gate-6f0533e6730c0567)
+
+running 6 tests
+test host_error_is_fail_closed ... ok
+test promotion_window_is_not_consumable_and_retry_repairs_it_without_republish ... ok
+test successful_review_is_bound_to_die_commits_and_publishes_a_tuple ... ok
+test rejection_and_binding_mismatch_never_create_a_tuple ... ok
+test generation_chain_binds_tuple_to_final_head_and_rejects_malformed_chains ... ok
+test pipeline_stops_at_each_failure_and_reuses_emit_receipts_on_retry ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests/tuple_durability.rs (target/debug/deps/tuple_durability-876e643e5df1b0a6)
+
+running 12 tests
+test epoch_gate_stale_ref_write_is_isolated_independently_of_response_rejection ... ok
+test epoch_gate_stale_session_write_is_isolated_independently_of_response_rejection ... ok
+test epoch_gate_stale_sibling_write_is_isolated_independently_of_response_rejection ... ok
+test tuple_corruption_and_io_errors_are_faults_instead_of_absence ... ok
+test graph_emit_requires_tuple_storage_before_any_publication ... ok
+test tuple_record_and_promotion_contract_survives_reopen ... ok
+test epoch_gate_active_epoch_is_monotonic_across_restart_and_failed_writes ... ok
+test tuple_latest_orders_runs_and_generations_within_the_requested_pair ... ok
+test t30_w5_real_graph_emit_reopens_all_ports_and_downstream_consumes_only_the_tuple ... ok
+test graph_emit_epoch_policy_rejects_stale_first_emit_and_accepts_current_or_future ... ok
+test tuple_atomic_write_windows_never_expose_a_partial_record_or_promotion ... ok
+test graph_recovery_repairs_failed_record_and_promote_without_republishing ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+     Running tests/tuple_sqlite.rs (target/debug/deps/tuple_sqlite-afeaff7c43bf3a10)
+
+running 7 tests
+test standalone_tuple_opener_refuses_product_contract_before_schema_changes ... ok
+test corrupt_and_truncated_databases_are_errors_not_empty_stores ... ok
+test changed_promotion_receipt_is_permanently_refused ... ok
+test promotion_requires_matching_record_and_survives_reopen ... ok
+test latest_promoted_skips_record_only_newer_tuple ... ok
+test sqlite_tuple_store_is_idempotent_durable_and_orders_latest_by_run_then_generation ... ok
+test independent_processes_serialize_colliding_records ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/types.rs (target/debug/deps/types-4683e1aac3c34cc5)
+
+running 11 tests
+test carry_over_is_idempotent ... ok
+test budget_reserves_and_carries_without_refunding_settled_spend ... ok
+test hold_cas_applies_matching_instance_and_reports_conflict ... ok
+test fence_classifies_old_tokens_as_stale_and_current_or_future_as_current ... ok
+test over_settled_budget_saturates_to_zero ... ok
+test reserve_exact_boundary_grants_zero_remaining ... ok
+test receipt_digests_have_separate_domains ... ok
+test serde_round_trips_execution_outcome_tuple_and_session_receipt ... ok
+test unknown_fields_are_rejected ... ok
+test tuple_key_distinguishes_content_from_identity ... ok
+test tuple_digest_is_stable_and_covers_every_field ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/foundry_orch-68cb79e9ff5d557d)
+
+running 56 tests
+test refusal::tests::every_entry_carries_three_parts ... ok
+test refusal::tests::orch_error_maps_to_facing_codes ... ok
+test refusal::tests::readme_refusal_table_matches_registry ... ok
+test port_tests::port_fails_closed ... ok
+test refusal::tests::registry_covers_all_codes ... ok
+test refusal::tests::refusal_recorded_with_three_parts_and_excluded ... ok
+test port_tests::port_returns_handoff_row ... ok
+test chainer::tests::remediation_once_depth1 ... ok
+test chainer::tests::bind_preset_from_ledger_gates ... ok
+test chainer::tests::spawn_binding_gates ... ok
+test stream::tests::duplicate_stream_id_rejected ... ok
+test chainer::tests::propose_confirm_replay_idempotence ... ok
+test chainer::tests::reentry_full_reevaluation ... ok
+test stream::tests::fenced_stream_blocks_execution_until_recovery ... ok
+test stream::tests::publish::confirm_rejects_empty_or_invalid_url ... ok
+test stream::tests::publish::confirm_first_transition_ships ... ok
+test stream::tests::publish::confirm_idempotent_on_shipped_matching_url ... ok
+test stream::tests::publish::precheck_refuses_non_publishing ... ok
+test t60_scale3_epic::t60_scale3_epic::scale3_epic_preset_validates ... ok
+test stream::tests::publish::confirm_rejects_url_mismatch_on_shipped ... ok
+test t60_scale3_epic::t60_scale3_epic::rejected_sizing_blocks_epic_spawn ... ok
+test stream::tests::renamed_stream_sharing_journal_rejected ... ok
+test stream::tests::coordinator_blocks_dispatch_and_rebuilds ... ok
+test t60_scale3_epic::t60_scale3_epic::scale3_ticket_firewall_holds ... ok
+test stream::tests::cross_stream_both_orders_run ... ok
+test t61_end_to_end::t61_duplicate_dispatch_refusal_recorded ... ok
+test t61_end_to_end::t61_advance_to_gate_entry_point ... ok
+test stream::tests::stream_hosts_two_orders_full_cycle_with_dependency ... ok
+test t61_end_to_end::t61_handoff_retry_after_consumption_idempotent ... ok
+test t61_end_to_end::t61_live_handoff_front_door ... ok
+test t61_end_to_end::t61_remediation_depth1_in_end_to_end_context ... ok
+
+running 1 test
+test t61_kill9::t61_kill9_mid_append_rolls_back ... ok
+test t61_end_to_end::t61_post_rebuild_redispatch_refused ... ok
+test stream::tests::finish_die_segment_requires_latest_bound_evidence ... ok
+test tests::chain_appends_and_verifies ... ok
+test t60_scale3_epic::t60_scale3_epic::sizing_selection_paths_for_all_scales ... ok
+test tests::cross_plan_overwrite_cycle_rejected ... ok
+test t61_end_to_end::t61_stream_root_binding_mismatch_refused ... ok
+test tests::cycle_rejected ... ok
+test tests::concurrent_declarations_stay_unique ... ok
+test tests::missing_predecessor_rejected ... ok
+test tests::failed_validation_leaves_log_usable ... ok
+test tests::manifest_encoding_unambiguous ... ok
+test tests::preset_bound_projection_preserves_all_fields ... ok
+test tests::rebuild_projection_equivalence ... ok
+test tests::refusal_rows_excluded_from_evidence ... ok
+test tests::mixed_refusal_reopen_and_tamper ... ok
+test t60_scale3_epic::t60_scale3_epic::scale3_sizing_to_four_ticket_epic_end_to_end ... ok
+test tests::row_at_missing_fails_closed ... ok
+test tests::same_root_distinct_streams_allowed ... ok
+test tests::spawn_stream_and_plan_mismatch_rejected ... ok
+test tests::undeclared_spawn_rejected ... ok
+test tests::tampering_detected ... ok
+test tests::seq_renumbering_detected ... ok
+test t61_end_to_end::t61_end_to_end_reentry_bypass_crash_rebuild ... ok
+test t61_end_to_end::t61_false_drain_claim_not_trusted ... ok
+
+test result: ok. 56 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.68s
+
+     Running unittests src/lib.rs (target/debug/deps/foundry_workflow-d428482e5413d017)
+
+running 67 tests
+test dsl::t29b_tests::pre_dispatch_tamper_rejected ... ok
+test dsl::t29b_tests::v4_leaf_covers_review_pack ... ok
+test dsl::t29b_tests::v4_serialization_contract ... ok
+test dsl::t29b_tests::legacy_roots_unchanged ... ok
+test dsl::t29b_tests::v4_advisory_wiring_rejected ... ok
+test dsl::t29b_tests::v4_interpreter_binds_pack ... ok
+test executor_failures::tests::mapping_is_deterministic ... ok
+test executor_failures::tests::g14_exhausted_maps_to_existing_maxattempts_path ... ok
+test executor_failures::tests::g14_unmappable_latches_with_state_unchanged ... ok
+test dsl::tests::t2_canonical_json_deterministic ... ok
+test router::tests::g6_decision_is_reproducible_and_table_bound ... ok
+test executor_failures::tests::queued_transient_requires_die_context ... ok
+test router::tests::matching_prefix_exact_suffix_first_wins ... ok
+test router::tests::reroute_is_approval_gated ... ok
+test router::tests::validation_rejects_dangling_and_bad_patterns ... ok
+test skill::t29b_receipt_tests::receipt_binds_pack_digest ... ok
+test skill::tests::advisory_never_gets_journal_powers ... ok
+test skill::tests::cw2a_lint_is_a_warning_not_a_boundary ... ok
+test skill::tests::cw2c_effective_capability_set_is_the_intersection ... ok
+test skill::tests::g4_malicious_prompt_beaten_at_tool_surface ... ok
+test skill::tests::g12_interface_version_mismatch_is_loader_refusal ... ok
+test skill::tests::tampered_content_with_stale_digest_is_refused ... ok
+test skill::tests::g2_capability_escape_refused_at_runtime ... ok
+test tests::budget_exhaustion_latches_with_single_stop_record ... ok
+test tests::destination_drift_rolls_back_and_latches_with_cause ... ok
+test tests::domain_refusal_leaves_state_untouched ... ok
+test tests::g10_concurrent_dispatch_is_deterministically_refused ... ok
+test executor_failures::tests::g14_retryable_maps_to_existing_backedge ... ok
+test tests::g11_budget_exhaustion_stops_with_defined_state ... ok
+test dsl::tests::g7_v1_doc_replays_against_frozen_golden_literal ... ok
+test dsl::tests::t3_interpreter_v1_validates_structure ... ok
+test tests::g1_engine_determinism_same_stream_same_observations ... ok
+test tests::dispatch_requires_lock ... ok
+test dsl::tests::t1_merkle_root_covers_all_four_components ... ok
+test tests::g5_rebound_digest_refuses_in_flight_exec ... ok
+test tests::missing_edge_drift_latches_and_blocks_other_events ... ok
+test tests::no_edge_no_drift ... ok
+test tests::observations_expose_operational_surface ... ok
+test tests::g3_replay_needs_no_grant ... ok
+test tests::g3_live_no_grant_is_authorization_refused ... ok
+test tests::g3_live_valid_grant_applies_and_consumes ... ok
+test tests::g3_live_wrong_scope_grant_refused ... ok
+test tests::unsatisfied_guard_drift_latches ... ok
+test tests::g3_live_non_approval_event_needs_no_grant ... ok
+test tests::t53r1_latch_cause_first_failure_wins ... ok
+test tests::t53r1_root_bound_live_approval ... ok
+test validator::tests::g3_case2_unknown_field_rejected ... ok
+test validator::tests::g3_case0_valid_v3_doc_passes ... ok
+test validator::tests::g3_case1_waive_declaration_rejected ... ok
+test validator::tests::g3_case3_unresolved_node_ref_rejected ... ok
+test tests::t53r1_noedge_does_not_consume_grant ... ok
+test validator::tests::g3_case5_unknown_event_rejected ... ok
+test validator::tests::g3_case4_step_id_contract ... ok
+test validator::tests::g3_case6_prepare_mixed_branches_rejected ... ok
+test validator::tests::g3_case7_prepare_legal_placement_passes ... ok
+test validator::tests::g3_case8_legacy_docs_still_frozen_interpreters ... ok
+test validator::tests::t53_validator_uses_shared_pattern_contract ... ok
+test validator::tests::t54_gate_families_documented_as_safe_terminal ... ok
+test validator::tests::t54_legacy_merkle_leaf_is_version_selected ... ok
+test validator::tests::g3_case9_validation_confers_no_runtime_authority ... ok
+test tests::t53r5_precheck_failure_never_applies_or_consumes ... ok
+test tests::t53r5_unbound_exec_root_refusal_preserves_grant ... ok
+test tests::t53r6_stale_binding_root_mismatch_preserves_grant ... ok
+test validator::tests::t54_policy_schema_version_checked ... ok
+test validator::tests::t55_preset_false_digest_declaration_refused ... ok
+test validator::tests::t55_bmad_pool_preset_validates ... ok
+test validator::tests::t55_bmad_pool_preset_waive_injection_rejected ... ok
+
+test result: ok. 67 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/g1_journal_equivalence.rs (target/debug/deps/g1_journal_equivalence-7d45d644c164c7c2)
+
+running 1 test
+test g1_journal_bytes_identical_direct_vs_engine ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s
+
+   Doc-tests foundry_exec
+
+running 2 tests
+test crates/foundry-exec/src/ports.rs - ports::TupleStore (line 69) - compile fail ... ok
+test crates/foundry-exec/src/ports.rs - ports::TupleStore (line 65) - compile fail ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+   Doc-tests foundry_orch
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests foundry_workflow
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+LANE_EXIT=0

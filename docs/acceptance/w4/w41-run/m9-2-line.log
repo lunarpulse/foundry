@@ -1,0 +1,99 @@
+warning: function `nothing` is never used
+ --> crates/foundry-furnace/src/lib.rs:2:4
+  |
+2 | fn nothing() {}
+  |    ^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `foundry-furnace` (lib) generated 1 warning
+   Compiling foundry-line v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-line)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.98s
+     Running tests/die_executor.rs (target/debug/deps/die_executor-f7766135d9a4250d)
+
+running 12 tests
+test fake_die_failure_mode_returns_an_execution_error ... ok
+test checked_in_output_cannot_substitute_for_a_missing_die_result ... ok
+test nonempty_workdir_is_preserved_and_missing_restore_fails_closed ... ok
+test execution_is_safe_inside_the_serve_runtime ... ok
+test verification_requires_its_role_schema ... ok
+test forged_commit_is_rejected_and_unrelated_fix_base_is_binding_mismatch ... ok
+test fake_die_commits_and_writes_the_manifest_bound_output ... ok
+test verified_generations_are_available_to_fresh_workdirs_after_restart ... ok
+test fresh_output_and_unmodified_manifest_are_required ... ok
+test forged_fix_is_held_without_issuing_a_tuple ... ok
+test real_die_adapter_reviews_and_promotes_the_final_fix_generation ... ok
+test die_processes_cannot_keep_writing_after_success_or_timeout ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.18s
+
+     Running tests/review_evidence.rs (target/debug/deps/review_evidence-2f71bce913fa76cd)
+
+running 1 test
+test rehydrate_requires_latest_evidence_for_publishing_unknown_and_shipped ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
+     Running tests/review_host_live.rs (target/debug/deps/review_host_live-04e701e7e3e82370)
+
+running 56 tests
+test bad_plan_reaches_hold_and_never_passes_without_human ... ok
+test b2_w1_snapshot_missing_resume_characterization ... ok
+test accepted_result_recovers_idempotently_without_reexecution ... ok
+test b2_w1_snapshot_tampered_resume_characterization ... ok
+test ambiguous_running_activation_requires_a_newer_epoch_before_replacement ... ok
+test continuation_redrive_output_rejects_epoch_reclaimed_during_external_stage ... ok
+test continuation_redrive_session_failure_rolls_back_stage_output_and_retry_succeeds ... ok
+test crash_after_resume_claim_recovers_snapshot_and_can_retry ... ok
+test defer_is_journaled_once_with_the_durable_emit_and_can_pass ... ok
+test dispatch_mutations_reject_persisted_pack_mismatch_and_stage_session_failure_rolls_back ... ok
+test epoch_is_durable_scoped_per_order_and_rejects_first_stale_emit ... ok
+test dispatch_stage_port_binds_active_journal_run_and_claim_coordinates ... ok
+test exact_emit_receipt_is_reused_after_epoch_advance_and_restart ... ok
+test aborted_run_keeps_completed_stages_and_counters_and_retries_in_a_new_namespace ... ok
+test exhausted_order_budget_blocks_dispatch_before_external_execution ... ok
+test commit_fail_and_abort_follow_the_normal_inspection_failed_attempt_transition ... ok
+test commit_fail_and_abort_are_inherited_by_the_next_activation ... ok
+test failed_edge_never_opens_claims_or_verify_and_records_seal_refusal ... ok
+test findings_block_pass_even_when_fake_returns_no_verdict ... ok
+test held_resume_rejects_durable_pack_digest_mismatch_without_mutation ... ok
+test human_resume_replan_full_executes_policy_role_and_revalidates_new_head ... ok
+test independent_host_connections_allow_exactly_one_hold_cas_winner ... ok
+test invalidated_latest_run_counters_are_inherited_across_domain_attempts ... ok
+test malformed_external_ref_is_rejected_and_changed_pack_digest_fails_closed ... ok
+test human_hold_resolution_is_cas_durable_and_deadline_is_lazy ... ok
+test failed_verify_and_wrong_artifact_hold_without_tuple_promotion ... ok
+test live_line_commits_inspection_passed_after_host_and_tuple_promotion ... ok
+test failed_session_restore_invalidates_prior_run_and_starts_fresh ... ok
+test opening_another_host_cannot_reclaim_a_live_resume ... ok
+test persisted_pack_snapshot_reloads_with_the_same_digest_and_completed_outputs_are_bound ... ok
+test only_verify_output_controls_routing_and_predecessor_inputs_are_sealed ... ok
+test product_bridge_records_review_held_without_consuming_a_domain_attempt ... ok
+test line_resume_review_binds_final_generation_through_approval_and_publish ... ok
+test real_pack_passes_through_durable_review_and_promotes_tuple ... ok
+test line_restarts_between_repeated_holds_and_publishes_the_third_run ... ok
+test redrive_fix_failure_holds_without_revalidating_the_original_artifact ... ok
+test redrive_fix_commit_is_handed_to_revalidation_and_recorded_as_generation ... ok
+test recovery_refuses_a_different_artifact_under_the_same_activation ... ok
+test redrive_output_is_rejected_when_a_new_epoch_wins_during_external_execution ... ok
+test redrive_sessions_use_the_die_key_and_validate_saved_output_before_restore ... ok
+test redrive_stage_and_session_rows_rollback_together_on_session_write_failure ... ok
+test review_admission_port_rejects_forged_base_binding_before_writes ... ok
+test resume_rejects_a_changed_durable_pack_snapshot_before_execution ... ok
+test review_admission_rolls_back_epoch_and_run_when_accept_insert_fails ... ok
+test resuming_run_cannot_be_bypassed_by_another_activation ... ok
+test repeated_fix_failure_then_success_uses_new_execution_directories ... ok
+test resolved_review_is_not_inherited_by_a_different_attempt ... ok
+test resumed_commit_fail_at_max_attempts_is_terminal ... ok
+test resumed_invalid_verify_enters_a_new_barrier_hold ... ok
+test runner_publishes_and_promotes_tuple_at_the_final_redrive_head ... ok
+test sealed_claims_run_after_edge_in_trace_session ... ok
+test snapshot_rejection_leaves_unlocked_resume_claim_file ... ok
+test unavailable_resume_preserves_the_original_hold_and_returns_an_error ... ok
+test run_records_binary_and_pack_provenance ... ok
+test resumed_hold_survives_host_restart_then_second_resolution_publishes_final_generation ... ok
+test untrusted_order_ids_and_each_stage_have_separate_contained_workdirs ... ok
+
+test result: ok. 56 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 74.76s
+
+LANE_EXIT=0

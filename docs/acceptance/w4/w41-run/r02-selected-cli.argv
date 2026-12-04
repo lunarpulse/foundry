@@ -1,0 +1,1 @@
+argv=cargo test --locked --offline -p foundry --features product-pack-pins --test selected_review_cli

@@ -1,0 +1,1 @@
+argv=cargo test --locked --offline -p foundry-line --test b1_product_restore --test b1_service_review

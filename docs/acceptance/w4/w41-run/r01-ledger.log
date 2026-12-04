@@ -1,0 +1,122 @@
+   Compiling version_check v0.9.5
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.26
+   Compiling quote v1.0.47
+   Compiling syn v3.0.6
+   Compiling serde_core v1.0.229
+   Compiling cfg-if v1.0.5
+   Compiling generic-array v0.14.7
+   Compiling serde v1.0.229
+   Compiling typenum v1.20.1
+   Compiling serde_derive v1.0.229
+   Compiling subtle v2.6.1
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling zerocopy v0.8.59
+   Compiling digest v0.10.7
+   Compiling ahash v0.8.12
+   Compiling shlex v2.0.1
+   Compiling autocfg v1.5.1
+   Compiling find-msvc-tools v0.1.14
+   Compiling cc v1.5.1
+   Compiling num-traits v0.2.19
+   Compiling vcpkg v0.2.15
+   Compiling zmij v1.0.23
+   Compiling cpufeatures v0.2.17
+   Compiling thiserror v2.0.21
+   Compiling pkg-config v0.3.34
+   Compiling once_cell v1.21.4
+   Compiling libc v0.2.190
+   Compiling libsqlite3-sys v0.30.1
+   Compiling thiserror-impl v2.0.21
+   Compiling serde_json v1.0.151
+   Compiling equivalent v1.0.2
+   Compiling hashbrown v0.17.1
+   Compiling indexmap v2.14.2
+   Compiling hashbrown v0.14.5
+   Compiling sha2 v0.10.9
+   Compiling toml_datetime v0.6.11
+   Compiling serde_spanned v0.6.9
+   Compiling winnow v0.7.15
+   Compiling toml_write v0.1.2
+   Compiling memchr v2.8.3
+   Compiling iana-time-zone v0.1.65
+   Compiling itoa v1.0.18
+   Compiling chrono v0.4.45
+   Compiling toml_edit v0.22.27
+   Compiling getrandom v0.2.17
+   Compiling hashlink v0.9.1
+   Compiling smallvec v1.16.2
+   Compiling fallible-iterator v0.3.0
+   Compiling bitflags v2.13.2
+   Compiling fallible-streaming-iterator v0.1.9
+   Compiling rusqlite v0.32.1
+   Compiling rand_core v0.6.4
+   Compiling toml v0.8.23
+   Compiling tinyvec v1.13.3
+   Compiling base64ct v1.8.3
+   Compiling password-hash v0.5.0
+   Compiling unicode-normalization v0.1.25
+   Compiling foundry-pack v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-pack)
+   Compiling foundry-domain v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-domain)
+   Compiling blake2 v0.10.6
+   Compiling argon2 v0.5.3
+   Compiling foundry-approval v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-approval)
+   Compiling foundry-exec v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-exec)
+   Compiling hex v0.4.3
+   Compiling foundry-ledger v0.1.0 (/home/cosmo/worktrees/foundry-w3-integration/crates/foundry-ledger)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 20s
+     Running tests/b1_product_atomic.rs (target/debug/deps/b1_product_atomic-eabca0d0847387df)
+
+running 15 tests
+test product_admission_is_durable_idempotent_and_scope_checked_atomically ... ok
+test product_hold_acceptance_rejects_stale_client_snapshot_binding ... ok
+test product_hold_acceptance_is_atomic_replayable_and_current_authority_gated ... ok
+test product_hold_receipt_insert_failure_rolls_back_cas_and_run_reservation ... ok
+test product_opener_refuses_uncontracted_review_database_without_adopting_it ... ok
+test product_opener_rejects_unsupported_schema_before_additive_upgrade ... ok
+test product_hold_acceptance_rechecks_revoked_session_and_rebound_source ... ok
+test standalone_ledger_contract_is_preserved ... ok
+test product_terminal_result_binding_rejects_malformed_rows_before_any_write ... ok
+test prepared_approval_expires_and_recovery_fences_reservations ... ok
+test approval_prepare_is_durable_and_request_key_is_actor_bound ... ok
+test account_disable_and_source_rebind_are_serialized_authority_changes ... ok
+test product_hold_retry_rejects_authority_revision_change_even_after_role_is_restored ... ok
+test product_owner_bootstrap_and_session_revision_are_durable_and_fail_closed ... ok
+test product_login_throttle_persists_and_has_exact_five_minute_boundary ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 35.69s
+
+     Running tests/b1_product_results.rs (target/debug/deps/b1_product_results-58d5a09f42a10175)
+
+running 6 tests
+test single_generation_digest_uses_exec_struct_bytes_not_historical_value_bytes ... ok
+test typed_tuple_digest_uses_nonempty_exec_generation_encoding ... ok
+test fresh_v3_is_sealed_and_read_only_validation_does_not_repair ... ok
+test v2_migration_cas_and_missing_table_failures_leave_zero_partial_state ... ok
+test v2_migration_seals_legacy_census_with_exact_rows ... ok
+test explicit_v2_migration_censuses_history_and_is_idempotent ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+
+     Running tests/b1_scope.rs (target/debug/deps/b1_scope-723ceae5a1c68bce)
+
+running 4 tests
+test explicit_bootstrap_enforces_even_zero_grants_and_accepts_multiple_capabilities ... ok
+test v1_maintenance_migration_is_explicit_atomic_and_quarantines_unknown_orders ... ok
+test canonical_repository_origin_and_rebind_keep_grants_on_old_instance ... ok
+test scoped_grants_are_authenticated_repository_bound_and_revisioned ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 28.66s
+
+     Running tests/b1_service_authority.rs (target/debug/deps/b1_service_authority-cc62a6a2c47231b4)
+
+running 4 tests
+test revoked_or_expired_service_cannot_reclaim_and_service_actions_do_not_become_human_authority ... ok
+test rebound_source_uses_separate_revisions_and_rejects_foreign_order_provenance_atomically ... ok
+test service_revoke_regrant_does_not_reauthenticate_old_bearer_after_reopen ... ok
+test service_credentials_are_source_action_bound_and_revoke_across_handles ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.93s
+
+LANE_EXIT=0

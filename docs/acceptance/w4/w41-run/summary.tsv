@@ -1,0 +1,24 @@
+W41_RUN started 2026-12-04T14:52:25Z
+candidate=d1a857431bd6b21e705736aba24bbe6c7f56f8ea
+cargo=cargo 1.97.0 (c980f4866 2026-06-30)
+lane=r01-ledger	exit=0	dur=161s	counts=test result: ok. 15 passed; 0 failed; 0 ignored|test result: ok. 6 passed; 0 failed; 0 ignored|test result: ok. 4 passed; 0 failed; 0 ignored|test result: ok. 4 passed; 0 failed; 0 ignored|
+lane=r01-line-default	exit=0	dur=216s	counts=test result: ok. 14 passed; 0 failed; 0 ignored|test result: ok. 9 passed; 0 failed; 0 ignored|
+prep_exit=0 exe=/home/cosmo/worktrees/foundry-w3-integration/target/debug/deps/foundry_ledger-4c998367f41e2398
+0e65ff5e701f4a2af8dc425c57cee254e082d81f34f9886f7be51bff1223dd82  /home/cosmo/worktrees/foundry-w3-integration/target/debug/deps/foundry_ledger-4c998367f41e2398
+lane=r01-line-p2	exit=0	dur=1338s	counts=test result: ok. 10 passed; 0 failed; 0 ignored|test result: ok. 34 passed; 0 failed; 0 ignored|
+lane=r01-serve	exit=0	dur=259s	counts=test result: ok. 3 passed; 0 failed; 0 ignored|test result: ok. 1 passed; 0 failed; 0 ignored|test result: ok. 3 passed; 0 failed; 0 ignored|
+lane=r02-pack-bytes	exit=0	dur=0s
+lane=r02-golden-executor	exit=0	dur=6s	counts=test result: ok. 8 passed; 0 failed; 0 ignored|
+lane=r02-v3-open-off	exit=0	dur=13s	counts=test result: ok. 3 passed; 0 failed; 0 ignored|
+lane=r02-fixedpack-off	exit=0	dur=103s	counts=test result: ok. 1 passed; 0 failed; 0 ignored|
+lane=r02-v3-on	exit=101	dur=49s	counts=
+lane=r02-selected-cli	exit=0	dur=184s	counts=test result: ok. 1 passed; 0 failed; 0 ignored|
+lane=r02-b1-scope-cli	exit=0	dur=63s	counts=test result: ok. 1 passed; 0 failed; 0 ignored|
+lane=m9-1-plain-pack	exit=0	dur=1s	counts=test result: ok. 1 passed; 0 failed; 0 ignored|
+lane=m9-2-line	exit=0	dur=89s	counts=test result: ok. 12 passed; 0 failed; 0 ignored|test result: ok. 1 passed; 0 failed; 0 ignored|test result: ok. 56 passed; 0 failed; 0 ignored|
+lane=m9-3-harness-cli	exit=0	dur=3s	counts=test result: ok. 0 passed; 0 failed; 0 ignored|test result: ok. 17 passed; 0 failed; 0 ignored|test result: ok. 0 passed; 0 failed; 0 ignored|
+lane=m9-4-exec-workflow-orch	exit=0	dur=49s	counts=test result: ok. 2 passed; 0 failed; 0 ignored|test result: ok. 34 passed; 0 failed; 0 ignored|test result: ok. 15 passed; 0 failed; 0 ignored|test result: ok. 6 passed; 0 failed; 0 ignored|test result: ok. 20 passed; 0 failed; 0 ignored|test result: ok. 21 passed; 0 failed; 0 ignored|test result: ok. 3 passed; 0 failed; 0 ignored|test result: ok. 5 passed; 0 failed; 0 ignored|test result: ok. 6 p
+lane=m9-5-compose-config	exit=0	dur=0s	counts=
+lane=m9-6-check-deploy	exit=2	dur=1s	counts=
+lane=m9-7-t56w	exit=NOT-RUN	note=original fixed-name Docker command preserved NOT-RUN per freeze record
+W41_RUN finished 2026-12-04T15:34:51Z

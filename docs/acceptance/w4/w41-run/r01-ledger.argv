@@ -1,0 +1,1 @@
+argv=cargo test --locked --offline -p foundry-ledger --test b1_product_atomic --test b1_product_results --test b1_scope --test b1_service_authority
