@@ -1,0 +1,24 @@
+[
+ {
+  "actual_microusd": 2483,
+  "attempt": "cd8709ac52c3f1cfe51fc8497565db84",
+  "contacted": 1,
+  "grant_id": "w23-grant-4df60c923f70b368-20261204a",
+  "http_status": 200,
+  "possible_dispatch": 1,
+  "request_id": "px-d9418e5c23460675",
+  "rowid": 6,
+  "run": "w3-8c14beb9518f9fedae89b71237876e2f65b8bf9b707ba638454a89d042d6eb7d"
+ },
+ {
+  "actual_microusd": 2600,
+  "attempt": "50345b71870ca5e7d027801d77f260d4",
+  "contacted": 1,
+  "grant_id": "w23-grant-4df60c923f70b368-20261204a",
+  "http_status": 200,
+  "possible_dispatch": 1,
+  "request_id": "px-98d61af3b1ca0114",
+  "rowid": 7,
+  "run": "w3-8c14beb9518f9fedae89b71237876e2f65b8bf9b707ba638454a89d042d6eb7d"
+ }
+]
