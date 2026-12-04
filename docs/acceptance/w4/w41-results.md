@@ -1,6 +1,6 @@
 # W41 command accounting — actual results
 
-Campaign proc_6428847748e9, run 2026-12-05T01:12Z–01:52Z on the freeze commit
+Campaign proc_6428847748e9, run 2026-12-04T14:52:25Z–15:52Z UTC (recorded 2026-12-05T01:12–01:52 local AEST; the local window was initially mislabeled as UTC — corrected 2026-12-05, W42 flagged it) on the freeze commit
 `d1a857431bd6b21e705736aba24bbe6c7f56f8ea` (release-candidate base
 `6ac87462…`; the only post-5174225 source delta is `deploy/broker.py`).
 Execution parameters exactly as frozen: `--locked --offline`,
@@ -34,8 +34,11 @@ W1 v3 preimage).
 | M9 6 | `python3 scripts/check-deploy.py` | 2 predicted as written | **2** (argparse usage: `--image`, `--socket` required) — interface gap as recorded |
 | M9 7 | `cargo test … -p foundry-watch --test t56w_docker_mandatory` | NOT-RUN | **NOT-RUN** (original fixed-name Docker command preserved; owned-resource substitute evidence is W31/W32/W33) |
 
-Aggregate: 429 passed, 0 failed, 0 ignored across every compiled lane;
-one lane (R02 existing v3 under ON) failed to compile.
+Aggregate: 472 passed, 0 failed, 0 ignored across every compiled lane
+(R01 103, R02 additional 14, M9 commands 1–4 355, with the shared R02
+receipt target counted once under R01; the originally reported 429 was
+an addition error, corrected 2026-12-05 after the W42 recount).
+One lane (R02 existing v3 under ON) failed to compile.
 
 ## The single failing lane — R02 existing v3 under ON
 

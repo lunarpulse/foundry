@@ -33,3 +33,13 @@
   `CARGO_BUILD_JOBS=1`, `CARGO_INCREMENTAL=0`, private `TMPDIR`, per-lane
   recording of argv, features, exit, pass/fail/ignore counts and logs under
   the evidence root. W42 independent adjudication follows W41 completion.
+
+## Correction (2026-12-05, parent transcription error)
+
+The release-candidate full hash on line 8 was transcribed incorrectly by
+the parent when this record was written. The verified full hash of the
+release candidate `6ac87462` is
+`6ac87462e7666b07c09b9231ba89eb4f32b8a16a` (confirmed by
+`git rev-parse 6ac87462` on 2026-12-05). The W42 adjudicator detected
+the discrepancy, verified the parent hash, and used the verified value
+for the verdict. No other field of this record is affected.
