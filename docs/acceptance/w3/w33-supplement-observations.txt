@@ -1,0 +1,44 @@
+== W33 supplement observations 2026-12-04T01:07:19Z ==
+
+== I06: real-run container absence, sample 1 ==
+b69896328c33898f40a550b5599030cd7b3281afbea7bd9a30bfc624fd2f1595 ABSENT(exit 1)
+ea8589ba2b4ab2949bb87a88fb5a975b5a6c714c7a3ff833b29231db7d9d654f ABSENT(exit 1)
+9f42c2e03d15b1588ace24758b002d3b7dd7f5bf9c878ffa95fdeef5e6ad08a1 ABSENT(exit 1)
+docker ps -a count matching real IDs: 0
+
+== I06: output hash stability ==
+144dcca073692b400d13e2ff4b5bd4fea5b64eb66769f753dade2d9caadbdfd7  /home/cosmo/foundry/.hermes/evidence/w23-real-deploy/instance.wDdvMk2d/artifacts/w3-producers/w3-1b71f1c303fac5337430eb508ae9e908207df4e5bb2e5a22961d59441ac71057/collected.patch
+1b71f1c303fac5337430eb508ae9e908207df4e5bb2e5a22961d59441ac71057  /home/cosmo/foundry/.hermes/evidence/w23-real-deploy/instance.wDdvMk2d/artifacts/w3-producers/w3-1b71f1c303fac5337430eb508ae9e908207df4e5bb2e5a22961d59441ac71057/decision.json
+
+== I02: credential exclusivity (stat only, content never read) ==
+/home/cosmo/.foundry/die.env mode=600 owner=cosmo:cosmo type=regular file
+/home/cosmo/.foundry/deepseek_api mode=600 owner=cosmo:cosmo type=regular file
+key path mounts inside real containers: (empty=none)
+runtime-stage.json has_foundry_mount= False has_broker_sock= False
+runtime-checks.json has_foundry_mount= False has_broker_sock= False
+runtime-collect.json has_foundry_mount= False has_broker_sock= False
+processes holding key file open:
+(lsof unavailable)
+broker proc: 923815 python3 /home/cosmo/worktrees/foundry-w3-integration/
+
+== I04: client process identity join ==
+/home/cosmo/.hermes/cache/scratch/w23-real-dispatch4.sh
+
+== I06: real-run container absence, sample 2 2026-12-04T01:10:34Z ==
+b69896328c33898f40a550b5599030cd7b3281afbea7bd9a30bfc624fd2f1595 ABSENT
+ea8589ba2b4ab2949bb87a88fb5a975b5a6c714c7a3ff833b29231db7d9d654f ABSENT
+9f42c2e03d15b1588ace24758b002d3b7dd7f5bf9c878ffa95fdeef5e6ad08a1 ABSENT
+output hashes (must equal sample 1):
+144dcca073692b400d13e2ff4b5bd4fea5b64eb66769f753dade2d9caadbdfd7  /home/cosmo/foundry/.hermes/evidence/w23-real-deploy/instance.wDdvMk2d/artifacts/w3-producers/w3-1b71f1c303fac5337430eb508ae9e908207df4e5bb2e5a22961d59441ac71057/collected.patch
+
+== I02 supplement: broker socket listener ownership ==
+u_str LISTEN 0      4                                                           /run/foundry/providers/broker.sock 125171637            * 0   
+socket dir /run/foundry/providers mode=755 owner=cosmo:cosmo
+
+== I04: client process identity (launch record) ==
+The real dispatch controller was launched by the parent at 2026-12-03T15:0xZ as Hermes background process proc_d71b4b112f5e, pid 924124, command: bash /home/cosmo/.hermes/cache/scratch/w23-real-dispatch4.sh (log /home/cosmo/foundry/.hermes/evidence/w23-real-deploy/w23-real-dispatch4.log). The broker contacts table for run w3-1b71f1c3 records two HTTP 200 contacts (2453 and 2523 µUSD) within that window. The receipts themselves do not embed client PIDs; the join is through this launch record. Broker process: pid 923815 (deploy/broker.py, config broker-config-full2.json, socket /run/foundry/providers/broker.sock owner cosmo).
+
+== I06 sample 3 (selected inspector 913241db) 2026-12-04T01:15:54Z ==
+913241db ABSENT
+ps -a grep count: 0
+output hash: 144dcca073692b400d13e2ff4b5bd4fea5b64eb66769f753dade2d9caadbdfd7
