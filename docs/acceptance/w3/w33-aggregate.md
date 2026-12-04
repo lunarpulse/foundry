@@ -128,3 +128,20 @@ Witness amendment by the same adjudicator · 2026-12-04 · `w3-integration` at `
 Second witness amendment (I06 only) by the same adjudicator · 2026-12-04 · `w3-integration` at `d5b98569`.
 
 Third witness amendment (I04 only) by the same adjudicator · 2026-12-04 · `w3-integration` at `253af13e`.
+
+## Owner scope decision — I02 (recorded by the parent, owner input not adjudicator judgment)
+
+On 2026-12-04 the owner selected scope acceptance (Discord anchor
+`1578276353625686071`, message "a") for the sole remaining partial row.
+The accepted proof level for I02's "account for real credential custody"
+obligation on this single-user deployment is: the nonsecret custody
+attestation (provider key held host-side only, `~/.foundry` mode 0600
+owner cosmo), the demonstrated absence of the key path and provider
+socket from every real-run container's mounts and runtime records, the
+frozen image containing no credential material, and rotation procedure
+(custody-attestation.md). Process-level exclusivity among same-user host
+processes is explicitly NOT claimed and is recorded as an accepted scope
+limit of the single-operator deployment, not as evidence. With this
+decision every one of the six I rows has a confirmed owner-accepted
+disposition (five PASS, I02 PARTIAL under recorded scope); the W4 entry
+condition "all six I rows confirmed" is satisfied under this decision.
