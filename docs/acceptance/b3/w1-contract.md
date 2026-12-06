@@ -330,3 +330,30 @@ The owner decision is the authority for the schema and effect boundary. An unsup
 
 - **MUST 1 addressed.** Chose bounded, qualified-writer SQLite rollback followed by fresh read-only validation. B03/B04 now cover interruption during settlement COMMIT, both atomic accounting outcomes and zero additional frames. Original adjudication anchors: W1:12, 155–156, 245–246; product.rs:1652–1659.
 - **MUST 2 addressed.** Chose immutable `operator_ceiling_microusd` and raw-input comparison on admission retry. B01/B02 cover changed limits and settlement under the original terms, including the above-grant collision in B01.
+
+## Owner provisioning decision (2026-12-06)
+
+The W2 implementer stopped before implementation on the two contract
+prerequisites left to the deployment owner (w2-implementation-report.md
+rows 1–2). The parent asked the owner both questions with
+recommendations; no response arrived within the window, so the standing
+directive ("recommendations are auto-approved; do not request
+mid-batch approvals") governs and the recommended options were applied.
+Recorded by the parent, owner input not adjudicator judgment; the owner
+may reverse either entry by direction.
+
+1. **Operator record source (unblocks B01–B05).** The trusted per-order
+   operator record (installation_id, database_id, order_id, lifecycle,
+   operator_ceiling_microusd, max_attempts) is supplied by an
+   owner-authenticated provisioning channel at order creation and
+   written insert-only into the B3 store before first admission. The
+   producer reads it read-only; missing record, changed-on-retry values
+   and any caller-supplied paid limit fail closed. Raw-value retry
+   comparison rests on the immutable column. For W2 acceptance the
+   test harness acts as the owner channel.
+2. **C01 custody evidence level (scope acceptance).** W2 proves format
+   rejection (old binaries on the fresh v5 store), in-store write
+   authority controls and file mode/path controls. OS-level writer
+   exclusivity is explicitly NOT claimed on this single-operator host
+   (all processes run as cosmo) and is recorded as an accepted scope
+   limit, mirroring the W33 I02 disposition.
