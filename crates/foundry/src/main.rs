@@ -602,7 +602,7 @@ fn product_bootstrap_cmd(
             grants: Vec::new(),
         },
     };
-    let mut store = match foundry_ledger::ProductStore::open(
+    let mut store = match open_bootstrap_product(
         std::path::Path::new(db),
         foundry_ledger::ProductConfig {
             installation_id: installation_id.into(),
@@ -686,6 +686,56 @@ fn read_private(path: &str) -> Result<String, ()> {
     Ok(value)
 }
 
+// Capture the deployment selector once. Secondary handles inherit the same
+// selection even when they open after the first request.
+fn product_profile() -> Result<Option<&'static std::path::Path>, foundry_ledger::ProductError> {
+    static PROFILE: std::sync::OnceLock<Result<Option<std::path::PathBuf>, ()>> = std::sync::OnceLock::new();
+    match PROFILE.get_or_init(|| match std::env::var_os("FOUNDRY_PRODUCT_PROFILE") {
+        None => Ok(None),
+        Some(value) if value == "b3" && cfg!(feature = "product-pack-pins") =>
+            std::env::var_os("FOUNDRY_B3_ROOT").map(std::path::PathBuf::from)
+                .filter(|p| p.is_absolute()).map(Some).ok_or(()),
+        _ => Err(()),
+    }) {
+        Ok(root) => Ok(root.as_deref()),
+        Err(()) => Err(foundry_ledger::ProductError::InvalidConfig),
+    }
+}
+
+fn open_product(path: &std::path::Path, config: foundry_ledger::ProductConfig)
+    -> Result<foundry_ledger::ProductStore, foundry_ledger::ProductError> {
+    match product_profile()? {
+        None => foundry_ledger::ProductStore::open(path, config),
+        #[cfg(feature = "product-pack-pins")]
+        Some(root) => foundry_ledger::ProductStore::open_b3(root, path, config),
+        #[cfg(not(feature = "product-pack-pins"))]
+        Some(_) => Err(foundry_ledger::ProductError::InvalidConfig),
+    }
+}
+
+fn open_bootstrap_product(path: &std::path::Path, config: foundry_ledger::ProductConfig)
+    -> Result<foundry_ledger::ProductStore, foundry_ledger::ProductError> {
+    #[cfg(feature = "product-pack-pins")]
+    if let Some(root) = product_profile()? {
+        match std::fs::symlink_metadata(path) {
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound =>
+                return foundry_ledger::ProductStore::create_b3(root, path, config),
+            Ok(_) => return foundry_ledger::ProductStore::open_b3(root, path, config),
+            Err(_) => return Err(foundry_ledger::ProductError::InvalidConfig),
+        }
+    }
+    open_product(path, config)
+}
+
+#[cfg(feature = "product-pack-pins")]
+fn open_selected_product(path: &std::path::Path, config: &foundry_ledger::ProductConfig)
+    -> Result<foundry_ledger::ProductStore, foundry_ledger::ProductError> {
+    if let Some(root) = product_profile()? {
+        return foundry_ledger::ProductStore::open_b3(root, path, config.clone());
+    }
+    foundry_ledger::ProductStore::create_product_pin_store(path, config)
+}
+
 fn product_config(installation_id: &str, database_id: &str) -> foundry_ledger::ProductConfig {
     foundry_ledger::ProductConfig {
         installation_id: installation_id.into(),
@@ -701,7 +751,7 @@ fn product_review_host(
     let Ok(pack) = std::env::var("FOUNDRY_REVIEW_PACK") else {
         return Ok(None);
     };
-    let store = foundry_ledger::ProductStore::open(
+    let store = open_product(
         std::path::Path::new(db),
         product_config(installation_id, database_id),
     )
@@ -800,7 +850,7 @@ fn product_login_cmd(
         Ok(v) => v,
         _ => return 2,
     };
-    let mut store = match foundry_ledger::ProductStore::open(
+    let mut store = match open_product(
         std::path::Path::new(db),
         product_config(installation_id, database_id),
     ) {
@@ -847,7 +897,7 @@ fn product_reset_cmd(db: &str, installation_id: &str, database_id: &str) -> i32 
         }
     };
     drop(password);
-    let mut store = match foundry_ledger::ProductStore::open(
+    let mut store = match open_product(
         std::path::Path::new(db),
         product_config(installation_id, database_id),
     ) {
@@ -900,7 +950,7 @@ fn product_account_cmd(
         }
     };
     drop(password);
-    let mut store = match foundry_ledger::ProductStore::open(
+    let mut store = match open_product(
         std::path::Path::new(db),
         product_config(installation_id, database_id),
     ) {
@@ -956,7 +1006,7 @@ fn product_grant_cmd(
     let token = hex::encode(token);
     let grant_id = hex::encode(id);
     let token_digest = sha256_hex(token.as_bytes());
-    let mut store = match foundry_ledger::ProductStore::open(
+    let mut store = match open_product(
         std::path::Path::new(db),
         product_config(installation_id, database_id),
     ) {
@@ -1035,7 +1085,7 @@ fn product_approve_cmd(
         intent: intent_text,
         now: chrono::Utc::now(),
     };
-    let mut store = match foundry_ledger::ProductStore::open(
+    let mut store = match open_product(
         std::path::Path::new(db),
         product_config(installation_id, database_id),
     ) {
@@ -1145,7 +1195,7 @@ async fn product_publish_cmd(
     };
     let receipt = foundry_ledger::ProductApprovalReceipt::from(strict);
     #[allow(unused_mut)]
-    let mut store = match foundry_ledger::ProductStore::open(
+    let mut store = match open_product(
         std::path::Path::new(db),
         product_config(installation_id, database_id),
     ) {
@@ -1410,7 +1460,7 @@ fn product_review_cmd(
         }
     };
     let session = sha256_hex(bearer.as_bytes());
-    let mut store = match foundry_ledger::ProductStore::open(
+    let mut store = match open_product(
         std::path::Path::new(db),
         product_config(installation_id, database_id),
     ) {
@@ -1611,7 +1661,7 @@ fn product_scope_cmd(
         }
     };
     let session = sha256_hex(bearer.as_bytes());
-    let mut store = match foundry_ledger::ProductStore::open(
+    let mut store = match open_product(
         std::path::Path::new(db),
         product_config(installation_id, database_id),
     ) {
@@ -1844,6 +1894,10 @@ fn product_scope_migrate_cmd(
             return 2;
         }
     };
+    if !matches!(product_profile(),Ok(None)) {
+        eprintln!("scope migration requires the legacy product profile");
+        return 1;
+    }
     match foundry_ledger::ProductStore::migrate_scope_v1(
         std::path::Path::new(db),
         &product_config(installation_id, database_id),
@@ -1893,7 +1947,7 @@ fn product_service_cmd(
         }
     };
     let session = sha256_hex(bearer.as_bytes());
-    let mut store = match foundry_ledger::ProductStore::open(
+    let mut store = match open_product(
         std::path::Path::new(db),
         product_config(installation, database),
     ) {
@@ -2264,7 +2318,7 @@ async fn main() {
                     #[cfg(feature = "product-pack-pins")]
                     {
                         if path.is_file() {
-                            foundry_ledger::ProductStore::create_product_pin_store(path, &config)
+                            open_selected_product(path, &config)
                         } else {
                             Err(foundry_ledger::ProductError::InvalidConfig)
                         }
@@ -2274,7 +2328,7 @@ async fn main() {
                         Err(foundry_ledger::ProductError::InvalidConfig)
                     }
                 } else {
-                    foundry_ledger::ProductStore::open(path, config)
+                    open_product(path, config)
                 };
                 let mut store = match opened {
                     Ok(store) => store,
@@ -2298,6 +2352,8 @@ async fn main() {
                     eprintln!("✗ product artifact root configuration rejected");
                     std::process::exit(1);
                 }
+                #[cfg(feature = "product-pack-pins")]
+                let pinned = store.product_database();
                 let state = match product_review_host(&product_db, &installation_id, &database_id) {
                     Ok(Some(host)) => {
                         foundry_serve::auth_http::ProductHttpState::with_review_host(store, host)
@@ -2315,6 +2371,7 @@ async fn main() {
                         product_db.into(),
                         installation_id,
                         database_id,
+                        pinned,
                     ))
                 } else {
                     app
@@ -3244,7 +3301,7 @@ async fn product_watch_cmd(
             now: chrono::Utc::now(),
         };
         let result = tokio::task::spawn_blocking(move || {
-            let mut store = foundry_ledger::ProductStore::open(
+            let mut store = open_product(
                 std::path::Path::new(&db),
                 foundry_ledger::ProductConfig {
                     installation_id: installation,

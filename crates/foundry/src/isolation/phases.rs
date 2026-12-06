@@ -60,7 +60,6 @@ impl Phases {
                                         &budget.claim,
                                         &run,
                                     )
-                                    .map_err(|_| ())
                                 })
                                 .is_err()
                         {

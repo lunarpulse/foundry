@@ -22,6 +22,7 @@ async fn owned_producer() {
     });
     fs::write(out.join("controller-config.json"), config.to_string()).unwrap();
     let db = Database {
+        pinned:None,
         db: root.join("product.sqlite"),
         installation_id: "b2-w1-runtime-install".into(),
         database_id: "b2-w1-runtime-database".into(),

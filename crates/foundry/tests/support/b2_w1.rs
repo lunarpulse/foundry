@@ -101,6 +101,7 @@ pub struct Held {
 }
 
 pub struct RuntimeFixture {
+    pub b3: bool,
     pub root: PrivateRoot,
     pub db_path: PathBuf,
     pub config: ProductConfig,
@@ -121,6 +122,13 @@ impl RuntimeFixture {
     }
 
     pub fn with_preimage(order_ids: &[&str], preimage: Option<(&Path, ProductConfig)>) -> Self {
+        Self::build(order_ids,preimage,false)
+    }
+
+    #[cfg(feature = "product-pack-pins")]
+    pub fn new_b3() -> Self {Self::build(&[],None,true)}
+
+    fn build(order_ids: &[&str], preimage: Option<(&Path, ProductConfig)>, b3:bool) -> Self {
         // An empty slice provisions identities and the registry only.
         let root = PrivateRoot::new();
         let db_path = root.0.join("product.sqlite");
@@ -157,7 +165,9 @@ impl RuntimeFixture {
             foundry_ledger::product_identity::ProductPasswordKdf::hash("b2-w1-test-owner-password")
                 .expect("hash test-only password");
         #[cfg(feature = "product-pack-pins")]
-        let mut store = if selected_pack {
+        let mut store = if b3 {
+            ProductStore::create_b3(&root.0,&db_path,config.clone())
+        } else if selected_pack {
             ProductStore::create_product_pin_store(&db_path, &config)
         } else {
             ProductStore::open(&db_path, config.clone())
@@ -351,6 +361,7 @@ impl RuntimeFixture {
             }
         }
         Self {
+            b3,
             root,
             db_path,
             config,
@@ -386,7 +397,12 @@ impl RuntimeFixture {
     }
 
     pub fn store(&self) -> ProductStore {
-        let store = ProductStore::open(&self.db_path, self.config.clone())
+        #[cfg(feature = "product-pack-pins")]
+        let store = if self.b3 {ProductStore::open_b3(&self.root.0,&self.db_path,self.config.clone())}
+            else {ProductStore::open(&self.db_path, self.config.clone())};
+        #[cfg(not(feature = "product-pack-pins"))]
+        let store = ProductStore::open(&self.db_path, self.config.clone());
+        let store = store
             .expect("open fixture ProductStore");
         #[cfg(feature = "product-pack-pins")]
         {

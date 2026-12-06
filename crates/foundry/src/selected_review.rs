@@ -14,6 +14,8 @@ use std::path::PathBuf;
 pub(super) struct Database {
     #[arg(long)]
     pub(super) db: PathBuf,
+    #[arg(skip)]
+    pub(super) pinned: Option<foundry_ledger::product::b3::ProductDatabase>,
     #[arg(long)]
     pub(super) installation_id: String,
     #[arg(long)]
@@ -22,10 +24,13 @@ pub(super) struct Database {
 
 impl Database {
     pub(super) fn open(&self) -> Result<ProductStore, ()> {
+        if let Some(pin) = &self.pinned {
+            return pin.open().map_err(|_| ());
+        }
         if !self.db.is_file() {
             return Err(());
         }
-        ProductStore::create_product_pin_store(
+        super::open_selected_product(
             &self.db,
             &product_config(&self.installation_id, &self.database_id),
         )
@@ -444,12 +449,11 @@ fn hold_host(
         .get(&held.pack_digest)
         .ok_or(())?
         .clone();
-    let backend = ProductStore::open(
-        store.path(),
-        product_config(store.installation_id(), store.database_id()),
-    )
-    .map_err(|_| ())?
-    .with_product_registry(configured);
+    let backend = store
+        .product_database()
+        .open()
+        .map_err(|_| ())?
+        .with_product_registry(configured);
     if let Some((key, deadline)) = &held.code_change_inspector {
         let hex = key.strip_prefix("w3-").ok_or(())?;
         if hex.len() != 64 || !hex.bytes().all(|c| c.is_ascii_hexdigit()) {
@@ -467,7 +471,7 @@ fn hold_host(
             return Err(());
         }
         let decision: Value = serde_json::from_slice(&bytes).map_err(|_| ())?;
-        return crate::isolation::dispatch::inspector_host(
+        return super::isolation::dispatch::inspector_host(
             backend,
             &path,
             decision[2].as_str().ok_or(())?,
@@ -605,6 +609,9 @@ pub(super) fn producer(args: ProducerArgs) -> i32 {
         let key = &args.request_key;
         match args.action.as_str() {
             "reserve" => {
+                if store.is_b3() {
+                    return Err(());
+                } // Offline requests carry no execution intent.
                 use foundry_line::StageExecutor;
                 let r = store
                     .code_change_for_producer(&service, order)

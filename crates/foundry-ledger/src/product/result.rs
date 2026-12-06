@@ -536,6 +536,7 @@ impl ProductStore {
         let canonical = path
             .canonicalize()
             .map_err(|_| ProductError::InvalidConfig)?;
+        super::reject_isolated_before_path_creation(&canonical)?;
         let mut conn = rusqlite::Connection::open_with_flags(
             canonical,
             OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NO_MUTEX,

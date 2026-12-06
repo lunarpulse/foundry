@@ -3,6 +3,8 @@
 pub(crate) mod dispatch;
 mod listener;
 #[cfg(feature = "product-pack-pins")]
+mod paid_exchange;
+#[cfg(feature = "product-pack-pins")]
 mod phases;
 
 use foundry_exec::{ExecutionIntent, ReviewInputManifest, ReviewRedriveArtifact};

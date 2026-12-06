@@ -44,15 +44,9 @@ struct ProviderReply {
 // The production endpoint is controller-selected. No child or HTTP request
 // can supply a transport path. Only the fixture build can substitute a broker.
 #[cfg(feature = "product-pack-pins")]
-#[derive(Clone)]
-pub(super) struct Budget {
-    pub active: Arc<AtomicBool>,
-    pub db: super::super::selected_review::Database,
-    pub service: foundry_ledger::ProductServiceContext,
-    pub claim: foundry_ledger::ProductWorkClaim,
-    pub image: String,
-    pub grant: foundry_ledger::product::code_change::ModelGrant,
-}
+pub(super) use super::paid_exchange::{Budget, PaidExchange};
+#[cfg(not(feature = "product-pack-pins"))]
+struct PaidExchange;
 
 #[cfg(not(feature = "product-pack-pins"))]
 pub(super) struct Budget;
@@ -149,7 +143,7 @@ impl Grant {
         policy: &ModelProxy,
         until: Instant,
         _budget: Option<&Budget>,
-    ) -> io::Result<(Value, Option<String>)> {
+    ) -> io::Result<(Value, Option<PaidExchange>)> {
         let (req, limit) = self.reserve(wire, policy)?;
         if _budget.is_some() {
             // The durable transaction below owns paid slots, including across restart.
@@ -160,37 +154,10 @@ impl Grant {
         }
         let id = policy.request_id(&req);
         let mut frame = json!({"request_id":id,"request":req});
-        let mut attempt: Option<String> = None;
         #[cfg(feature = "product-pack-pins")]
-        if let Some(b) = _budget {
-            if !b.active.load(Ordering::Acquire) {
-                return Err(rejected());
-            }
-            let body: Value = serde_json::from_str(&req.body)?;
-            if body["model"].as_str() != Some(&b.grant.model)
-                || !body["max_tokens"]
-                    .as_u64()
-                    .is_some_and(|v| v > 0 && v <= u64::from(b.grant.max_output_tokens))
-            {
-                return Err(rejected());
-            }
-            let a =
-                b.db.open()
-                    .map_err(|_| rejected())?
-                    .reserve_model_attempt(
-                        &b.service,
-                        &b.claim,
-                        &req.run,
-                        "authorized-producer",
-                        &b.image,
-                        &b.grant,
-                        &id,
-                    )
-                    .map_err(|_| rejected())?;
-            frame["attempt"] = json!(a);
-            frame["policy"] = json!(b.grant);
-            attempt = Some(a);
-        }
+        let exchange = _budget.map(|b| b.reserve(&req, &id)).transpose()?;
+        #[cfg(not(feature = "product-pack-pins"))]
+        let exchange = None;
         if Instant::now() >= until {
             return Err(rejected());
         }
@@ -210,41 +177,18 @@ impl Grant {
             .into_std()?;
         upstream.set_nonblocking(false)?;
         #[cfg(feature = "product-pack-pins")]
-        if let Some(b) = _budget {
-            if !b.active.load(Ordering::Acquire) || chrono::Utc::now() >= b.grant.expires_at {
-                return Err(rejected());
-            }
-            b.db.open()
-                .map_err(|_| rejected())?
-                .reserved_code_change_task(&b.service, &b.claim, &req.run)
-                .map_err(|_| rejected())?;
-            let left = until
-                .checked_duration_since(Instant::now())
-                .ok_or_else(rejected)?;
-            frame["deadline_ms"] =
-                json!(chrono::Utc::now().timestamp_millis() + left.as_millis() as i64);
+        if let Some(exchange) = &exchange {
+            exchange.authorize_frame(&mut frame, until)?;
         }
         write_frame(&mut upstream, &frame, until)?;
         let raw = read_frame(&mut upstream, until, MAX)?;
-        let mut envelope: Value = serde_json::from_slice(&raw)?;
         #[cfg(feature = "product-pack-pins")]
-        if let (Some(b), Some(a)) = (_budget, attempt.as_deref()) {
-            if envelope["attempt"].as_str() != Some(a) || envelope["request_id"] != id {
-                return Err(rejected());
-            }
-            let cost = envelope["actual_microusd"].as_i64().ok_or_else(rejected)?;
-            let mut store = b.db.open().map_err(|_| rejected())?;
-            store
-                .settle_model_attempt(a, cost)
-                .map_err(|_| rejected())?;
-            store
-                .reserved_code_change_task(&b.service, &b.claim, &req.run)
-                .map_err(|_| rejected())?;
-            if !b.active.load(Ordering::Acquire) || chrono::Utc::now() >= b.grant.expires_at {
-                return Err(rejected());
-            }
-            envelope = envelope["reply"].take();
-        }
+        let envelope = match &exchange {
+            Some(exchange) => exchange.accept_reply(&raw, limit, until)?,
+            None => serde_json::from_slice(&raw)?,
+        };
+        #[cfg(not(feature = "product-pack-pins"))]
+        let envelope: Value = serde_json::from_slice(&raw)?;
         let reply: ProviderReply = serde_json::from_value(envelope)?;
         if !(200..300).contains(&reply.status) || reply.body.len() > limit {
             return Err(rejected());
@@ -256,7 +200,7 @@ impl Grant {
         Ok((
             json!({"request_id":id,"body":body,
                   "run":req.run,"provider":req.provider,"budget_scope":req.budget_scope}),
-            attempt,
+            exchange,
         ))
     }
 }
@@ -336,7 +280,6 @@ impl Listener {
                             .open()
                             .and_then(|s| {
                                 s.reserved_code_change_task(&b.service, &b.claim, &grant.run)
-                                    .map_err(|_| ())
                             })
                             .is_err()
                         {
@@ -355,16 +298,11 @@ impl Listener {
                             .unwrap_or_else(|_| (json!({"error":"denied"}), None));
                         if write_frame(&mut client, &response, deadline).is_ok() {
                             #[cfg(feature = "product-pack-pins")]
-                            if let (Some(b), Some(a)) = (budget.as_ref(), _attempt) {
-                                if read_frame(&mut client, deadline, 256)
-                                    .ok()
-                                    .and_then(|v| serde_json::from_slice::<Value>(&v).ok())
-                                    == Some(json!({"received":response["request_id"]}))
-                                {
-                                    let _ = b.db.open().and_then(|mut s| {
-                                        s.record_model_delivery(&a).map_err(|_| ())
-                                    });
-                                }
+                            if let Some(exchange) = _attempt
+                                && let Ok(wire) = read_frame(&mut client, deadline, 256)
+                                && let Ok(receipt) = serde_json::from_slice(&wire)
+                            {
+                                let _ = exchange.acknowledge(&receipt);
                             }
                         }
                     }

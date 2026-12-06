@@ -16,6 +16,7 @@ pub mod export_http;
 pub mod fake_noop;
 pub mod health;
 pub mod http;
+mod legacy_b3;
 pub mod identity;
 pub mod policy_http;
 pub mod privacy;

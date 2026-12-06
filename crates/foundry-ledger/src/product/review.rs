@@ -727,7 +727,7 @@ impl ProductStore {
             )
             .optional()
             .map_err(db_error)?;
-        if version != Some(4) {
+        if !matches!(version, Some(4 | 5)) {
             return Ok(None);
         }
         <Self as ReviewAdmissionStore>::validate_product_work_claim(
@@ -923,7 +923,7 @@ impl ProductStore {
             && self.open_mode == super::StoreOpenMode::Normal
             && tx
                 .query_row(
-                    "SELECT schema_version=4 FROM product_meta_v1 WHERE singleton=1",
+                    "SELECT schema_version IN (4,5) FROM product_meta_v1 WHERE singleton=1",
                     [],
                     |r| r.get::<_, bool>(0),
                 )
@@ -1217,7 +1217,7 @@ impl ProductStore {
                 )
                 .optional()
                 .map_err(db_error)?;
-            if pin_schema == Some(4) {
+            if matches!(pin_schema, Some(4 | 5)) {
                 // Lifecycle pins are created only as part of this activation write
                 // set. Finding one before the run exists is an orphan from a split
                 // admission and must never be adopted, even when its old claim
@@ -1925,7 +1925,7 @@ impl ReviewHostStore for ProductStore {
         ).map_err(db_error)?;
         #[cfg(feature = "product-pack-pins")]
         let inspection_only = conn.query_row(
-            "SELECT (o.task_kind=?4 OR (o.task_kind='github-issue' AND w.worker_id GLOB 'code-change-*')) AND (SELECT schema_version FROM product_meta_v1 WHERE singleton=1)=4
+            "SELECT (o.task_kind=?4 OR (o.task_kind='github-issue' AND w.worker_id GLOB 'code-change-*')) AND (SELECT schema_version FROM product_meta_v1 WHERE singleton=1) IN (4,5)
              FROM product_review_runs_v1 r JOIN product_orders_v1 o ON o.order_id=r.order_id AND o.lifecycle=r.product_lifecycle
              JOIN product_review_work_bindings_v1 w ON w.order_id=r.order_id AND w.attempt=r.attempt AND w.run_id=r.run_id
              WHERE r.order_id=?1 AND r.attempt=?2 AND r.run_id=?3",
@@ -2355,7 +2355,7 @@ impl ReviewHostStore for ProductStore {
         let normal_v4 = self.open_mode == super::StoreOpenMode::Normal
             && tx
                 .query_row(
-                    "SELECT schema_version=4 FROM product_meta_v1 WHERE singleton=1",
+                    "SELECT schema_version IN (4,5) FROM product_meta_v1 WHERE singleton=1",
                     [],
                     |row| row.get::<_, bool>(0),
                 )
@@ -3676,7 +3676,7 @@ fn is_commit_review_work(
     order: &str,
     run: &str,
 ) -> Result<bool, HostError> {
-    tx.query_row("SELECT EXISTS(SELECT 1 FROM product_review_work_bindings_v1 WHERE order_id=?1 AND run_id=?2 AND task_kind=?3) AND (SELECT schema_version FROM product_meta_v1 WHERE singleton=1)=4",
+    tx.query_row("SELECT EXISTS(SELECT 1 FROM product_review_work_bindings_v1 WHERE order_id=?1 AND run_id=?2 AND task_kind=?3) AND (SELECT schema_version FROM product_meta_v1 WHERE singleton=1) IN (4,5)",
         params![order,run,super::COMMIT_REVIEW_KIND],|r|r.get(0)).map_err(db_error)
 }
 
@@ -3692,7 +3692,7 @@ pub(super) fn check_commit_review_resume(
 ) -> Result<(), HostError> {
     let code_change = super::code_change::enabled_for(tx, order).map_err(db_error)?;
     let selected: bool = tx.query_row(
-        "SELECT EXISTS(SELECT 1 FROM product_orders_v1 WHERE order_id=?1 AND task_kind=?2) AND (SELECT schema_version FROM product_meta_v1 WHERE singleton=1)=4",
+        "SELECT EXISTS(SELECT 1 FROM product_orders_v1 WHERE order_id=?1 AND task_kind=?2) AND (SELECT schema_version FROM product_meta_v1 WHERE singleton=1) IN (4,5)",
         params![order,super::COMMIT_REVIEW_KIND],|row|row.get(0),
     ).map_err(db_error)?;
     if !selected && !code_change {
@@ -3729,7 +3729,7 @@ fn ensure_pinned_product_authority(
         )
         .optional()
         .map_err(db_error)?;
-    if schema_version != Some(4) {
+    if !matches!(schema_version, Some(4 | 5)) {
         return Ok(());
     }
     let pin: Option<(String,String,String,String,i64,i64,i64,i64,String)> = tx.query_row(

@@ -211,6 +211,11 @@ pub use service::{
     ProductServiceReceipt, ProductServiceView,
 };
 
+pub enum LegacyB3Read<'a> {
+    Order(&'a str),
+    Repository(&'a str, &'a str),
+}
+
 #[derive(Debug, Error)]
 pub enum ProductError {
     #[error("product store contract mismatch")]
@@ -375,6 +380,8 @@ pub struct ProductConfig {
 
 #[cfg(feature = "product-pack-pins")]
 pub mod code_change;
+#[cfg(feature = "product-pack-pins")]
+pub mod b3;
 #[cfg(feature = "product-pack-pins")]
 mod commit_review;
 #[cfg(feature = "product-pack-pins")]
@@ -636,6 +643,8 @@ impl ProductSession {
 pub struct ProductStore {
     conn: Connection,
     open_mode: StoreOpenMode,
+    #[cfg(feature = "product-pack-pins")]
+    b3_custody: Option<b3::Custody>,
     #[cfg(feature = "a01-harness-support")]
     a01_identity: Option<A01FileIdentity>,
     path: PathBuf,
@@ -1673,7 +1682,7 @@ fn open_internal_with_checkpoint(
                         "SELECT schema_version FROM product_meta_v1 WHERE singleton=1",
                         [], |r| r.get(0),
                     ).optional()?;
-                    if version == Some(0x0A01) {
+                    if matches!(version, Some(5 | 0x0A01)) {
                         return Err(ProductError::ContractMismatch);
                     }
                 }
@@ -1805,31 +1814,7 @@ fn open_internal_with_checkpoint(
                 if mode.is_pin() { validate_w1_pin_schema(&tx)?; }
                 tx.commit()?;
             }
-            return Ok(Self {
-                conn,
-                open_mode: mode,
-                #[cfg(feature = "a01-harness-support")]
-                a01_identity: None,
-                path,
-                installation_id: config.installation_id,
-                database_id: config.database_id,
-                clock,
-                #[cfg(feature = "product-pack-pins")]
-                product_registry: None,
-                #[cfg(all(feature = "product-pack-pins", feature = "p2-test-support"))]
-                product_pin_commit_hook: None,
-                #[cfg(feature = "w1-isolated-test-support")]
-                w1_capture_fail_after_legacy_writes: false,
-                #[cfg(feature = "w1-isolated-test-support")]
-                w1_capture_busy_observer: None,
-                review_config: None,
-                artifact_root: None,
-                artifact_root_handle: None,
-                active_review_claim: None,
-                active_review_claim_lock: None,
-                #[cfg(any(test, feature = "p2-test-support"))]
-                charge_budget_observer: None,
-            });
+            return Ok(Self::from_connection(conn, path, config, clock, mode));
         }
         if !has_contract {
             // A contract-less database is fresh only when it has no user
@@ -1870,9 +1855,21 @@ fn open_internal_with_checkpoint(
                 a01_initialization_checkpoint(checkpoint, 7)?;
             }
             tx.commit()?;
-        Ok(Self {
+        Ok(Self::from_connection(conn, path, config, clock, mode))
+    }
+
+    fn from_connection(
+        conn: Connection,
+        path: PathBuf,
+        config: ProductConfig,
+        clock: std::sync::Arc<dyn ProductClock>,
+        mode: StoreOpenMode,
+    ) -> Self {
+        Self {
             conn,
             open_mode: mode,
+            #[cfg(feature = "product-pack-pins")]
+            b3_custody: None,
             #[cfg(feature = "a01-harness-support")]
             a01_identity: None,
             path,
@@ -1894,7 +1891,7 @@ fn open_internal_with_checkpoint(
             active_review_claim_lock: None,
             #[cfg(any(test, feature = "p2-test-support"))]
             charge_budget_observer: None,
-        })
+        }
     }
 
     /// Installs a per-store observation hook available only to test builds or
@@ -1950,6 +1947,10 @@ fn open_internal_with_checkpoint(
         &mut self,
         root: impl AsRef<Path>,
     ) -> Result<(), ProductError> {
+        #[cfg(feature = "product-pack-pins")]
+        if let Some(custody) = &self.b3_custody {
+            custody.check_artifacts(root.as_ref(),true)?;
+        }
         let root = normalized_path(root.as_ref())?;
         if root == self.path {
             return Err(ProductError::InvalidConfig);
@@ -2751,6 +2752,44 @@ fn open_internal_with_checkpoint(
         )?;
         tx.commit()?;
         Ok(receipt)
+    }
+
+    pub fn is_legacy_product(&self) -> bool {
+        #[cfg(feature = "product-pack-pins")]
+        if self.is_b3() { return false; }
+        self.open_mode == StoreOpenMode::Normal
+    }
+
+    /// Authorize a B3 GET against an existing legacy database. This snapshot
+    /// uses only inherited identity and scope tables, including on genuine v3.
+    pub fn legacy_b3_read_access(
+        &self, session: &str, target: LegacyB3Read<'_>,
+    ) -> Result<bool, ProductError> {
+        if !self.is_legacy_product() { return Err(ProductError::InvalidConfig); }
+        let mut conn = Connection::open_with_flags(&self.path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+        conn.pragma_update(None, "query_only", true)?;
+        let tx = conn.transaction()?;
+        let matched: bool = tx.query_row(
+            "SELECT EXISTS(SELECT 1 FROM product_meta_v1 p JOIN foundry_contract c USING(singleton)
+             WHERE p.singleton=1 AND c.contract='ProductAtomicV1' AND p.schema_version IN (3,4)
+             AND p.installation_id=?1 AND p.database_id=?2)",
+            params![self.installation_id,self.database_id], |r| r.get(0))?;
+        if !matched || !scope_enforced_in(&tx)? { return Err(ProductError::ContractMismatch); }
+        let principal = resolve_session_in(&tx, session, self.clock.now())?;
+        let cap = ProductCapability::ReadArtifact;
+        match target {
+            LegacyB3Read::Order(order) => match scoped_order_in(&tx,&principal,order,cap) {
+                Ok(_) => Ok(true),
+                Err(ProductError::Invariant(_)) => Ok(false),
+                Err(error) => Err(error),
+            },
+            LegacyB3Read::Repository(source, repo) => Ok(cap.allowed_for_role(&principal.role)
+                && tx.query_row("SELECT EXISTS(SELECT 1 FROM product_scope_grants_v1 g
+                    JOIN product_scope_source_instances_v1 i USING(source_instance_id)
+                    WHERE g.subject_id=?1 AND g.capability=?2 AND g.enabled=1
+                    AND i.source_instance_id=?3 AND i.repository_key=?4)",
+                    params![principal.actor_id,cap.as_str(),source,repo], |r| r.get::<_,bool>(0))?),
+        }
     }
 
     /// Return one order only when the current authenticated principal has an
@@ -4553,6 +4592,19 @@ fn open_internal_with_checkpoint(
             // A failed COMMIT can have an ambiguous outcome. Discard this
             // connection and inspect the authoritative operation on a fresh
             // handle; never rerun the approval blindly.
+            #[cfg(feature = "product-pack-pins")]
+            let reopened = if let Some(custody) = self.b3_custody.take() {
+                let root = custody.root().to_owned();
+                drop(std::mem::replace(&mut self.conn, Connection::open_in_memory()?));
+                drop(custody);
+                let qualified = Self::open_b3(&root, &self.path, ProductConfig {
+                    installation_id: self.installation_id.clone(),
+                    database_id: self.database_id.clone(),
+                })?;
+                self.b3_custody = qualified.b3_custody;
+                qualified.conn
+            } else { Connection::open(&self.path)? };
+            #[cfg(not(feature = "product-pack-pins"))]
             let reopened = Connection::open(&self.path)?;
             #[cfg(feature = "product-pack-pins")]
             pack_migration::configure_migrated_writer(&reopened)?;
@@ -4847,7 +4899,7 @@ fn open_internal_with_checkpoint(
                 if item.task_kind == "github-issue"
                     && self.open_mode == StoreOpenMode::Normal
                     && tx.query_row(
-                        "SELECT schema_version=4 FROM product_meta_v1 WHERE singleton=1",
+                        "SELECT schema_version IN (4,5) FROM product_meta_v1 WHERE singleton=1",
                         [],
                         |r| r.get::<_, bool>(0),
                     )?
@@ -5610,7 +5662,7 @@ fn open_internal_with_checkpoint(
             ""
         };
         let candidate: Option<(String,i64,String,String,String,i64,i64,String,i64,i64,i64,Option<String>)> = tx.query_row(
-            &format!("SELECT o.order_id,o.lifecycle,b.delivery_id,o.task_kind,o.payload_snapshot,o.source_revision,o.admission_seq,o.admission_hash,s.revision,s.enabled,COALESCE(c.epoch,0),c.lease_until FROM product_work_backlog_v1 b JOIN product_orders_v1 o ON o.order_id=b.order_id AND o.lifecycle=b.lifecycle JOIN product_sources_v1 s ON s.connector_id=o.connector_id JOIN product_scope_order_provenance_v1 p ON p.order_id=o.order_id AND p.lifecycle=o.lifecycle AND p.verified=1 AND p.source_instance_id=?2 LEFT JOIN product_work_claims_v1 c ON c.order_id=b.order_id AND c.lifecycle=b.lifecycle WHERE o.connector_id=?3 AND o.repository_id=?4 AND (b.state IN ('ready','retryable') OR (b.state IN ('claimed','completed') AND (c.lease_until IS NULL OR c.lease_until<=?1))) AND ((?5 IS NULL AND (?6 IS NULL OR o.task_kind!=?6 OR c.owner_id IS NULL OR c.owner_id NOT GLOB 'commit-review-*' OR (SELECT schema_version FROM product_meta_v1 WHERE singleton=1)!=4)) OR o.order_id=?5) {producer_filter} AND b.available_at<=?1 ORDER BY b.available_at,o.order_id LIMIT 1"),
+            &format!("SELECT o.order_id,o.lifecycle,b.delivery_id,o.task_kind,o.payload_snapshot,o.source_revision,o.admission_seq,o.admission_hash,s.revision,s.enabled,COALESCE(c.epoch,0),c.lease_until FROM product_work_backlog_v1 b JOIN product_orders_v1 o ON o.order_id=b.order_id AND o.lifecycle=b.lifecycle JOIN product_sources_v1 s ON s.connector_id=o.connector_id JOIN product_scope_order_provenance_v1 p ON p.order_id=o.order_id AND p.lifecycle=o.lifecycle AND p.verified=1 AND p.source_instance_id=?2 LEFT JOIN product_work_claims_v1 c ON c.order_id=b.order_id AND c.lifecycle=b.lifecycle WHERE o.connector_id=?3 AND o.repository_id=?4 AND (b.state IN ('ready','retryable') OR (b.state IN ('claimed','completed') AND (c.lease_until IS NULL OR c.lease_until<=?1))) AND ((?5 IS NULL AND (?6 IS NULL OR o.task_kind!=?6 OR c.owner_id IS NULL OR c.owner_id NOT GLOB 'commit-review-*' OR (SELECT schema_version FROM product_meta_v1 WHERE singleton=1) NOT IN (4,5))) OR o.order_id=?5) {producer_filter} AND b.available_at<=?1 ORDER BY b.available_at,o.order_id LIMIT 1"),
             params![now.to_rfc3339(),context.source_instance_id,context.connector_id,context.repository_id,requested_order,if cfg!(feature="product-pack-pins"){Some("local-commit-review-v1")}else{None}], |r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?,r.get(4)?,r.get(5)?,r.get(6)?,r.get(7)?,r.get(8)?,r.get(9)?,r.get(10)?,r.get(11)?)),
         ).optional()?;
         let Some((
@@ -6863,7 +6915,7 @@ fn require_product_pin_version(conn: &Connection) -> Result<(), ProductError> {
             |r| r.get(0),
         )
         .optional()?;
-    if version == Some(4) {
+    if matches!(version, Some(4 | 5)) {
         Ok(())
     } else {
         Err(ProductError::ContractMismatch)
@@ -6936,6 +6988,13 @@ fn validate_product_pack_pin_schema(conn: &Connection) -> Result<(), ProductErro
 #[cfg(feature = "product-pack-pins")]
 fn validate_product_pin_rows(conn: &Connection) -> Result<(), ProductError> {
     let tx = conn.unchecked_transaction()?;
+    validate_product_pin_rows_in(&tx)?;
+    tx.commit()?;
+    Ok(())
+}
+
+#[cfg(feature = "product-pack-pins")]
+fn validate_product_pin_rows_in(tx: &rusqlite::Transaction<'_>) -> Result<(), ProductError> {
     let meta: (String, String) = tx.query_row(
         "SELECT installation_id,database_id FROM product_meta_v1 WHERE singleton=1",
         [],
@@ -7019,7 +7078,6 @@ fn validate_product_pin_rows(conn: &Connection) -> Result<(), ProductError> {
     }
     drop(rows);
     drop(pins);
-    tx.commit()?;
     Ok(())
 }
 
@@ -7351,6 +7409,14 @@ fn reject_isolated_before_path_creation(path: &Path) -> Result<(), ProductError>
                 [], |r| r.get(0),
             )?;
             if marker { return Err(ProductError::ContractMismatch); }
+            let has_meta: bool = conn.query_row(
+                "SELECT EXISTS(SELECT 1 FROM sqlite_schema WHERE name='product_meta_v1')",
+                [], |r| r.get(0),
+            )?;
+            if has_meta && conn.query_row(
+                "SELECT EXISTS(SELECT 1 FROM product_meta_v1 WHERE schema_version=5)",
+                [], |r| r.get::<_,bool>(0),
+            )? { return Err(ProductError::ContractMismatch); }
         }
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
             // Creating a missing component before `..` can make an apparently

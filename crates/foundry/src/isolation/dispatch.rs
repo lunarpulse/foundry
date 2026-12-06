@@ -1,7 +1,7 @@
 //! Explicit product requests. Executable work needs a fresh decision from the
 //! task's original owner naming this image and the exact W2 receipt.
+use super::super::selected_review::{Database, dispatch_bound, registry, require_local_commit};
 use super::ProductLauncher;
-use crate::selected_review::{Database, dispatch_bound, registry, require_local_commit};
 use axum::{
     Json, Router,
     extract::{DefaultBodyLimit, State},
@@ -43,11 +43,17 @@ struct Request {
     operation: Operation,
 }
 
-pub(crate) fn router(db: PathBuf, installation_id: String, database_id: String) -> Router {
+pub(crate) fn router(
+    db: PathBuf,
+    installation_id: String,
+    database_id: String,
+    pinned: foundry_ledger::product::b3::ProductDatabase,
+) -> Router {
     Router::new()
         .route("/api/product/execution", post(execute))
         .layer(DefaultBodyLimit::max(8192))
         .with_state(Database {
+            pinned: Some(pinned),
             db,
             installation_id,
             database_id,
@@ -220,7 +226,7 @@ fn produce(
     .map_err(|_| ())?;
     launcher.budget = grant.map(|g| super::listener::Budget {
         active: std::sync::Arc::new(std::sync::atomic::AtomicBool::new(true)),
-        db: db.clone(),
+        db: store.product_database(),
         service: service.clone(),
         claim: claim.clone(),
         image: image.to_owned(),
@@ -236,11 +242,6 @@ fn produce(
             serde_json::to_vec(&decision).map_err(|_| ())?,
         )
         .map_err(|_| ())?;
-        launcher.producer_task = Some(
-            store
-                .reserved_code_change_task(service, &claim, &key)
-                .map_err(|_| ())?,
-        );
         launcher.deadline = Some(claim.lease_until());
         let fence = claim.review_binding().fence;
         let intent = foundry_exec::ExecutionIntent {
@@ -253,6 +254,20 @@ fn produce(
             recorded_at: chrono::Utc::now(),
             external_ref: key.clone(),
         };
+        if let Some(ledger) = store
+            .producer_attempt_ledger(service, &claim, &intent)
+            .map_err(|_| ())?
+        {
+            use foundry_exec::AttemptLedger;
+            ledger
+                .consume(&intent.order, intent.attempt, intent.run)
+                .map_err(|_| ())?;
+        }
+        launcher.producer_task = Some(
+            store
+                .reserved_code_change_task(service, &claim, &key)
+                .map_err(|_| ())?,
+        );
         let stage = StageTask {
             stage_id: "authorized-producer".into(),
             role: "producer".into(),
@@ -439,6 +454,7 @@ mod tests {
     async fn execution_requires_both_credentials_and_fixed_request_shape() {
         let root = std::env::temp_dir().join("unused-w3-execution-store");
         let db = Database {
+            pinned: None,
             db: root.clone(),
             installation_id: "fixture".into(),
             database_id: "fixture".into(),

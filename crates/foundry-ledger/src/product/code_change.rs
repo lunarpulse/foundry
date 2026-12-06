@@ -5,9 +5,9 @@ use rusqlite::Transaction;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
-mod model;
+pub(super) mod model;
 mod retained_git;
-pub use model::ModelGrant;
+pub use model::{ModelGrant, ProducerAttemptLedger};
 
 #[derive(Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
@@ -124,17 +124,7 @@ fn normalize(snapshot: &str) -> Result<CodeChangeTask, ProductError> {
     Ok(t)
 }
 
-/// Pin the first persisted issue, including unsupported bodies, before the
-/// drain can see an edit. On a pre-W2 store the existing inbox supplies the
-/// observation history. An existing admission must still match that anchor.
-pub(super) fn pin_first_observation(
-    tx: &Transaction<'_>,
-    source: &str,
-    connector: &str,
-    repository: &str,
-    issue: &str,
-) -> Result<(), ProductError> {
-    tx.execute_batch("
+pub(super) const FIRST_OBSERVATION_SCHEMA: &str = "
         CREATE TABLE IF NOT EXISTS product_issue_first_v1(
          source TEXT NOT NULL, connector TEXT NOT NULL, repository TEXT NOT NULL, issue TEXT NOT NULL,
          delivery TEXT NOT NULL UNIQUE REFERENCES product_intake_inbox_v1(delivery_id),
@@ -146,7 +136,19 @@ pub(super) fn pin_first_observation(
         CREATE TRIGGER IF NOT EXISTS product_issue_first_preserve BEFORE UPDATE ON product_issue_first_v1
          BEGIN SELECT RAISE(ABORT,'immutable first issue'); END;
         CREATE TRIGGER IF NOT EXISTS product_issue_first_retain BEFORE DELETE ON product_issue_first_v1
-         BEGIN SELECT RAISE(ABORT,'retained first issue'); END;")?;
+         BEGIN SELECT RAISE(ABORT,'retained first issue'); END;";
+
+/// Pin the first persisted issue, including unsupported bodies, before the
+/// drain can see an edit. On a pre-W2 store the existing inbox supplies the
+/// observation history. An existing admission must still match that anchor.
+pub(super) fn pin_first_observation(
+    tx: &Transaction<'_>,
+    source: &str,
+    connector: &str,
+    repository: &str,
+    issue: &str,
+) -> Result<(), ProductError> {
+    if !b3::version_five(tx)? { tx.execute_batch(FIRST_OBSERVATION_SCHEMA)?; }
     let exists:bool=tx.query_row("SELECT EXISTS(SELECT 1 FROM product_issue_first_v1 WHERE source=?1 AND connector=?2 AND repository=?3 AND issue=?4)",
         params![source,connector,repository,issue],|r|r.get(0))?;
     if exists {
@@ -171,7 +173,7 @@ pub(super) fn pin_first_observation(
     Ok(())
 }
 
-const SCHEMA: &str = "
+pub(super) const SCHEMA: &str = "
 CREATE TABLE IF NOT EXISTS product_code_tasks_v1(
  order_id TEXT PRIMARY KEY, lifecycle INTEGER NOT NULL, actor TEXT NOT NULL, request_key TEXT NOT NULL,
  task_bytes BLOB NOT NULL, receipt TEXT NOT NULL, UNIQUE(actor,request_key));
@@ -413,7 +415,7 @@ impl ProductStore {
             approval_revision: sel.referenced_approval_revision,
             request_key: key.into(),
         };
-        tx.execute_batch(SCHEMA)?;
+        if self.b3_custody.is_none() {tx.execute_batch(SCHEMA)?;}
         let encoded = serde_json::to_string(&r).map_err(|_| denied())?;
         if let Some(existing) = tx
             .query_row(
@@ -593,6 +595,12 @@ impl ProductStore {
             }
             _ => return Err(denied()),
         }
+        if self.b3_custody.is_some() {
+            let grant = paid.map(|(_,_,_,g)| g);
+            let (raw, ceiling, max) = b3::budget_terms(&tx, &r, grant)?;
+            tx.execute("INSERT INTO product_exec_budget_v1(order_id,lifecycle,operation_key,grant_id,operator_ceiling_microusd,ceiling_microusd,max_attempts)
+                VALUES(?1,?2,?3,?4,?5,?6,?7)", params![order,r.lifecycle,key,grant.map(|g| &g.grant_id),raw,ceiling,max])?;
+        }
         let n=tx.execute("UPDATE product_work_backlog_v1 SET state='ready' WHERE order_id=?1 AND lifecycle=?2 AND delivery_id=?3 AND state='waiting_unsupported' AND attempts=0",params![order,r.lifecycle,r.delivery_id])?;
         if n != 1 {
             return Err(denied());
@@ -636,7 +644,9 @@ impl ProductStore {
         if status.state != "reserved" || claim_in(&tx, service, &status, now)? != *claim {
             return Err(denied());
         }
-        let (_, task) = load_task(&tx, claim.order_id())?;
+        if self.b3_custody.is_some() { model::require_consumed(&tx, claim.order_id(), key)?; }
+        let (receipt, task) = load_task(&tx, claim.order_id())?;
+        if self.b3_custody.is_some() {b3::verify_pinned(&tx,&receipt,key,task.kind=="code-change-v2")?;}
         serde_json::to_string(&task).map_err(|_| denied())
     }
 
@@ -647,7 +657,13 @@ impl ProductStore {
         key: &str,
     ) -> Result<ProducerStatus, ProductError> {
         let tx = self.conn.unchecked_transaction()?;
-        status_in(&tx, service, order, key, self.clock.now())
+        let status = status_in(&tx, service, order, key, self.clock.now())?;
+        if self.b3_custody.is_some() {
+            let (r, t) = load_task(&tx, order)?;
+            b3::verify_pinned(&tx, &r, key, t.kind == "code-change-v2")?;
+            model::require_consumed(&tx, order, key)?;
+        }
+        Ok(status)
     }
 
     pub fn seal_code_change(
@@ -662,6 +678,7 @@ impl ProductStore {
             let tx = self.conn.unchecked_transaction()?;
             let now = self.clock.now();
             let p = status_in(&tx, service, order, key, now)?;
+            if self.b3_custody.is_some() { model::require_consumed(&tx, order, key)?; }
             if p.state != "reserved" {
                 return Err(denied());
             }
@@ -696,6 +713,7 @@ impl ProductStore {
             .conn
             .transaction_with_behavior(TransactionBehavior::Immediate)?;
         let now = self.clock.now();
+        if self.b3_custody.is_some() { model::require_consumed(&tx, order, key)?; }
         let p = status_in(&tx, service, order, key, now)?;
         let claim = claim_in(&tx, service, &p, now)?;
         let (r, _) = load_task(&tx, order)?;
@@ -758,6 +776,7 @@ impl ProductStore {
             .conn
             .transaction_with_behavior(TransactionBehavior::Immediate)?;
         let now = self.clock.now();
+        if self.b3_custody.is_some() { model::require_consumed(&tx, order, key)?; }
         let p = status_in(&tx, service, order, key, now)?;
         if matches!(p.state.as_str(), "reserved" | "sealed") {
             tx.execute(
@@ -777,7 +796,7 @@ impl ProductStore {
 fn profile_for(tx: &Transaction<'_>, order: &str) -> Result<Option<String>, ProductError> {
     // The immutable admission kind and body identify the profile even if
     // someone removes the task sidecar. Missing collection then fails closed.
-    let item:Option<String>=tx.query_row("SELECT payload_snapshot FROM product_orders_v1 WHERE order_id=?1 AND task_kind='github-issue' AND (SELECT schema_version FROM product_meta_v1 WHERE singleton=1)=4",[order],|r|r.get(0)).optional()?;
+    let item:Option<String>=tx.query_row("SELECT payload_snapshot FROM product_orders_v1 WHERE order_id=?1 AND task_kind='github-issue' AND (SELECT schema_version FROM product_meta_v1 WHERE singleton=1) IN (4,5)",[order],|r|r.get(0)).optional()?;
     Ok(item.and_then(|snapshot| normalize(&snapshot).ok().map(|task| task.kind)))
 }
 
@@ -901,7 +920,7 @@ pub(super) fn require_approval_collection(
         [],
         |row| row.get(0),
     )?;
-    if version != 4 {
+    if !matches!(version, 4 | 5) {
         return Ok(());
     }
     let (task, producer) = collected(tx, &intent.order_id)?;
