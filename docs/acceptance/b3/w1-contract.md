@@ -357,3 +357,26 @@ may reverse either entry by direction.
    exclusivity is explicitly NOT claimed on this single-operator host
    (all processes run as cosmo) and is recorded as an accepted scope
    limit, mirroring the W33 I02 disposition.
+
+## B05 shared-allowance disposition (2026-12-06)
+
+The W2 candidate stopped at the inherited execution-limit conflict: the
+baseline charges ordinary review-stage dispatch and redrive against the
+same durable `product_review_budget_v1.used` row under one bound, and
+the W23 selected inspection pack refuses redrive nodes entirely. The
+parent asked the owner; no response within the window, so the standing
+auto-approval directive governs (recorded by the parent, owner input
+not adjudicator judgment; reversible by direction).
+
+**Disposition: accept the inherited shared allowance.** The B3 batch
+does not modify the frozen B1/B2 counter semantics. The B05
+"activation, dispatch, redrive, timeout individually" requirement is
+satisfied as: finite activation, dispatch and timeout each exercised
+individually against the inherited engine gates; redrive exhaustion is
+covered only at the shared bound, and the zero-redrive W23 profile is
+recorded as the deployment reality. Independent redrive accounting is
+explicitly NOT claimed — accepted scope limit. Restart assertions at
+each exhausted boundary must still verify unchanged triples, counters,
+C/S/H, stop and zero additional stage calls at whatever bound was
+reached. Numeric-overflow and deadline-restart coverage is NOT excused
+by this disposition and must be completed.
