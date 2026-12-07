@@ -8,16 +8,21 @@
 #include <string.h>
 #include <unistd.h>
 
-static void after_sync(int fd, int rc) {
+static const char *cut_target(char target[PATH_MAX]) {
     const char *db = getenv("B3_CUT_DB");
-    char target[PATH_MAX];
     const char *target_file = getenv("B3_CUT_TARGET_FILE");
     if (!db && target_file) {
         FILE *file = fopen(target_file, "r");
-        if (!file) return;
-        db = fgets(target, sizeof(target), file);
+        if (!file) return NULL;
+        db = fgets(target, PATH_MAX, file);
         fclose(file);
     }
+    return db;
+}
+
+static void after_sync(int fd, int rc) {
+    char target[PATH_MAX];
+    const char *db = cut_target(target);
     const char *phase = getenv("B3_CUT_PHASE");
     if (rc || !db || !phase || strcmp(phase, "db-sync")) return;
     char descriptor[64], path[PATH_MAX];
@@ -42,7 +47,8 @@ int fsync(int fd) {
 int unlink(const char *path) {
     int (*next)(const char *) = dlsym(RTLD_NEXT, "unlink");
     int rc = next(path);
-    const char *db = getenv("B3_CUT_DB");
+    char target[PATH_MAX];
+    const char *db = cut_target(target);
     const char *phase = getenv("B3_CUT_PHASE");
     if (!rc && db && phase && !strcmp(phase, "unlink") &&
         !strncmp(path, db, strlen(db)) && !strcmp(path + strlen(db), "-journal"))

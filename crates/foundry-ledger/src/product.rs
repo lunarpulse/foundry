@@ -216,6 +216,15 @@ pub enum LegacyB3Read<'a> {
     Repository(&'a str, &'a str),
 }
 
+#[derive(Debug, PartialEq)]
+pub enum EvaluationRead {
+    Record(serde_json::Value),
+    Unauthenticated,
+    Unavailable,
+    Uncollected,
+    InvalidEvidence,
+}
+
 #[derive(Debug, Error)]
 pub enum ProductError {
     #[error("product store contract mismatch")]
@@ -2752,6 +2761,21 @@ fn open_internal_with_checkpoint(
         )?;
         tx.commit()?;
         Ok(receipt)
+    }
+
+    #[cfg(not(feature = "product-pack-pins"))]
+    pub fn is_b3(&self) -> bool {
+        false
+    }
+
+    #[cfg(not(feature = "product-pack-pins"))]
+    pub fn read_b3_evaluation(
+        &self,
+        _session: &str,
+        _order: &str,
+        _key: &str,
+    ) -> Result<EvaluationRead, ProductError> {
+        Err(ProductError::ContractMismatch)
     }
 
     pub fn is_legacy_product(&self) -> bool {
@@ -6266,6 +6290,16 @@ fn scoped_order_in(
     order_id: &str,
     capability: ProductCapability,
 ) -> Result<ScopedOrderView, ProductError> {
+    scoped_order_with_verifier(tx, principal, order_id, capability, verified_order_state_in)
+}
+
+fn scoped_order_with_verifier(
+    tx: &rusqlite::Transaction<'_>,
+    principal: &ProductPrincipal,
+    order_id: &str,
+    capability: ProductCapability,
+    verify: impl FnOnce(&rusqlite::Transaction<'_>, &str) -> Result<(i64, u32, String), ProductError>,
+) -> Result<ScopedOrderView, ProductError> {
     if !capability.allowed_for_role(&principal.role) {
         return Err(ProductError::Invariant("role does not permit capability"));
     }
@@ -6324,7 +6358,7 @@ fn scoped_order_in(
             "order admission receipt unavailable",
         ));
     }
-    let (last_sequence, current_lifecycle, state) = verified_order_state_in(tx, order_id)?;
+    let (last_sequence, current_lifecycle, state) = verify(tx, order_id)?;
     if i64::from(current_lifecycle) + 1 != lifecycle || last_sequence < admission_sequence {
         return Err(ProductError::Invariant(
             "order lifecycle verification failed",

@@ -14,6 +14,7 @@ use std::sync::Arc;
 
 pub struct ProductHttpState {
     pub(crate) legacy_product: bool,
+    pub(crate) b3_evaluations: bool,
     pub store: tokio::sync::Mutex<ProductStore>,
     pub projection: tokio::sync::Mutex<foundry_line::product::ProductProjection>,
     /// Same frozen-pack host algorithm backed by a separate ProductStore
@@ -26,6 +27,7 @@ impl ProductHttpState {
     pub fn new(store: ProductStore) -> Arc<Self> {
         Arc::new(Self {
             legacy_product: store.is_legacy_product(),
+            b3_evaluations: store.is_b3(),
             store: tokio::sync::Mutex::new(store),
             projection: tokio::sync::Mutex::new(foundry_line::product::ProductProjection::default()),
             review_host: tokio::sync::Mutex::new(None),
@@ -35,6 +37,7 @@ impl ProductHttpState {
     pub fn with_review_host(store: ProductStore, host: foundry_line::PackReviewHost) -> Arc<Self> {
         Arc::new(Self {
             legacy_product: store.is_legacy_product(),
+            b3_evaluations: store.is_b3(),
             store: tokio::sync::Mutex::new(store),
             projection: tokio::sync::Mutex::new(foundry_line::product::ProductProjection::default()),
             review_host: tokio::sync::Mutex::new(Some(host)),

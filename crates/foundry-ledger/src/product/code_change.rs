@@ -277,7 +277,7 @@ fn selected(tx: &Transaction<'_>, r: &TaskReceipt) -> Result<(), ProductError> {
     Ok(())
 }
 
-fn load_task(
+fn task_evidence(
     tx: &Transaction<'_>,
     order: &str,
 ) -> Result<(TaskReceipt, CodeChangeTask), ProductError> {
@@ -305,6 +305,22 @@ fn load_task(
     {
         return Err(denied());
     }
+    Ok((r, t))
+}
+
+pub(in crate::product) fn evaluation_task(
+    tx: &Transaction<'_>,
+    order: &str,
+) -> Result<(TaskReceipt, bool), ProductError> {
+    let (receipt, task) = task_evidence(tx, order)?;
+    Ok((receipt, task.kind == "code-change-v2"))
+}
+
+fn load_task(
+    tx: &Transaction<'_>,
+    order: &str,
+) -> Result<(TaskReceipt, CodeChangeTask), ProductError> {
+    let (r, t) = task_evidence(tx, order)?;
     let owner = ProductPrincipal {
         actor_id: r.actor.clone(),
         role: "owner".into(),
@@ -439,7 +455,7 @@ impl ProductStore {
     }
 }
 
-#[derive(Debug, Serialize, PartialEq, Eq)]
+#[derive(Debug, Serialize, PartialEq, Eq, Clone)]
 pub struct ProducerStatus {
     pub order_id: String,
     pub lifecycle: i64,
@@ -662,6 +678,9 @@ impl ProductStore {
             let (r, t) = load_task(&tx, order)?;
             b3::verify_pinned(&tx, &r, key, t.kind == "code-change-v2")?;
             model::require_consumed(&tx, order, key)?;
+            if status.state == "collected" {
+                b3::evaluation::snapshot(&tx, order, key)?;
+            }
         }
         Ok(status)
     }
@@ -732,6 +751,11 @@ impl ProductStore {
                 [order],
             )?;
             event(&tx, order, "collected", now)?;
+            let collection_intent = if self.b3_custody.is_some() {
+                b3::evaluation::collection_intent(&tx, &r, &p, self.product_registry.as_ref())?
+            } else {
+                serde_json::to_string(&p).map_err(|_| denied())?
+            };
             commit_review::append_execution_transition(
                 &tx,
                 order,
@@ -739,11 +763,18 @@ impl ProductStore {
                 OrderEvent::DieSucceeded { attempt: 1 },
                 "code-change-collected",
                 &format!("Service/{}", service.service_id),
-                &serde_json::to_string(&p).map_err(|_| denied())?,
+                &collection_intent,
                 now,
             )?;
         } else if p.state != "collected" {
             return Err(denied());
+        }
+        if self.b3_custody.is_some() {
+            if p.state == "sealed" {
+                b3::evaluation::insert(&tx, order, key)?;
+            } else {
+                b3::evaluation::snapshot(&tx, order, key)?;
+            }
         }
         let recorded: String = tx.query_row(
             "SELECT at FROM product_producer_events_v1 WHERE order_id=?1 AND state='collected'",
@@ -850,6 +881,13 @@ pub(super) fn collected(
     order: &str,
 ) -> Result<(TaskReceipt, ProducerStatus), ProductError> {
     let (r, _) = load_task(tx, order)?;
+    Ok((r, collected_producer(tx, order)?))
+}
+
+pub(in crate::product) fn collected_producer(
+    tx: &Transaction<'_>,
+    order: &str,
+) -> Result<ProducerStatus, ProductError> {
     let p=tx.query_row("SELECT p.order_id,t.lifecycle,p.operation_key,p.state,p.worker,p.epoch,p.fence,p.deadline,p.result_commit,p.artifact_sha256,p.artifact
         FROM product_producers_v1 p JOIN product_code_tasks_v1 t USING(order_id)
         JOIN product_producer_events_v1 e ON e.order_id=p.order_id AND e.state='collected'
@@ -863,7 +901,7 @@ pub(super) fn collected(
     if p.0.artifact_sha256 != Some(sha(&p.1)) {
         return Err(denied());
     }
-    Ok((r, p.0))
+    Ok(p.0)
 }
 
 impl ProductStore {
@@ -992,6 +1030,9 @@ impl ProductStore {
         let tx = self.conn.unchecked_transaction()?;
         let p = status_in(&tx, service, order, key, self.clock.now())?;
         let (_, current) = collected(&tx, order)?;
+        if self.b3_custody.is_some() {
+            b3::evaluation::snapshot(&tx, order, key)?;
+        }
         if current != p {
             return Err(denied());
         }

@@ -49,6 +49,11 @@ pub fn router(state: Arc<ServeState>) -> Router {
 /// database contract; no StandaloneV1 identity or approval state is mounted.
 pub fn product_router(state: Arc<crate::auth_http::ProductHttpState>) -> Router {
     let guard_state = state.clone();
+    let evaluations = if state.b3_evaluations {
+        crate::legacy_b3::evaluation_router(state.clone())
+    } else {
+        Router::new()
+    };
     let reads = if state.legacy_product {
         crate::legacy_b3::router(state.clone())
     } else {
@@ -66,6 +71,7 @@ pub fn product_router(state: Arc<crate::auth_http::ProductHttpState>) -> Router 
             guard_state,
             require_product_scope,
         ))
+        .merge(evaluations)
 }
 
 async fn require_product_scope(

@@ -30,7 +30,7 @@ pub(in crate::product) const MODEL_SCHEMA: &str = "CREATE TABLE IF NOT EXISTS pr
             UNIQUE(grant_id,request_id));";
 
 impl ModelGrant {
-    fn hold(&self) -> Result<i64, ProductError> {
+    pub(in crate::product) fn hold(&self) -> Result<i64, ProductError> {
         let charge = u64::from(self.max_input_tokens) * u64::from(self.input_microusd_per_token);
         let output = u64::from(self.max_output_tokens) * u64::from(self.output_microusd_per_token);
         charge
@@ -228,7 +228,7 @@ pub(super) fn require_consumed(
     Ok(())
 }
 
-fn accounting(
+pub(in crate::product) fn accounting(
     tx: &Transaction<'_>,
     grant: &ModelGrant,
     run: &str,

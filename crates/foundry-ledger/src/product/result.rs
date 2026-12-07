@@ -1344,12 +1344,30 @@ impl ProductStore {
             false,
         )
         .map_err(|_| ProductResultError::Unauthorized)?;
+        let info = Self::read_scoped_result_in(
+            &tx,
+            &scoped,
+            order_id,
+            result_id,
+            self.artifact_root_handle.as_deref(),
+        )?;
+        tx.commit().map_err(|_| ProductResultError::Storage)?;
+        Ok(info)
+    }
+
+    pub(super) fn read_scoped_result_in(
+        tx: &Transaction<'_>,
+        scoped: &ScopedOrderView,
+        order_id: &str,
+        result_id: &str,
+        root: Option<&std::fs::File>,
+    ) -> Result<ProductResultInfo, ProductResultError> {
         let row:Option<(String,String,String)>=tx.query_row("SELECT payload_json,receipt_json,host_result_digest FROM product_result_bindings_v1 WHERE result_id=?1 AND order_id=?2",params![result_id,order_id],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?))).optional().map_err(|_|ProductResultError::Storage)?;
         let Some((payload_json, _receipt, host_digest)) = row else {
             return Err(ProductResultError::Unauthorized);
         };
         let info = read_stored_result_in(
-            &tx,
+            tx,
             result_id,
             &host_digest,
             order_id,
@@ -1384,10 +1402,7 @@ impl ProductStore {
         // payload-bound artifact row and its confined bytes in this same
         // snapshot before returning metadata; row/byte mismatch is
         // CorruptEvidence (404), a missing artifact root is Storage (503).
-        let root = self
-            .artifact_root_handle
-            .as_deref()
-            .ok_or(ProductResultError::Storage)?;
+        let root = root.ok_or(ProductResultError::Storage)?;
         for artifact in &payload.artifacts {
             let row: Option<(String, String, String, String, String, i64, String, String, String)> =
                 tx.query_row(
@@ -1442,7 +1457,6 @@ impl ProductStore {
             )
             .map_err(|_| ProductResultError::CorruptEvidence)?;
         }
-        tx.commit().map_err(|_| ProductResultError::Storage)?;
         Ok(info)
     }
 

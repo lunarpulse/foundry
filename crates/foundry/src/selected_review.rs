@@ -650,6 +650,13 @@ pub(super) fn producer(args: ProducerArgs) -> i32 {
                     .map_err(|_| ())?;
             }
             "collect" => {
+                // First B3 collection requires the selected pack. A collected run
+                // can replay from its receipt even if the pack is now unavailable.
+                if store.is_b3()
+                    && let Ok(config) = registry()
+                {
+                    store = store.with_product_registry(config);
+                }
                 store
                     .collect_code_change(&service, order, key)
                     .map_err(|_| ())?;

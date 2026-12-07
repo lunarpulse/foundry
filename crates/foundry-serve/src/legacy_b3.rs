@@ -1,5 +1,4 @@
-//! Legacy product GETs authorize against the inherited scope and session
-//! tables before reporting that this store has no B3 data.
+//! B3 GETs, including the opaque authorization responses on legacy stores.
 use crate::auth_http::{ProductHttpState, bearer_digest};
 use axum::{
     Json, Router,
@@ -18,6 +17,15 @@ pub(crate) fn router(state: Arc<ProductHttpState>) -> Router {
             get(evaluation),
         )
         .route("/b3/retrospective", get(retrospective))
+        .with_state(state)
+}
+
+pub(crate) fn evaluation_router(state: Arc<ProductHttpState>) -> Router {
+    Router::new()
+        .route(
+            "/b3/orders/{order}/runs/{operation}/evaluation",
+            get(read_evaluation),
+        )
         .with_state(state)
 }
 
@@ -65,17 +73,53 @@ async fn evaluation(
     uri: axum::http::Uri,
     body: axum::body::Bytes,
 ) -> Response {
-    if order.is_empty()
-        || order.len() > 256
-        || order.contains(['/', '\\'])
-        || order.chars().any(char::is_control)
-        || !key.strip_prefix("w3-").is_some_and(digest)
-        || uri.query().is_some()
-        || !body.is_empty()
-    {
+    if !valid_request(&order, &key, &uri) || !body.is_empty() {
         return error(StatusCode::BAD_REQUEST, "invalid_request");
     }
     unavailable(&state, headers, LegacyB3Read::Order(&order), false).await
+}
+
+fn valid_request(order: &str, key: &str, uri: &axum::http::Uri) -> bool {
+    !order.is_empty()
+        && order.len() <= 256
+        && !order.contains(['/', '\\'])
+        && !order.chars().any(char::is_control)
+        && key.strip_prefix("w3-").is_some_and(digest)
+        && uri.query().is_none()
+}
+
+async fn read_evaluation(
+    State(state): State<Arc<ProductHttpState>>,
+    headers: HeaderMap,
+    path: Result<Path<(String, String)>, axum::extract::rejection::PathRejection>,
+    uri: axum::http::Uri,
+    body: Result<axum::body::Bytes, axum::extract::rejection::BytesRejection>,
+) -> Response {
+    let Ok(Path((order, key))) = path else {
+        return error(StatusCode::BAD_REQUEST, "invalid_request");
+    };
+    if !valid_request(&order, &key, &uri) || !body.is_ok_and(|b| b.is_empty()) {
+        return error(StatusCode::BAD_REQUEST, "invalid_request");
+    }
+    use foundry_ledger::product::EvaluationRead;
+    let Some(session) = bearer_digest(&headers) else {
+        return error(StatusCode::UNAUTHORIZED, "unauthenticated");
+    };
+    match state
+        .store
+        .lock()
+        .await
+        .read_b3_evaluation(&session, &order, &key)
+    {
+        Ok(EvaluationRead::Record(value)) => {
+            ([(header::CACHE_CONTROL, "no-store")], Json(value)).into_response()
+        }
+        Ok(EvaluationRead::Unauthenticated) => error(StatusCode::UNAUTHORIZED, "unauthenticated"),
+        Ok(EvaluationRead::Unavailable) => error(StatusCode::NOT_FOUND, "unavailable"),
+        Ok(EvaluationRead::Uncollected) => error(StatusCode::CONFLICT, "evaluation_unavailable"),
+        Ok(EvaluationRead::InvalidEvidence) => error(StatusCode::CONFLICT, "invalid_evidence"),
+        Err(_) => error(StatusCode::SERVICE_UNAVAILABLE, "store_unavailable"),
+    }
 }
 
 #[derive(serde::Deserialize)]
