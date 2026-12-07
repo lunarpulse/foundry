@@ -15,15 +15,15 @@ fn require(condition: bool) -> Result<(), ProductError> {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-struct Cost {
-    call_count: i64,
-    delivered_count: i64,
-    known_microusd: i64,
-    held_microusd: i64,
-    uncertain_calls: i64,
+pub(super) struct Cost {
+    pub(super) call_count: i64,
+    pub(super) delivered_count: i64,
+    pub(super) known_microusd: i64,
+    pub(super) held_microusd: i64,
+    pub(super) uncertain_calls: i64,
 }
 
-fn cost(
+pub(super) fn cost(
     tx: &Transaction<'_>,
     task: &TaskReceipt,
     p: &ProducerStatus,
@@ -351,7 +351,10 @@ pub(in crate::product) fn snapshot(
 
 // Read only this authorized order's S1 rows. Recompute each row hash and
 // check the immutable per-order predecessor receipt across its lifecycle.
-fn scoped_state(tx: &Transaction<'_>, order: &str) -> Result<(i64, u32, String), ProductError> {
+pub(super) fn scoped_state(
+    tx: &Transaction<'_>,
+    order: &str,
+) -> Result<(i64, u32, String), ProductError> {
     let mut q=tx.prepare("SELECT l.seq,l.order_id,l.from_state,l.to_state,l.event,l.actor,l.intent,l.at,l.prev_hash,l.hash,l.event_json,
                t.expected_predecessor,t.lifecycle
         FROM ledger l LEFT JOIN product_transition_receipts_v1 t ON t.seq=l.seq AND t.order_id=l.order_id AND t.event_hash=l.hash
@@ -375,6 +378,19 @@ fn scoped_state(tx: &Transaction<'_>, order: &str) -> Result<(i64, u32, String),
         state = event.to_state;
     }
     Ok((seq, lifecycle.checked_sub(1).ok_or_else(invalid)?, state))
+}
+
+pub(super) fn inconsistent_uncollected(
+    tx: &Transaction<'_>,
+    order: &str,
+    key: &str,
+    lifecycle: i64,
+) -> Result<bool, ProductError> {
+    Ok(tx.query_row("SELECT EXISTS(SELECT 1 FROM product_run_evaluations_v1 WHERE order_id=?1 OR operation_key=?2)
+            OR EXISTS(SELECT 1 FROM product_transition_receipts_v1 WHERE order_id=?1 AND operation IN ('code-change-collected','code-change-review','human-approval'))
+            OR EXISTS(SELECT 1 FROM product_review_host_accept_v1 WHERE order_id=?1)
+            OR EXISTS(SELECT 1 FROM product_result_bindings_v1 WHERE order_id=?1)
+            OR NOT EXISTS(SELECT 1 FROM product_exec_budget_v1 WHERE order_id=?1 AND operation_key=?2 AND lifecycle=?3)",params![order,key,lifecycle],|r|r.get(0))?)
 }
 
 impl ProductStore {
@@ -426,11 +442,7 @@ impl ProductStore {
             return Ok(EvaluationRead::Unavailable);
         };
         if state != "collected" {
-            let has:bool=tx.query_row("SELECT EXISTS(SELECT 1 FROM product_run_evaluations_v1 WHERE order_id=?1 OR operation_key=?2)
-            OR EXISTS(SELECT 1 FROM product_transition_receipts_v1 WHERE order_id=?1 AND operation IN ('code-change-collected','code-change-review','human-approval'))
-            OR EXISTS(SELECT 1 FROM product_review_host_accept_v1 WHERE order_id=?1)
-            OR EXISTS(SELECT 1 FROM product_result_bindings_v1 WHERE order_id=?1)
-            OR NOT EXISTS(SELECT 1 FROM product_exec_budget_v1 WHERE order_id=?1 AND operation_key=?2 AND lifecycle=?3)",params![order,key,scope.lifecycle],|r|r.get(0))?;
+            let has = inconsistent_uncollected(&tx, order, key, scope.lifecycle)?;
             return Ok(if has {
                 EvaluationRead::InvalidEvidence
             } else {
@@ -467,7 +479,7 @@ struct Projection {
     approval_receipt_sha256: Option<String>,
 }
 
-fn project(
+pub(super) fn project(
     tx: &Transaction<'_>,
     scope: &ScopedOrderView,
     key: &str,

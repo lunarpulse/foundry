@@ -1,6 +1,7 @@
 //! Explicit, existing-only B3 handles. The private identity file binds restarts
 //! to the directory and database allocated at exclusive creation.
 pub(super) mod evaluation;
+mod retrospective;
 
 use super::*;
 use rusqlite::{OpenFlags, Transaction};

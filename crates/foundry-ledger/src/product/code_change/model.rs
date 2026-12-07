@@ -215,7 +215,7 @@ impl ProductStore {
     }
 }
 
-pub(super) fn require_consumed(
+pub(in crate::product) fn require_consumed(
     tx: &Transaction<'_>,
     order: &str,
     operation: &str,

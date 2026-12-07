@@ -225,6 +225,29 @@ pub enum EvaluationRead {
     InvalidEvidence,
 }
 
+/// The retrospective route receives only this existing-file read capability.
+pub trait RetrospectiveReader: Send + Sync {
+    fn report(
+        &self,
+        session: &str,
+        source: &str,
+        repository: &str,
+        from: DateTime<Utc>,
+        to: DateTime<Utc>,
+        pack: Option<&str>,
+    ) -> Result<Vec<u8>, RetrospectiveError>;
+}
+
+#[derive(Debug)]
+pub enum RetrospectiveError {
+    Unauthenticated,
+    Unavailable,
+    InvalidRequest,
+    Limit,
+    InvalidEvidence,
+    Store,
+}
+
 #[derive(Debug, Error)]
 pub enum ProductError {
     #[error("product store contract mismatch")]
@@ -2761,6 +2784,11 @@ fn open_internal_with_checkpoint(
         )?;
         tx.commit()?;
         Ok(receipt)
+    }
+
+    #[cfg(not(feature = "product-pack-pins"))]
+    pub fn retrospective_reader(&self) -> Option<std::sync::Arc<dyn RetrospectiveReader>> {
+        None
     }
 
     #[cfg(not(feature = "product-pack-pins"))]
@@ -6300,6 +6328,27 @@ fn scoped_order_with_verifier(
     capability: ProductCapability,
     verify: impl FnOnce(&rusqlite::Transaction<'_>, &str) -> Result<(i64, u32, String), ProductError>,
 ) -> Result<ScopedOrderView, ProductError> {
+    order_scope_binding(tx, principal, order_id, capability)?.verify(tx, verify)
+}
+
+// Admission and current authority can be checked without replaying later receipts.
+struct OrderScopeBinding {
+    order_id: String,
+    lifecycle: i64,
+    source_instance_id: String,
+    repository_key: String,
+    admission_sequence: i64,
+    source_revision: i64,
+    scope_revision: i64,
+    grant_revision: i64,
+}
+
+fn order_scope_binding(
+    tx: &rusqlite::Transaction<'_>,
+    principal: &ProductPrincipal,
+    order_id: &str,
+    capability: ProductCapability,
+) -> Result<OrderScopeBinding, ProductError> {
     if !capability.allowed_for_role(&principal.role) {
         return Err(ProductError::Invariant("role does not permit capability"));
     }
@@ -6358,16 +6407,9 @@ fn scoped_order_with_verifier(
             "order admission receipt unavailable",
         ));
     }
-    let (last_sequence, current_lifecycle, state) = verify(tx, order_id)?;
-    if i64::from(current_lifecycle) + 1 != lifecycle || last_sequence < admission_sequence {
-        return Err(ProductError::Invariant(
-            "order lifecycle verification failed",
-        ));
-    }
-    Ok(ScopedOrderView {
+    Ok(OrderScopeBinding {
         order_id: order_id.into(),
         lifecycle,
-        state,
         source_instance_id,
         repository_key,
         admission_sequence,
@@ -6375,6 +6417,37 @@ fn scoped_order_with_verifier(
         scope_revision,
         grant_revision,
     })
+}
+
+impl OrderScopeBinding {
+    fn verify(
+        self,
+        tx: &rusqlite::Transaction<'_>,
+        verifier: impl FnOnce(
+            &rusqlite::Transaction<'_>,
+            &str,
+        ) -> Result<(i64, u32, String), ProductError>,
+    ) -> Result<ScopedOrderView, ProductError> {
+        let (last_sequence, current_lifecycle, state) = verifier(tx, &self.order_id)?;
+        if i64::from(current_lifecycle) + 1 != self.lifecycle
+            || last_sequence < self.admission_sequence
+        {
+            return Err(ProductError::Invariant(
+                "order lifecycle verification failed",
+            ));
+        }
+        Ok(ScopedOrderView {
+            order_id: self.order_id,
+            lifecycle: self.lifecycle,
+            state,
+            source_instance_id: self.source_instance_id,
+            repository_key: self.repository_key,
+            admission_sequence: self.admission_sequence,
+            source_revision: self.source_revision,
+            scope_revision: self.scope_revision,
+            grant_revision: self.grant_revision,
+        })
+    }
 }
 
 fn scope_enforced_in(tx: &rusqlite::Transaction<'_>) -> Result<bool, ProductError> {

@@ -7,7 +7,10 @@ use axum::{
     response::{IntoResponse, Response},
     routing::get,
 };
-use foundry_ledger::{ProductError, product::LegacyB3Read};
+use foundry_ledger::{
+    ProductError,
+    product::{LegacyB3Read, RetrospectiveError, RetrospectiveReader},
+};
 use std::sync::Arc;
 
 pub(crate) fn router(state: Arc<ProductHttpState>) -> Router {
@@ -153,13 +156,28 @@ async fn retrospective(
     uri: axum::http::Uri,
     body: axum::body::Bytes,
 ) -> Response {
-    let Ok(Query(q)) = Query::<Filters>::try_from_uri(&uri) else {
+    let Some((q, from, to)) = filters(&uri, body.is_empty()) else {
         return error(StatusCode::BAD_REQUEST, "invalid_request");
+    };
+    unavailable(
+        &state,
+        headers,
+        LegacyB3Read::Repository(&q.source_instance_id, &q.repository_key),
+        to - from > chrono::Duration::days(31),
+    )
+    .await
+}
+
+type Bounds = chrono::DateTime<chrono::Utc>;
+
+fn filters(uri: &axum::http::Uri, empty: bool) -> Option<(Filters, Bounds, Bounds)> {
+    let Ok(Query(q)) = Query::<Filters>::try_from_uri(uri) else {
+        return None;
     };
     let Some((from, to)) = utc(&q.from).zip(utc(&q.to)) else {
-        return error(StatusCode::BAD_REQUEST, "invalid_request");
+        return None;
     };
-    if !body.is_empty()
+    if !empty
         || q.query_id != "run_outcomes_cost_v1"
         || q.source_instance_id.is_empty()
         || q.source_instance_id.len() > 256
@@ -168,13 +186,84 @@ async fn retrospective(
         || q.pack_digest.as_deref().is_some_and(|v| !digest(v))
         || to <= from
     {
+        return None;
+    }
+    Some((q, from.to_utc(), to.to_utc()))
+}
+
+pub(crate) fn retrospective_router(reader: Arc<dyn RetrospectiveReader>) -> Router {
+    Router::new()
+        .route("/b3/retrospective", get(read_retrospective))
+        .with_state(reader)
+}
+
+// Query's form decoder replaces malformed UTF-8. Reject malformed escapes
+// before decoding so they cannot alias a valid scoped source identifier.
+fn valid_query_encoding(query: &str) -> bool {
+    let mut decoded = Vec::with_capacity(query.len());
+    let mut bytes = query.bytes();
+    while let Some(byte) = bytes.next() {
+        if byte == b'%' {
+            let mut digit = || char::from(bytes.next()?).to_digit(16);
+            let Some((hi, lo)) = digit().zip(digit()) else {
+                return false;
+            };
+            decoded.push((hi * 16 + lo) as u8);
+        } else {
+            decoded.push(byte);
+        }
+    }
+    std::str::from_utf8(&decoded).is_ok()
+}
+
+async fn read_retrospective(
+    State(reader): State<Arc<dyn RetrospectiveReader>>,
+    headers: HeaderMap,
+    uri: axum::http::Uri,
+    body: Result<axum::body::Bytes, axum::extract::rejection::BytesRejection>,
+) -> Response {
+    if !uri.query().is_some_and(valid_query_encoding) {
         return error(StatusCode::BAD_REQUEST, "invalid_request");
     }
-    unavailable(
-        &state,
-        headers,
-        LegacyB3Read::Repository(&q.source_instance_id, &q.repository_key),
-        to - from > chrono::Duration::days(31),
-    )
-    .await
+    let Some((q, from, to)) = filters(&uri, body.is_ok_and(|b| b.is_empty())) else {
+        return error(StatusCode::BAD_REQUEST, "invalid_request");
+    };
+    let Some(session) = bearer_digest(&headers) else {
+        return error(StatusCode::UNAUTHORIZED, "unauthenticated");
+    };
+    let result = tokio::task::spawn_blocking(move || {
+        reader.report(
+            &session,
+            &q.source_instance_id,
+            &q.repository_key,
+            from,
+            to,
+            q.pack_digest.as_deref(),
+        )
+    })
+    .await;
+    match result {
+        Ok(Ok(bytes)) => (
+            [
+                (header::CACHE_CONTROL, "no-store"),
+                (header::CONTENT_TYPE, "application/json"),
+            ],
+            bytes,
+        )
+            .into_response(),
+        Ok(Err(RetrospectiveError::Unauthenticated)) => {
+            error(StatusCode::UNAUTHORIZED, "unauthenticated")
+        }
+        Ok(Err(RetrospectiveError::Unavailable)) => error(StatusCode::NOT_FOUND, "unavailable"),
+        Ok(Err(RetrospectiveError::InvalidRequest)) => {
+            error(StatusCode::BAD_REQUEST, "invalid_request")
+        }
+        Ok(Err(RetrospectiveError::Limit)) => {
+            error(StatusCode::UNPROCESSABLE_ENTITY, "query_limit")
+        }
+        Ok(Err(RetrospectiveError::InvalidEvidence)) => {
+            error(StatusCode::CONFLICT, "invalid_evidence")
+        }
+        _ => error(StatusCode::SERVICE_UNAVAILABLE, "store_unavailable"),
+    }
 }

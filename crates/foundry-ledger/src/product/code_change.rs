@@ -470,7 +470,7 @@ pub struct ProducerStatus {
 }
 
 impl ProducerStatus {
-    fn from_row(r: &rusqlite::Row<'_>) -> rusqlite::Result<Self> {
+    pub(in crate::product) fn from_row(r: &rusqlite::Row<'_>) -> rusqlite::Result<Self> {
         Ok(Self {
             order_id: r.get(0)?,
             lifecycle: r.get(1)?,
