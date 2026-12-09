@@ -1,0 +1,99 @@
+warning: function `nothing` is never used
+ --> crates/foundry-furnace/src/lib.rs:2:4
+  |
+2 | fn nothing() {}
+  |    ^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `foundry-furnace` (lib) generated 1 warning
+warning: unused import: `CostFields`
+  --> crates/foundry-watch/src/benchmark.rs:22:37
+   |
+22 | use crate::corpus::{CorpusManifest, CostFields};
+   |                                     ^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `foundry_domain::OrderState`
+  --> crates/foundry-watch/src/corpus_emit.rs:15:5
+   |
+15 | use foundry_domain::OrderState;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `Sha256`
+   --> crates/foundry-watch/src/dry_die.rs:101:28
+    |
+101 |         use sha2::{Digest, Sha256};
+    |                            ^^^^^^
+
+warning: unused import: `Sha256`
+   --> crates/foundry-watch/src/dry_die.rs:145:24
+    |
+145 |     use sha2::{Digest, Sha256};
+    |                        ^^^^^^
+
+warning: unused import: `std::os::unix::ffi::OsStrExt`
+  --> crates/foundry-watch/src/gc.rs:58:9
+   |
+58 |     use std::os::unix::ffi::OsStrExt;
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `foundry-watch` (lib) generated 5 warnings (run `cargo fix --lib -p foundry-watch` to apply 4 suggestions)
+warning: unused imports: `IdentityError` and `Role`
+  --> crates/foundry-serve/src/scope.rs:16:54
+   |
+16 | use crate::identity::{AuthenticatedUser, Capability, IdentityError, Role};
+   |                                                      ^^^^^^^^^^^^^  ^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `foundry-serve` (lib) generated 1 warning (run `cargo fix --lib -p foundry-serve` to apply 1 suggestion)
+warning: unused import: `foundry_domain::order as _`
+ --> crates/foundry-blueprint/src/lib.rs:3:5
+  |
+3 | use foundry_domain::order as _; // reserve: line→Order factory comes in T7
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `foundry-blueprint` (lib) generated 1 warning (run `cargo fix --lib -p foundry-blueprint` to apply 1 suggestion)
+warning: constant `SERVICE` is never used
+ --> crates/foundry/tests/support/w2_fixture.rs:2:7
+  |
+2 | const SERVICE: &str = "b2-w1-service";
+  |       ^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated items `new`, `with_lens`, and `persist` are never used
+   --> crates/foundry/tests/support/w2_fixture.rs:39:8
+    |
+ 38 | impl Fixture {
+    | ------------ associated items in this implementation
+ 39 |     fn new() -> Self {
+    |        ^^^
+...
+ 42 |     fn with_lens(lens: Option<&str>) -> Self {
+    |        ^^^^^^^^^
+...
+192 |     fn persist(&self, items: &[ProductDelivery]) {
+    |        ^^^^^^^
+
+warning: `foundry` (test "b3_budget") generated 2 warnings
+warning: method `persist` is never used
+   --> crates/foundry/tests/support/w2_fixture.rs:192:8
+    |
+ 38 | impl Fixture {
+    | ------------ method in this implementation
+...
+192 |     fn persist(&self, items: &[ProductDelivery]) {
+    |        ^^^^^^^
+
+warning: `foundry` (test "b3_evaluation") generated 2 warnings (1 duplicate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.54s
+  Executable tests/b3_budget.rs (target/debug/deps/b3_budget-874b2f1566ec6082)
+  Executable tests/b3_evaluation.rs (target/debug/deps/b3_evaluation-3d52673f5c40bea7)
+  Executable tests/b3_integrated.rs (target/debug/deps/b3_integrated-441690c85ad689b7)
+  Executable tests/b3_retrospective.rs (target/debug/deps/b3_retrospective-bb5c4aeb91390e93)
+  Executable tests/b3_storage.rs (target/debug/deps/b3_storage-43d2313b0946b233)

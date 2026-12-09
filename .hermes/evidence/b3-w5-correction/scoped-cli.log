@@ -1,0 +1,146 @@
+warning: function `nothing` is never used
+ --> crates/foundry-furnace/src/lib.rs:2:4
+  |
+2 | fn nothing() {}
+  |    ^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `foundry-furnace` (lib) generated 1 warning
+warning: unused import: `CostFields`
+  --> crates/foundry-watch/src/benchmark.rs:22:37
+   |
+22 | use crate::corpus::{CorpusManifest, CostFields};
+   |                                     ^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `foundry_domain::OrderState`
+  --> crates/foundry-watch/src/corpus_emit.rs:15:5
+   |
+15 | use foundry_domain::OrderState;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `Sha256`
+   --> crates/foundry-watch/src/dry_die.rs:101:28
+    |
+101 |         use sha2::{Digest, Sha256};
+    |                            ^^^^^^
+
+warning: unused import: `Sha256`
+   --> crates/foundry-watch/src/dry_die.rs:145:24
+    |
+145 |     use sha2::{Digest, Sha256};
+    |                        ^^^^^^
+
+warning: unused import: `std::os::unix::ffi::OsStrExt`
+  --> crates/foundry-watch/src/gc.rs:58:9
+   |
+58 |     use std::os::unix::ffi::OsStrExt;
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `foundry-watch` (lib) generated 5 warnings (run `cargo fix --lib -p foundry-watch` to apply 4 suggestions)
+warning: unused imports: `IdentityError` and `Role`
+  --> crates/foundry-serve/src/scope.rs:16:54
+   |
+16 | use crate::identity::{AuthenticatedUser, Capability, IdentityError, Role};
+   |                                                      ^^^^^^^^^^^^^  ^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `foundry-serve` (lib) generated 1 warning (run `cargo fix --lib -p foundry-serve` to apply 1 suggestion)
+warning: unused import: `foundry_domain::order as _`
+ --> crates/foundry-blueprint/src/lib.rs:3:5
+  |
+3 | use foundry_domain::order as _; // reserve: line→Order factory comes in T7
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `foundry-blueprint` (lib) generated 1 warning (run `cargo fix --lib -p foundry-blueprint` to apply 1 suggestion)
+warning: variable does not need to be mutable
+   --> crates/foundry/src/isolation/listener.rs:156:13
+    |
+156 |         let mut frame = json!({"request_id":id,"request":req});
+    |             ----^^^^^
+    |             |
+    |             help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> crates/foundry/src/isolation.rs:302:13
+    |
+302 |         let mut provider = "none".to_owned();
+    |             ----^^^^^^^^
+    |             |
+    |             help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> crates/foundry/src/isolation.rs:303:13
+    |
+303 |         let mut model = "none".to_owned();
+    |             ----^^^^^
+    |             |
+    |             help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> crates/foundry/src/isolation.rs:304:13
+    |
+304 |         let mut calls = 0;
+    |             ----^^^^^
+    |             |
+    |             help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> crates/foundry/src/isolation.rs:305:13
+    |
+305 |         let mut ceiling = 0;
+    |             ----^^^^^^^
+    |             |
+    |             help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> crates/foundry/src/isolation.rs:306:13
+    |
+306 |         let mut stage_limit = timeout;
+    |             ----^^^^^^^^^^^
+    |             |
+    |             help: remove this `mut`
+
+warning: unused variable: `store`
+    --> crates/foundry/src/main.rs:3018:9
+     |
+3018 |         store: &ProductStore,
+     |         ^^^^^ help: if this is intentional, prefix it with an underscore: `_store`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `request_key`
+    --> crates/foundry/src/main.rs:3022:9
+     |
+3022 |         request_key: &str,
+     |         ^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_request_key`
+
+warning: `foundry` (bin "foundry") generated 8 warnings (run `cargo fix --bin "foundry" -p foundry` to apply 8 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.84s
+     Running tests/b1_scope_cli.rs (target/debug/deps/b1_scope_cli-4bdb773d467becaf)
+
+running 1 test
+test real_scope_cli_and_loopback_product_server_enforce_two_user_source_isolation ... FAILED
+
+failures:
+
+---- real_scope_cli_and_loopback_product_server_enforce_two_user_source_isolation stdout ----
+
+thread 'real_scope_cli_and_loopback_product_server_enforce_two_user_source_isolation' (103) panicked at crates/foundry/tests/b1_scope_cli.rs:849:13:
+sandbox denied loopback bind (Operation not permitted (os error 1)); rerun with `CARGO_BUILD_JOBS=1 CARGO_INCREMENTAL=0 cargo test --locked --offline -p foundry --test b1_scope_cli`
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    real_scope_cli_and_loopback_product_server_enforce_two_user_source_isolation
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 10.03s
+
+error: test failed, to rerun pass `-p foundry --test b1_scope_cli`

@@ -2,6 +2,7 @@
 import importlib.util
 import io
 import json
+import os
 import pathlib
 import sqlite3
 import sys
@@ -17,6 +18,9 @@ config = {"policy": json.loads(policy), "audit_db": str(audit), "path": "/fixtur
 def observe(name):
     with (root / name).open("ab") as output:
         output.write(b"1\n")
+    if os.environ.get("B3_W5_OBSERVE") == "1":
+        with (root / (name + ".jsonl")).open("a") as output:
+            print(json.dumps(peer.identity), file=output)
 
 class Peer:
     def request(self, method, path, body, headers):
@@ -45,6 +49,8 @@ class ControllerFrame:
         frame = json.loads(wire[4:])
         assert len(wire) == 4 + int.from_bytes(wire[:4], "big")
         peer.attempt = frame["attempt"]
+        peer.identity = [frame["policy"]["grant_id"], frame["request"]["run"],
+                         frame["request_id"], peer.attempt]
         with sqlite3.connect(f"file:{root}/product.sqlite?mode=ro", uri=True) as db:
             assert db.execute("select state,actual from product_model_attempts_v2 where grant_id=? and run=? and request_id=? and attempt=?",
                               (frame["policy"]["grant_id"], frame["request"]["run"], frame["request_id"], peer.attempt)).fetchone() == ("uncertain", None)

@@ -1,0 +1,2 @@
+TMPDIR 0700
+fixture 0700
