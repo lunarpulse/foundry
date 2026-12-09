@@ -1,0 +1,22 @@
+id	level	status	evidence_path	principal_predicate
+LV01	W2-local-preparation	NOT-RUN	$A_E/LV01/store.json	Fresh private v5/1/1 store and scoped service reopen with the same identity and empty paid tables
+LV02	W2-local-preparation	NOT-RUN	$A_E/LV02/admission.json	Sealed exact-ID preflight, first acknowledged snapshot and original owner receipt match the approved disclosure
+LV03	W4-issuance-live-decision	NOT-RUN	$A_E/LV03/issuance.json	Single authenticated effective checkpoint and eligible mapping at claim and at method admission under the publication lock, campaign registry, inherited ticket, preflight and independent scoped zeros precede dispatch with one reader-counted PROVISION exec and one method transaction
+LV04	W4-issuance-live-decision	NOT-RUN	$A_E/LV04/execution.json	One dispatch CAS revalidated against the single effective checkpoint and one owner/service POST bind one consumed engine triple to the owned collected result with the inherited immutable body transferred by witnessed sendfile and independently matched at F under the ticket close gate
+LV05	W4-issuance-live-decision	NOT-RUN	$A_E/LV05/before-frame.jsonl	Each committed four-key hold and independently matched decode, deadline admission and journal commit precede the peer- and ticket-bound single provider release with ticket-locked admission for each TLS application fragment
+LV06	W4-issuance-live-decision	NOT-RUN	$A_E/LV06/settlement.jsonl	Validated units and independent audit, product, bridge-write and ACK observations join to one settlement and delivery
+LV07	W4-issuance-live-decision	NOT-RUN	$A_E/LV07/reopen.json	Fresh status CLI and independent accounting read reproduce J, raw U, C, S, T and available C-S-T
+LV08	W4-issuance-live-decision	NOT-RUN	$A_E/LV08/collection.json	Four owned phases bind the exact patch to atomic collection and one immutable evaluation across the PENDING acquisition and reader-admitting unlock
+LV09	W4-issuance-live-decision	NOT-RUN	$A_E/LV09/evaluation.before.json	Scoped passed verify/false and pending projection with 0/1 cohort; individually bracketed 401 and opaque 404
+LV10	W4-issuance-live-decision	NOT-RUN	$A_E/LV10/approval.receipt	Interactive-login witness and authenticated owner anchor bind completed approval and exact stored-receipt-plus-LF bytes
+LV11	W4-issuance-live-decision	NOT-RUN	$A_E/LV11/retro.after.json	Scoped pre/post cohort ratios, canonical input digests and actual money agree under one frozen window
+LV12	W4-issuance-live-decision	NOT-RUN	$A_E/LV12/comparisons.json	Isolated restart and individual receipt/GET replays give identical raw bytes and zero new effects
+LV13	W4-historical-comparison	NOT-RUN	$A_E/LV13/historical.json	Five historical four-key joins yield 12498 known microUSD, zero held and four deliveries
+DQ01	W5-deployment	NOT-RUN	$A_E/DQ01/identity.json	Current full image ID, ordered layers and OCI mapping match the sealed archive
+DQ02	W5-deployment	NOT-RUN	$A_E/DQ02/binaries.sha256	Four regular payloads match their seals in one owned container observed created throughout
+DQ03	W5-deployment	NOT-RUN	$A_E/DQ03/build-identity.json	Executed host controller identity at dispatch matches the clean B3 build and reopened executable
+DQ04	W5-deployment	NOT-RUN	$A_E/DQ04/release-chain.json	Original exact-filename checksum, custody and retained/staged/installed/image bytes agree
+DQ05	W5-deployment	NOT-RUN	$A_E/DQ05/provenance.json	Authenticated verifier and independently trusted publisher validate exact signed bytes and reject alteration
+DQ06	W5-deployment	NOT-RUN	$A_E/DQ06/contract.json	Approved policy projection, endpoint, counter, parser and dispatch metadata match offline controls and live frames
+DQ07	W5-deployment	NOT-RUN	$A_E/DQ07/compare.json	Both renders match the actual producer stage socket, child identity, effective argv and isolation settings
+DQ08	W5-limitations	NOT-RUN	$A_E/DQ08/limitations.json	Single-UID, historical audit mode and absent historical decision bindings retain their exact scope
