@@ -392,3 +392,834 @@ sha256	git_blob_sha1	bytes	lines	repository_path
 ````
 
 </details>
+
+## W2-1a-D1 · 2026-12-10 · Select the pinned provisioning example explicitly
+
+**Old (C:23)** The example uses a separate W2 tree/target and `cargo build --locked --offline -j 1 -p foundry --features product-pack-pins --example b4-provision`.
+
+**New (C:23)** The example uses a separate W2 tree/target and `cargo build --locked --offline -j 1 -p foundry --features product-pack-pins,b4-provision --example b4-provision`.
+
+**Rationale** Unfiltered package tests build examples. The separate required feature lets the existing regression lane compile its selected targets without a campaign registry pin. Selecting G1 requires the build-time pin.
+
+**Authority** Parent D1 under Discord 1580236605610921985 (“권고대로 a b”). Independent review pending under C:5. Affected rows: none. Invalidated observations: none. The preimage and its manifest are retained in commit d1595162c0ff1dde8b0389a3ec00e1635928d8dd.
+
+## W2-1b-a-A1 · 2026-12-10 · Pin the authorized POST description before allocation
+
+**Old** C:31,57–60,64 required a pinned POST digest, immutable read-only backing and an inherited description. W2-1a opened the private POST pathname for the G1 rehash. The descriptor table specified ticket 3 and acknowledgement 4.
+
+**New** C:31,57–60,64 add the body on fd 5 to the fixed child ABI. Custody seals the authorized bytes on a 0600 memfd before allocation and retains an O_RDONLY description. G1 verifies all four required seal bits, regular type, tmpfs, zero links, euid, mode, exact dev/inode, byte length up to 8192, actual seal mask and authorized SHA-256. It hashes with positional reads. The original private path retains its chain pin and G1 opens it only with O_PATH and O_NOFOLLOW. Registry operands and each ticket binding carry the required closed object `body_description = {dev,ino,len,seals}`. The independent reader must still prove open-description continuity through dispatch under C:60,66,436.
+
+**Rationale and authority** Host probe 8 measured immutable backing with the seal set on tmpfs. It also found that a writable open can succeed while writes return EPERM, so an open refusal would be the wrong body test. The O_RDONLY survivor realizes C:60 and leaves one description for G1, the independent reader's KCMP_FILE comparison and LV04. The parent specified A1 under Discord 1580236605610921985. Affected rows LV03, LV04 and their negative rehearsals. Invalidated B4 observations: none. Independent review under C:5 is pending.
+
+See W2-1b-a-A1-R1 below for the 2026-12-13 correction.
+
+## W2-1b-a-A2 · 2026-12-10 · Witness the private CLI view on tmpfs
+
+**Old** C:35 required custody to “seal the view against changes”. W2-1a accepted write/grow/shrink seals or a read-only mount. F requires a real regular pathname at M:669–687.
+
+**New** C:35 specifies the private 0700 directory, distinct pinned single-link owner file, exact mode 0400, tmpfs, custody read lease and G1's same-parent no-follow nonblocking write-open refusal with EACCES or EAGAIN. A successful write open refuses as `writable_view`. Any other write-open errno refuses as `view_write_errno`. The no-follow identity recheck precedes bearer use. Only custody opens the original session for bytes. Custody handles or ignores SIGIO and must retain and verify the lease across child use.
+
+**Rationale and authority** Host probes 2, 6 and 7 rule out the proposed unprivileged mount procedure. Probe 8 shows that a proc memfd operand is a magic link. Probes 9 and 9c establish a CLI-compatible regular-file operand, mode-based EACCES and a lease conflict returning EAGAIN. Together the pinned owner-only file, read lease and measured refusal realize G5 within the controlled custody lifetime. EACCES alone cannot attest a lease. The owner UID can chmod the inode. A lease can break, so custody must close admission on lease loss. G6 excludes single-UID exclusivity. Parent A2 under the same scope anchor. Affected rows LV01–04, LV10 and LV12 where private CLI operands are used. Invalidated B4 observations: none. Independent review pending.
+
+See W2-1b-a-A2-R1 below for the 2026-12-13 correction.
+
+## W2-1b-a-A3 · 2026-12-10 · Exercise the G1 predicates on real fixture backings
+
+**Old** The W2-1a serial example suite used ordinary worktree scratch files for journals and locks. It did not exercise the C:35 CLI view predicate or the C:60 inherited body.
+
+**New** The example exercises the memfd and session predicates with synthetic data. View tests look for a writable tmpfs in order at /run/user/<euid>, /dev/shm, TMPDIR and /tmp, create an owned 0700 test directory and remove it on exit. Absence fails the suite. The lease test ignores SIGIO during the lease. The fallback locations are fixture parents. All production ancestor and identity checks in C:35,50 still apply.
+
+**Rationale and authority** Parent A3 realizes the C:182–203 measurement distinction between a bounded fixture and a witnessed live row. A4 retains the W2-1a ticket protocol, campaign lock, CAS and compile-time selection under C:23,62–66. Affected fixture rehearsals for LV03–04. Invalidated B4 observations: none. Independent review pending. The W2-1a contract preimage is HEAD d1595162c0ff1dde8b0389a3ec00e1635928d8dd with the W2-1a-D1 amendment above applied at C:23.
+
+See W2-1b-a-A3-R1 below for the 2026-12-13 correction.
+
+## W2-1b-a-R1 · 2026-12-13 · Correction after amendment review R1
+
+**Authority and rationale.** Owner continuation 1581637348616048862 under 1580236605610921985 authorizes this correction. Independent amendment review R1 withheld acceptance. A1 and A2 require line-exact old and new text under C:5. LV07 depends on A2. A3 requires a confined tmpfs fixture and an accurate implementation record. The corrected entries await independent adjudication.
+
+**Changes.** This ledger adds one pointer to each original A1, A2 and A3 entry and the three sub-entries below. In `crates/foundry/examples/b4-provision.rs`, test-only `Scratch::view_tmpfs`, `fixture_parent`, `fixture_openat`, `ViewScratch` and its two session-view callers bind fixture selection, use and cleanup to verified directories. The W1 manifest refreshes the ledger member. The W2-1b-a report records the verification and outstanding host measurement.
+
+**Rows and observations.** A1 concerns LV03 and LV04 and their negative rehearsals. A2 concerns LV01, LV02, LV03, LV04, LV07, LV10 and LV12. A3 concerns the LV03 and LV04 fixture rehearsals. Invalidated B4 row observations: none. All 21 rows are NOT-RUN. The earlier 23-test result belongs to the pre-correction source. It supplies no confinement measurement for the corrected fixture.
+
+### W2-1b-a-A1-R1 · 2026-12-13 · Authorized POST description
+
+For A1 and A2, old text comes from `d1595162c0ff1dde8b0389a3ec00e1635928d8dd:docs/acceptance/b4/w1-contract.md`. New text comes from the working copy of the same file (SHA-256 `c5f438a78f7ef2ffc49fd9d9d6f407d0bfc435e89ff57dd618bdef04a0f2f4b9`). Each block contains one complete contract line. The original A1 rationale, authority and affected rehearsals apply. Invalidated B4 observations: none.
+
+**C:31 old**
+
+````text
+| G1 · bounded adapter | Inside custody only, `"$PROVISION" --root "$R" --db "$DB" --session-file "$OWNER_SESSION" --record "$TERMS"`. The separately built, hash-pinned example exposes only these four arguments. It performs the locked descriptor handoff below, checks B3 profile, configured I/D_ID and existing-only `ProductStore::open_b3(R,DB,ProductConfig{installation_id:I,database_id:D_ID})`, then reads the owned private regular bearer view with a 1024-byte bound and trims trailing CR/LF only. Require exactly 64 ASCII hex characters or refuse before hashing. Hash the accepted bytes unchanged inside G1. The example resolves the internal session digest and requires the accepted actor and original task receipt actor to match. Require a current Owner, original scope/lifecycle, identical raw U even if C agrees, six exact fields and max_attempts=1. Deny invalid/stale session, foreign allocation/store, changed terms, duplicate/unknown fields, service substitution or injected produce limits. B:646–765, CC:603–610, P:3589–3617, SR:561–575, M:669–686. |
+````
+
+**C:31 new**
+
+````text
+| G1 · bounded adapter | Inside custody only, `"$PROVISION" --root "$R" --db "$DB" --session-file "$OWNER_SESSION" --record "$TERMS"`. The separately built, hash-pinned example exposes only these four arguments. It inherits the locked ticket on fd 3, child acknowledgement channel on fd 4 and sealed authorized body description on fd 5. It performs the locked descriptor handoff below, checks B3 profile, configured I/D_ID and existing-only `ProductStore::open_b3(R,DB,ProductConfig{installation_id:I,database_id:D_ID})`, then reads the owned private regular bearer view with a 1024-byte bound and trims trailing CR/LF only. Require exactly 64 ASCII hex characters or refuse before hashing. Hash the accepted bytes unchanged inside G1. The example resolves the internal session digest and requires the accepted actor and original task receipt actor to match. Require a current Owner, original scope/lifecycle, identical raw U even if C agrees, six exact fields and max_attempts=1. Deny invalid/stale session, foreign allocation/store, changed terms, duplicate/unknown fields, service substitution or injected produce limits. B:646–765, CC:603–610, P:3589–3617, SR:561–575, M:669–686. |
+````
+
+**C:57 old**
+
+````text
+| On accepted terms, before allocation | `E/W3/registry.json`. One locked append-only stream of complete UTF-8 JSON records, one per LF, despite the filename. Each record binds its sequence, previous prefix SHA-256, byte length of that prefix and campaign identity. Hash the exact new prefix through its LF. | Append each authenticated record with its predecessor and complete mapping. Independently checkpoint the registry prefix and the single effective digest and mapping. Appending an off-branch record preserves the effective checkpoint. Pin PM, PD, acceptance hash, six-field terms-file SHA-256, authorized POST-body SHA-256, allocation index, grant/order/lifecycle, expected R/DB/I/D_ID, ticket directory and private Owner-session file identity (dev/inode/owner/mode; custody also pins its sealed CLI view). A session file identity is metadata. Retain previous entries and totals. |
+````
+
+**C:57 new**
+
+````text
+| On accepted terms, before allocation | `E/W3/registry.json`. One locked append-only stream of complete UTF-8 JSON records, one per LF, despite the filename. Each record binds its sequence, previous prefix SHA-256, byte length of that prefix and campaign identity. Hash the exact new prefix through its LF. | Append each authenticated record with its predecessor and complete mapping. Independently checkpoint the registry prefix and the single effective digest and mapping. Appending an off-branch record preserves the effective checkpoint. Pin PM, PD, acceptance hash, six-field terms-file SHA-256, authorized POST-body SHA-256, original private body path/chain and sealed body_description (dev, ino, len, seals), allocation index, grant/order/lifecycle, expected R/DB/I/D_ID, ticket directory and private Owner-session file identity (dev/inode/owner/mode; custody also pins its sealed CLI view). A session file identity is metadata. Retain previous entries and totals. |
+````
+
+**C:58 old**
+
+````text
+| W4 allocation and every transition | `E/W3/tickets/<index>.json`. Custody creates one exclusive single-link regular inode per named index in the pinned directory. Journal each CAS/outcome as an appended LF-terminated JSON record. Hash each exact durable prefix including LF, with sequence, predecessor digest, registry-entry digest, effective acceptance digest at claim, PD, terms and POST digests. | Only the next expected state can append. Ticket and registry checkpoints are append-only. Fsync each write and containing directory before handoff. Inspection identifies the precise committed prefix, including after a crash. |
+````
+
+**C:58 new**
+
+````text
+| W4 allocation and every transition | `E/W3/tickets/<index>.json`. Custody creates one exclusive single-link regular inode per named index in the pinned directory. Journal each CAS/outcome as an appended LF-terminated JSON record. Hash each exact durable prefix including LF, with sequence, predecessor digest, registry-entry digest, effective acceptance digest at claim, PD, terms and POST digests, and the exact registry body_description in the ticket binding. | Only the next expected state can append. Ticket and registry checkpoints are append-only. Fsync each write and containing directory before handoff. Inspection identifies the precise committed prefix, including after a crash. |
+````
+
+**C:60 old**
+
+````text
+All file SHA-256 domains use original octets, without JSON reserialization or digest fields that refer to the containing bytes. The terms digest covers the exact six-field TERMS file; B3's internal framed receipt digest is a separate comparison. The authorized POST digest covers exactly the retained body of the one specified POST at the pinned loopback origin, method, path and content type. It excludes authentication headers. Custody renders the accepted grant/terms and body into exclusive files, verifies every field against the accepted proposal and original receipt, compares broker policy, pins stable open identities and both hashes in the registry **before allocation**. Persist LV03/authorized-post.sha256 and the terms digest before allocation. The original body stays private and immutable. No later render is a dispatch operand. For LV04 the supervisor opens the authorized regular body read-only before allocation. Pin owner, mode, length, dev/inode and read-only backing for the entire run, excluding all writable aliases, mappings and backing-store mutation. The independent reader hashes through this open file description or a stable KCMP_FILE-identical alias and compares the accepted digest. The client inherits that description. An equal pathname or inode alone is insufficient.
+````
+
+**C:60 new**
+
+````text
+All file SHA-256 domains use original octets, without JSON reserialization or digest fields that refer to the containing bytes. The terms digest covers the exact six-field TERMS file; B3's internal framed receipt digest is a separate comparison. The authorized POST digest covers exactly the retained body of the one specified POST at the pinned loopback origin, method, path and content type. It excludes authentication headers. Custody renders the accepted grant/terms and body into exclusive files, verifies every field against the accepted proposal and original receipt, compares broker policy, pins stable open identities and both hashes in the registry **before allocation**. Persist LV03/authorized-post.sha256 and the terms digest before allocation. The original body stays private and immutable. No later render is a dispatch operand. Before allocation custody copies the exact authorized bytes into a memfd created with MFD_ALLOW_SEALING, sets mode 0600 and adds F_SEAL_SEAL|F_SEAL_WRITE|F_SEAL_GROW|F_SEAL_SHRINK. The supervisor retains one O_RDONLY description of that sealed inode and closes the creating writer. Require fstatfs tmpfs, regular type, nlink 0, owner equal to euid, exact mode 0600, and at most 8192 bytes. The preallocation operands record pins the actual dev, ino, byte length and complete F_GET_SEALS mask, and the ticket repeats them. Pin owner, mode, length, dev/inode and read-only backing for the entire run, excluding all writable aliases, mappings and backing-store mutation. The independent reader hashes through this open file description or a stable KCMP_FILE-identical alias and compares the accepted digest. G1 and the LV04 client inherit that description. G1 checks the original body path only by its pinned no-follow O_PATH metadata. An equal pathname or inode alone is insufficient.
+````
+
+**C:64 old**
+
+````text
+The uninterrupted custody invocation holds an exclusive open-file-description lock on the ticket. CAS `allocated → provisioning` under the campaign lock and the sole ticket holder's serialized gate. Its sole winner passes the **open locked ticket as an inherited descriptor** at a fixed descriptor number to just one exec of the pinned four-argument example. No ticket pathname, descriptor number or registry selection comes from argv. All other children close this descriptor on exec. The still-running custody CAS winner records its birth identity, designates the one child at spawn and verifies the child's kernel peer identity on a private per-child channel established after birth as specified in the independent handoff protocol below. The example requires that live winner's one-shot acknowledgement of this child, fd and ticket-prefix hash before the method call. Loss of either endpoint consumes the right. An independently opened inode or a new lock after a crash cannot recreate the handoff. The example compares fstat(dev,inode) to a no-follow open of the registry-pinned ticket path, checks the inherited open description owns the lock using the independent descriptor-identity and lock queries below, and requires the unique current state `provisioning`. Validate the registry prefix/anchor, R and DB identities, ticket PD/PM, TERMS digest, authorized POST digest and Owner-session identity. Rehash the pinned terms and POST. Resolve the current scoped actor from the private session and compare it to both acceptance and the original task actor. File identity alone cannot establish that equality. Recheck original receipt/order/lifecycle. Publication of any acceptance record and admission of the designated child into the method serialize on the same campaign lock. The supervisor takes that lock, re-resolves the effective digest and index eligibility, and requires an exact match to the claimed digest and mapping. Only then may it release the child into the method. It keeps the lock until the method commit or refusal is durable. A lost holder or uncertain outcome closes the consumed ticket to further admission. Refuse publication while the supervisor holds the lock. The unchanged B3 method has no acceptance operand. This ordering is a custody and registry requirement. Invoke `provision_b3_order` once on exact operands after release. If withdrawal wins before method admission, close the claimed ticket with zero method entries, new receipts and sends. The claim stays consumed. If the method commits first, retain the observed receipt and consumed slot. A withdrawal published afterwards, before dispatch, makes the dispatch CAS refuse under the superseded digest. Route the ticket to close with zero handoffs. Close and the child's outcome append also use the holder's one-at-a-time gate. Refuse any forward transition from closed; record a late observed outcome only as evidence. The example appends success `provisioned` or refusal/unknown and fsyncs the ticket **before exiting**. A competing open cannot obtain provisioning. Failure or crash while provisioning leaves a consumed/unknown right, even if a B3 receipt exists.
+````
+
+**C:64 new**
+
+````text
+The uninterrupted custody invocation holds an exclusive open-file-description lock on the ticket. CAS `allocated → provisioning` under the campaign lock and the sole ticket holder's serialized gate. Its sole winner passes the **open locked ticket as an inherited descriptor** at a fixed descriptor number to just one exec of the pinned four-argument example. No ticket pathname, descriptor number or registry selection comes from argv. All other children close this descriptor on exec. The still-running custody CAS winner records its birth identity, designates the one child at spawn and verifies the child's kernel peer identity on a private per-child channel established after birth as specified in the independent handoff protocol below. The example requires that live winner's one-shot acknowledgement of this child, fd and ticket-prefix hash before the method call. Loss of either endpoint consumes the right. An independently opened inode or a new lock after a crash cannot recreate the handoff. The example compares fstat(dev,inode) to a no-follow open of the registry-pinned ticket path, checks the inherited open description owns the lock using the independent descriptor-identity and lock queries below, and requires the unique current state `provisioning`. Validate the registry prefix/anchor, R and DB identities, ticket PD/PM, TERMS digest, authorized POST digest and Owner-session identity. Rehash the pinned terms file and pread the entire inherited fd 5 from offset zero, matching its registry/ticket identity, length, full seal mask and authorized POST SHA-256. Resolve the current scoped actor from the private session and compare it to both acceptance and the original task actor. File identity alone cannot establish that equality. Recheck original receipt/order/lifecycle. Publication of any acceptance record and admission of the designated child into the method serialize on the same campaign lock. The supervisor takes that lock, re-resolves the effective digest and index eligibility, and requires an exact match to the claimed digest and mapping. Only then may it release the child into the method. It keeps the lock until the method commit or refusal is durable. A lost holder or uncertain outcome closes the consumed ticket to further admission. Refuse publication while the supervisor holds the lock. The unchanged B3 method has no acceptance operand. This ordering is a custody and registry requirement. Invoke `provision_b3_order` once on exact operands after release. If withdrawal wins before method admission, close the claimed ticket with zero method entries, new receipts and sends. The claim stays consumed. If the method commits first, retain the observed receipt and consumed slot. A withdrawal published afterwards, before dispatch, makes the dispatch CAS refuse under the superseded digest. Route the ticket to close with zero handoffs. Close and the child's outcome append also use the holder's one-at-a-time gate. Refuse any forward transition from closed; record a late observed outcome only as evidence. The example appends success `provisioned` or refusal/unknown and fsyncs the ticket **before exiting**. A competing open cannot obtain provisioning. Failure or crash while provisioning leaves a consumed/unknown right, even if a B3 receipt exists.
+````
+
+### W2-1b-a-A2-R1 · 2026-12-13 · Private CLI view and LV07
+
+**Corrected affected rows.** LV01, LV02, LV03, LV04, LV07, LV10 and LV12. C:228 puts `--service-file "$SERVICE_FILE"` in `SA`. C:252-253 invokes LV07 status using `"${SA[@]}"`. In `scripts/b4/custody.py`, line 569 binds `--service-file $SERVICE_VIEW` in `SA`, and line 594 expands `*SA` in the status template. The fresh status CLI therefore consumes a private service view. The original A2 rationale and authority apply. Invalidated B4 observations: none.
+
+**C:35 old**
+
+````text
+| G5 · authenticated client | `custody.py` is the sole credential-bearing adapter. It alone reads the owner/custodian session, service, decision-token, password and key stores and performs every authenticated CLI and HTTP operation, including LV01 bootstrap/login, service configuration, LV02 intake/pack/task, G1 provisioning, LV04 POST, LV07 status, GET-E/GET-R, A2 and the approved replay. Its unchanged private F/PROVISION subprocesses are inside this boundary. Only custody opens original input stores. For a CLI that requires a regular file, custody presents the necessary bounded bytes through a private read-only memory-backed regular-file view under the pinned operand path for that invocation. Check type, owner, mode and identity of source and view, seal the view against changes, give it only to the designated child, then close it. Pin the Owner view through provisioning. Bootstrap/login stdin is private. Login/service/grant outputs go directly to exclusive private paths. Only the issued broker receives its key through the private handoff. No CLI session, credential descriptor, password, key, auth header or session digest reaches lane, observer or E. The human selector is available only at the owner terminal. |
+````
+
+**C:35 new**
+
+````text
+| G5 · authenticated client | `custody.py` is the sole credential-bearing adapter. It alone reads the owner/custodian session, service, decision-token, password and key stores and performs every authenticated CLI and HTTP operation, including LV01 bootstrap/login, service configuration, LV02 intake/pack/task, G1 provisioning, LV04 POST, LV07 status, GET-E/GET-R, A2 and the approved replay. Its unchanged private F/PROVISION subprocesses are inside this boundary. Only custody opens original input stores. For a CLI that requires a regular file, custody presents the necessary bounded bytes through a private read-only memory-backed regular-file view under the pinned operand path for that invocation. Custody pins separate source and view identities. Create an owned, single-link regular view in a private 0700 tmpfs directory under checked ancestors, close the writer, set mode 0400 and hold a read lease on a read-only fd through child use. Handle or ignore SIGIO before taking the lease and fail closed on loss of the lease. G1 checks its source by no-follow O_PATH metadata and opens only the distinct pinned view for bearer bytes. Its sealed_view predicate requires tmpfs by fstatfs, regular type, nlink 1, euid owner, exact mode 0400 and an O_WRONLY|O_NONBLOCK|O_CLOEXEC|O_NOFOLLOW openat of the same leaf through the same checked parent refused with EACCES or EAGAIN. Success refuses as writable_view and every other write-open errno refuses as view_write_errno. Recheck the leaf identity. Give the view only to the designated child and close it after use. The holder and reader must establish lease continuity independently. Same-UID chmod is within the G6 limitation. Pin the Owner view through provisioning. Bootstrap/login stdin is private. Login/service/grant outputs go directly to exclusive private paths. Only the issued broker receives its key through the private handoff. No CLI session, credential descriptor, password, key, auth header or session digest reaches lane, observer or E. The human selector is available only at the owner terminal. |
+````
+
+### W2-1b-a-A3-R1 · 2026-12-13 · Session-view fixture confinement
+
+See W2-1b-a-A3-R2 below for the corrected parent selection, cleanup and scope of the child-open rule.
+
+A3 changes no W1 contract line. C:5 prescribes the contents and independent review of a dated amendment. No contract clause expressly authorizes an implementation-only amendment. C:182-203 describe measurement obligations. Authority for the test change comes from Parent A3 and this owner continuation. A4 retains the ticket protocol, campaign lock, CAS and compile-time selection. Affected fixture rehearsals: LV03 and LV04. Invalidated B4 observations: none.
+
+**Old implementation.** The pre-correction example (SHA-256 `d85020cd9f395f08382af1b82192496f7b866bb9e5c03eceff624a13ff8c4d7d`) opened candidates before checking tmpfs, then created and inspected the child by pathname. Its view fixture used the ordinary `Scratch` destructor.
+
+```rust
+        fn view_tmpfs() -> Self {
+            use std::os::unix::fs::DirBuilderExt;
+            let candidates = [
+                Some(PathBuf::from(format!("/run/user/{}", uid()))),
+                Some(PathBuf::from("/dev/shm")),
+                std::env::var_os("TMPDIR").map(PathBuf::from),
+                Some(PathBuf::from("/tmp")),
+            ];
+            for base in candidates.into_iter().flatten() {
+                let Ok(parent) = File::open(&base) else {
+                    continue;
+                };
+                if !tmpfs(&parent) {
+                    continue;
+                }
+                let dir = base.join(format!("b4-view-{:016x}", OsRng.next_u64()));
+                if fs::DirBuilder::new().mode(0o700).create(&dir).is_ok() {
+                    let scratch = Self(dir);
+                    assert_eq!(fs::metadata(&scratch.0).unwrap().mode() & 0o7777, 0o700);
+                    return scratch;
+                }
+            }
+            panic!(
+                "session-view tests require a writable tmpfs in /run/user/<uid>, /dev/shm, TMPDIR or /tmp"
+            );
+        }
+```
+
+```rust
+    impl Drop for Scratch {
+        fn drop(&mut self) {
+            fs::remove_dir_all(&self.0).unwrap();
+        }
+    }
+```
+
+**Corrected implementation.** The only candidates are the effective user's runtime directory and `/dev/shm`, in that order. `fixture_parent` checks canonical spelling and mount metadata before open, rejects mount aliases and uses `openat2` with symlink traversal disabled throughout resolution. The opened inode must match the metadata lookup. The descriptor must identify tmpfs and satisfy the owner/mode rule (effective UID and no group/other access for the runtime directory, root ownership and the sticky bit for shared memory).
+
+```rust
+        fn view_tmpfs() -> ViewScratch {
+            let runtime = PathBuf::from(format!("/run/user/{}", uid()));
+            for (base, shared) in [(runtime.as_path(), false), (Path::new("/dev/shm"), true)] {
+                let Some(parent) = fixture_parent(base, shared) else {
+                    continue;
+                };
+                let name = CString::new(format!("b4-view-{:016x}", OsRng.next_u64())).unwrap();
+                if unsafe { libc::mkdirat(parent.as_raw_fd(), name.as_ptr(), 0o700) } != 0 {
+                    continue;
+                }
+                let dir = fixture_openat(parent.as_raw_fd(), &name, DIR_FLAGS, 0).unwrap();
+                let m = dir.metadata().unwrap();
+                assert_eq!((m.uid(), m.mode() & 0o7777), (uid(), 0o700));
+                return ViewScratch {
+                    parent,
+                    name,
+                    dir,
+                    identity: (m.dev(), m.ino()),
+                };
+            }
+            panic!(
+                "session-view tests require a permitted writable tmpfs at /run/user/<euid> or /dev/shm"
+            );
+        }
+```
+
+The view tests operate relative to the retained child descriptor. Child opens refuse symlinks and mount crossings. Cleanup checks the named child against its recorded device and inode before unlinking the two known fixture leaf names and again immediately before removing the directory through the retained parent. A failed identity check stops cleanup and fails the test.
+
+```rust
+        fn check_identity(&self) {
+            let current =
+                fixture_openat(self.parent.as_raw_fd(), &self.name, DIR_FLAGS, 0).unwrap();
+            let m = current.metadata().unwrap();
+            assert_eq!((m.dev(), m.ino()), self.identity, "view fixture replaced");
+        }
+```
+
+```rust
+    impl Drop for ViewScratch {
+        fn drop(&mut self) {
+            self.check_identity();
+            for leaf in [c"view", c"other"] {
+                if unsafe { libc::unlinkat(self.dir.as_raw_fd(), leaf.as_ptr(), 0) } != 0 {
+                    assert_eq!(
+                        io::Error::last_os_error().raw_os_error(),
+                        Some(libc::ENOENT)
+                    );
+                }
+            }
+            self.check_identity();
+            assert_eq!(
+                unsafe {
+                    libc::unlinkat(
+                        self.parent.as_raw_fd(),
+                        self.name.as_ptr(),
+                        libc::AT_REMOVEDIR,
+                    )
+                },
+                0
+            );
+        }
+    }
+```
+
+### W2-1b-a-A3-R2 · 2026-12-13 · Bind fixture selection and cleanup to directory descriptors
+
+See W2-1b-a-A3-R3 below for the exact-mount-point visibility rule and cleanup of the original name.
+
+**Scope and authority.** This task implements Parent A3 under owner continuation `1581637348616048862` (“do as suggested”), under `1580236605610921985` (“권고대로 a b”). The change concerns the synthetic LV03/LV04 session-view rehearsals in `crates/foundry/examples/b4-provision.rs`. Affected register rows and invalidated B4 observations are both **none**. R2 closed the absence of an express C:5 implementation-only clause as an authority qualification covered by Parent A3 and the continuation.
+
+**Binding sentence from R2.** “The correction must exclude protected targets and aliases before opening them, bind creation and cleanup to the verified directory identity, and retain the hard failure when no permitted writable tmpfs exists.”
+
+**Rationale and search rule.** The old `canonicalize` traversed symlinks. Its mount-table check preceded a separate absolute directory open, and the later inode comparison could detect a substitution only after that open. The two candidate spellings are fixed, first `/run/user/<euid>` and then `/dev/shm`. The search takes no directory from the environment. It consults its mount namespace before looking up either candidate. It selects a covering whole-tmpfs mount, excludes intervening or stacked mount points and rejects another entry on the same device whose filesystem root also presents the candidate directory.
+
+The first lookup acquires only a metadata descriptor for that mount point. `O_PATH|O_DIRECTORY` suffices for descriptor stat, descent and relative creation. `openat2` refuses symlink traversal. An empty-path `statx` must confirm mount-root attribute support, the mount-root bit, the table's mount ID and its device. `fstatfs` must identify tmpfs. Each remaining component opens relative to the preceding descriptor with symlinks and mount crossings forbidden. At the final descriptor, the runtime directory must belong to the effective UID and grant no group or other permissions. Shared memory must belong to UID 0 and have the sticky bit. The descriptor must identify tmpfs on the acquired mount. Its mount ID selects the entry in a fresh mount table, where its device, mount point and single presentation are checked again. A successful `mkdirat` on this same descriptor establishes writability. Exhaustion still panics with the required message in both tests.
+
+**Wording correction to A3-R1.** Replace “Child opens refuse symlinks and mount crossings.” with “Fixture helper opens relative to a directory descriptor refuse symlinks and mount crossings.” The production `sealed_view` write probe uses `openat` with `O_NOFOLLOW` and has no mount-crossing restriction.
+
+**Cleanup and residual limits.** After checking the original name against the retained child's device and inode, cleanup claims the name with `renameat2(RENAME_NOREPLACE)` under the retained parent. A collision fails before any leaf removal. The claimed name must match the retained child before removal of the two known leaves through the child descriptor. Cleanup checks the claimed name again immediately before `unlinkat(AT_REMOVEDIR)`. A failed claim or identity check stops further removal and fails the test. Claiming the entry moves cleanup away from the original name, so a subsequent replacement at the original name is outside the removal operation.
+
+A same-UID process can still replace the tombstone between the last identity check and removal. Linux takes a name for this operation. It removes only an empty directory and refuses a mount point. The permitted fixture parents are tmpfs filesystems that hold no protected path as an empty directory under the stated fixture layout. Mount-table checks describe presentations visible in this namespace at inspection time. A mount change during initial acquisition can cause a metadata-only descriptor for a different mount to be obtained and rejected. A later change to mount topology can add a presentation after the last check. The retained descriptors continue to identify the objects on which the fixture operates.
+
+**Exact Rust text.** The old blocks come from the preserved `b4-w2-amd-corr2-pre/b4-provision.rs` (SHA-256 `a1c8406c282bacc5539e0111c01e4718b72528e1fc17f47339b2062b0c0fbd5d`). The new blocks come from the working example (SHA-256 `bb5458d60b06024224598dce7432095b7401570165b859b5c51269e67845e23b`). The blocks include their source indentation and terminating LF.
+
+**Parent selection · Old**
+
+```rust
+    fn fixture_parent(base: &Path, shared: bool) -> Option<File> {
+        if base.canonicalize().ok()? != base {
+            return None;
+        }
+        let before = base.symlink_metadata().ok()?;
+        // A bind mount can have a canonical spelling. Locate the whole filesystem
+        // at its namespace mount and exclude other presentations of this directory.
+        let device = format!(
+            "{}:{}",
+            libc::major(before.dev()),
+            libc::minor(before.dev())
+        );
+        let info = fs::read_to_string("/proc/self/mountinfo").ok()?;
+        let mounts = info.lines().filter_map(|line| {
+            let mut fields = line.split_ascii_whitespace();
+            if fields.nth(2)? != device {
+                return None;
+            }
+            Some((fields.next()?, fields.next()?))
+        });
+        let relative = mounts.clone().find_map(|(root, point)| {
+            if root == "/" {
+                base.strip_prefix(point).ok()
+            } else {
+                None
+            }
+        })?;
+        let inside = Path::new("/").join(relative);
+        if mounts
+            .filter(|(root, point)| inside.starts_with(root) || base.starts_with(point))
+            .count()
+            != 1
+        {
+            return None;
+        }
+        let path = CString::new(base.as_os_str().as_encoded_bytes()).ok()?;
+        let parent = fixture_openat(libc::AT_FDCWD, &path, DIR_FLAGS, 0).ok()?;
+        let m = parent.metadata().ok()?;
+        let permitted = if shared {
+            m.uid() == 0 && m.mode() & libc::S_ISVTX != 0
+        } else {
+            m.uid() == uid() && m.mode() & 0o077 == 0
+        };
+        (permitted && (m.dev(), m.ino()) == (before.dev(), before.ino()) && tmpfs(&parent))
+            .then_some(parent)
+    }
+```
+
+**Parent selection · New**
+
+```rust
+    struct FixtureMount<'a> {
+        id: u64,
+        device: (u32, u32),
+        root: &'a Path,
+        point: &'a Path,
+        fs_type: &'a str,
+    }
+
+    fn fixture_mounts(info: &str) -> Option<Vec<FixtureMount<'_>>> {
+        info.lines()
+            .map(|line| {
+                let (mount, filesystem) = line.split_once(" - ")?;
+                let mut fields = mount.split_ascii_whitespace();
+                let id = fields.next()?.parse().ok()?;
+                let (major, minor) = fields.nth(1)?.split_once(':')?;
+                Some(FixtureMount {
+                    id,
+                    device: (major.parse().ok()?, minor.parse().ok()?),
+                    root: Path::new(fields.next()?),
+                    point: Path::new(fields.next()?),
+                    fs_type: filesystem.split_ascii_whitespace().next()?,
+                })
+            })
+            .collect()
+    }
+
+    impl FixtureMount<'_> {
+        fn permits(&self, base: &Path, mounts: &[FixtureMount<'_>]) -> bool {
+            let Ok(relative) = base.strip_prefix(self.point) else {
+                return false;
+            };
+            let inside = Path::new("/").join(relative);
+            self.root == Path::new("/")
+                && self.fs_type == "tmpfs"
+                && !mounts.iter().any(|other| {
+                    other.id != self.id
+                        && ((other.point.starts_with(self.point) && base.starts_with(other.point))
+                            || (other.device == self.device && inside.starts_with(other.root)))
+                })
+        }
+    }
+
+    fn fixture_statx(dir: &File) -> Option<libc::statx> {
+        let mut stat = unsafe { mem::zeroed() };
+        let rc = unsafe {
+            libc::statx(
+                dir.as_raw_fd(),
+                c"".as_ptr(),
+                libc::AT_EMPTY_PATH,
+                libc::STATX_BASIC_STATS | libc::STATX_MNT_ID,
+                &mut stat,
+            )
+        };
+        (rc == 0 && stat.stx_mask & libc::STATX_MNT_ID != 0).then_some(stat)
+    }
+
+    fn fixture_parent(base: &Path, shared: bool) -> Option<File> {
+        let info = fs::read_to_string("/proc/self/mountinfo").ok()?;
+        let mounts = fixture_mounts(&info)?;
+        let mount = mounts.iter().find(|m| m.permits(base, &mounts))?;
+        let path = CString::new(mount.point.as_os_str().as_encoded_bytes()).ok()?;
+        let flags = libc::O_PATH | libc::O_DIRECTORY;
+        let mut parent = fixture_openat(libc::AT_FDCWD, &path, flags, 0).ok()?;
+        let root = fixture_statx(&parent)?;
+        let attr = libc::STATX_ATTR_MOUNT_ROOT as u64;
+        if root.stx_attributes_mask & root.stx_attributes & attr == 0
+            || root.stx_mnt_id != mount.id
+            || (root.stx_dev_major, root.stx_dev_minor) != mount.device
+            || !tmpfs(&parent)
+        {
+            return None;
+        }
+        for component in base.strip_prefix(mount.point).ok()?.iter() {
+            let name = CString::new(component.as_encoded_bytes()).ok()?;
+            parent = fixture_openat(parent.as_raw_fd(), &name, flags, 0).ok()?;
+        }
+
+        let stat = fixture_statx(&parent)?;
+        let m = parent.metadata().ok()?;
+        let permitted = if shared {
+            m.uid() == 0 && m.mode() & libc::S_ISVTX != 0
+        } else {
+            m.uid() == uid() && m.mode() & 0o077 == 0
+        };
+        if !permitted || !tmpfs(&parent) || stat.stx_mnt_id != root.stx_mnt_id {
+            return None;
+        }
+        // Recheck presentations by the retained descriptor's mount ID before mkdirat.
+        let info = fs::read_to_string("/proc/self/mountinfo").ok()?;
+        let mounts = fixture_mounts(&info)?;
+        let current = mounts.iter().find(|m| m.id == stat.stx_mnt_id)?;
+        (current.device == (stat.stx_dev_major, stat.stx_dev_minor)
+            && current.point == mount.point
+            && current.permits(base, &mounts))
+        .then_some(parent)
+    }
+```
+
+**ViewScratch::check_identity · Old**
+
+```rust
+        fn check_identity(&self) {
+            let current =
+                fixture_openat(self.parent.as_raw_fd(), &self.name, DIR_FLAGS, 0).unwrap();
+            let m = current.metadata().unwrap();
+            assert_eq!((m.dev(), m.ino()), self.identity, "view fixture replaced");
+        }
+```
+
+**ViewScratch::check_identity · New**
+
+```rust
+        fn check_identity(&self, name: &CStr) {
+            let current = fixture_openat(self.parent.as_raw_fd(), name, DIR_FLAGS, 0).unwrap();
+            let m = current.metadata().unwrap();
+            assert_eq!((m.dev(), m.ino()), self.identity, "view fixture replaced");
+        }
+```
+
+**Drop for ViewScratch · Old**
+
+```rust
+    impl Drop for ViewScratch {
+        fn drop(&mut self) {
+            self.check_identity();
+            for leaf in [c"view", c"other"] {
+                if unsafe { libc::unlinkat(self.dir.as_raw_fd(), leaf.as_ptr(), 0) } != 0 {
+                    assert_eq!(
+                        io::Error::last_os_error().raw_os_error(),
+                        Some(libc::ENOENT)
+                    );
+                }
+            }
+            self.check_identity();
+            assert_eq!(
+                unsafe {
+                    libc::unlinkat(
+                        self.parent.as_raw_fd(),
+                        self.name.as_ptr(),
+                        libc::AT_REMOVEDIR,
+                    )
+                },
+                0
+            );
+        }
+    }
+```
+
+**Drop for ViewScratch · New**
+
+```rust
+    impl Drop for ViewScratch {
+        fn drop(&mut self) {
+            let parent = self.parent.as_raw_fd();
+            let tombstone =
+                CString::new(format!("{}.removing", self.name.to_str().unwrap())).unwrap();
+            self.check_identity(&self.name);
+            assert_eq!(
+                unsafe {
+                    libc::renameat2(
+                        parent,
+                        self.name.as_ptr(),
+                        parent,
+                        tombstone.as_ptr(),
+                        libc::RENAME_NOREPLACE,
+                    )
+                },
+                0,
+                "claim view fixture: {}",
+                io::Error::last_os_error()
+            );
+            self.check_identity(&tombstone);
+            for leaf in [c"view", c"other"] {
+                if unsafe { libc::unlinkat(self.dir.as_raw_fd(), leaf.as_ptr(), 0) } != 0 {
+                    assert_eq!(
+                        io::Error::last_os_error().raw_os_error(),
+                        Some(libc::ENOENT)
+                    );
+                }
+            }
+            self.check_identity(&tombstone);
+            assert_eq!(
+                unsafe { libc::unlinkat(parent, tombstone.as_ptr(), libc::AT_REMOVEDIR) },
+                0
+            );
+        }
+    }
+```
+
+### W2-1b-a-A3-R3 · 2026-12-13 · Verify the visible mount root before lookup and remove the cleanup rename
+
+See W2-1b-a-A3-R4 below for the mountinfo field boundaries and the scope of the cleanup identity check.
+
+**Authority and scope.** This task implements the remaining part of Parent A3 MUST 1 under owner continuation `1581637348616048862` (“do as suggested”), under `1580236605610921985` (“권고대로 a b”). It changes the synthetic LV03/LV04 session-view fixture in `crates/foundry/examples/b4-provision.rs`. Affected register rows and invalidated B4 observations are both **none**.
+
+**Binding sentence.** “The correction must exclude protected targets and aliases before opening them, bind creation and cleanup to the verified directory identity, and retain the hard failure when no permitted writable tmpfs exists.”
+
+| R3 finding | Check against the preserved example and correction |
+|---|---|
+| Pre-open visibility | Confirmed. Line 1978 skipped the parent ID. Line 2000 tested mount points at or below the selected point, which missed a covering mount at a strict ancestor. Line 2030 could detect the wrong mount only after line 2026 opened it. `FixtureMount` and `fixture_mounts` now retain the parent ID. `FixtureMount::permits` checks the exact mount point, its aliases and its visible ancestry before any candidate lookup. |
+| Descriptor and spelling | Confirmed. Lines 2036–2039 descended from the selected mount. A rename within that mount could keep the descriptor's mount ID while changing which subtree presented its directory. Line 2057 rechecked the original spelling. `fixture_parent` now opens only the exact mount root and verifies that descriptor throughout. |
+| Rename side effect | Confirmed. The check at line 2115 preceded the source lookup in the rename at line 2118. `RENAME_NOREPLACE` protected the destination. Line 2130 could detect a different source after moving it. `Drop for ViewScratch` now checks and removes the original name. Cleanup performs no rename. |
+
+**Search rule.** Try only `/run/user/<euid>`, then `/dev/shm`. Before a candidate open, its spelling must equal the mount point of a tmpfs with filesystem root `/`. Reject any second entry at that spelling, including one stacked below the candidate. This retains the earlier refusal of stacked candidates and avoids dependence on table order. Reject any other presentation of `/` on the same device. Follow the candidate's mount-parent IDs to a mount at `/` and require every strict mount-point prefix of the spelling to belong to that chain. A covering mount outside the chain disqualifies the candidate even if the table still lists the hidden mount. If the runtime directory exists inside another mount, the search refuses it before lookup and tries `/dev/shm`.
+
+A qualifying spelling gets one absolute `openat2` with `O_PATH|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC` and `RESOLVE_NO_SYMLINKS`. On that descriptor, check mount-root attribute support and value, mount ID, device, tmpfs, owner and mode. The runtime root must belong to the effective UID and grant no group or other access. The shared root must belong to UID 0 and have the sticky bit. In fresh mountinfo, find the descriptor's mount ID and recheck the device and the full visibility and alias rule at the same spelling. Create through that descriptor with `mkdirat`. Exhausting both candidates still fails each view test with “session-view tests require a permitted writable tmpfs at /run/user/<euid> or /dev/shm”.
+
+**Cleanup guarantee and limits.** Reopen the original child name under the retained parent and compare its device and inode with the retained child. Remove the two known leaves through the retained child descriptor. Repeat the original-name check immediately before `unlinkat(parent, name, AT_REMOVEDIR)`. A failed identity check stops further cleanup. This kernel offers neither an expected-inode condition nor removal through the directory fd. A same-UID process can replace the original entry between the last check and the call. The call removes only an empty directory and refuses a mount point.
+
+Mountinfo describes this namespace at inspection time. A topology change before the absolute lookup can expose a different mount to the metadata open. A change after the fresh inspection can introduce another presentation. Retained descriptors identify the objects used for fixture operations. Actual host candidate selection, syscall operands, successful creation and cleanup, residue and forced exhaustion require measurement. A trace without concurrent replacement cannot demonstrate atomic final removal. Live descriptor continuity, lease continuity and independent reader acknowledgements remain unmeasured.
+
+**Exact Rust text.** The old source is `/home/cosmo/foundry/.hermes/evidence/plan-review-20261129/b4-w2-amd-corr3-pre/b4-provision.rs` (SHA-256 `bb5458d60b06024224598dce7432095b7401570165b859b5c51269e67845e23b`). The new source is `crates/foundry/examples/b4-provision.rs` (SHA-256 `405e53f64918afb8cb693d8efe2c95e699db62b7c39c5529babe9215d7a9ebc9`). Each quotation includes its source indentation and final LF.
+
+**Mount table and visibility · old**
+
+```rust
+    struct FixtureMount<'a> {
+        id: u64,
+        device: (u32, u32),
+        root: &'a Path,
+        point: &'a Path,
+        fs_type: &'a str,
+    }
+
+    fn fixture_mounts(info: &str) -> Option<Vec<FixtureMount<'_>>> {
+        info.lines()
+            .map(|line| {
+                let (mount, filesystem) = line.split_once(" - ")?;
+                let mut fields = mount.split_ascii_whitespace();
+                let id = fields.next()?.parse().ok()?;
+                let (major, minor) = fields.nth(1)?.split_once(':')?;
+                Some(FixtureMount {
+                    id,
+                    device: (major.parse().ok()?, minor.parse().ok()?),
+                    root: Path::new(fields.next()?),
+                    point: Path::new(fields.next()?),
+                    fs_type: filesystem.split_ascii_whitespace().next()?,
+                })
+            })
+            .collect()
+    }
+
+    impl FixtureMount<'_> {
+        fn permits(&self, base: &Path, mounts: &[FixtureMount<'_>]) -> bool {
+            let Ok(relative) = base.strip_prefix(self.point) else {
+                return false;
+            };
+            let inside = Path::new("/").join(relative);
+            self.root == Path::new("/")
+                && self.fs_type == "tmpfs"
+                && !mounts.iter().any(|other| {
+                    other.id != self.id
+                        && ((other.point.starts_with(self.point) && base.starts_with(other.point))
+                            || (other.device == self.device && inside.starts_with(other.root)))
+                })
+        }
+    }
+```
+
+**Mount table and visibility · new**
+
+```rust
+    struct FixtureMount<'a> {
+        id: u64,
+        parent_id: u64,
+        device: (u32, u32),
+        root: &'a Path,
+        point: &'a Path,
+        fs_type: &'a str,
+    }
+
+    fn fixture_mounts(info: &str) -> Option<Vec<FixtureMount<'_>>> {
+        info.lines()
+            .map(|line| {
+                let (mount, filesystem) = line.split_once(" - ")?;
+                let mut fields = mount.split_ascii_whitespace();
+                let id = fields.next()?.parse().ok()?;
+                let parent_id = fields.next()?.parse().ok()?;
+                let (major, minor) = fields.next()?.split_once(':')?;
+                Some(FixtureMount {
+                    id,
+                    parent_id,
+                    device: (major.parse().ok()?, minor.parse().ok()?),
+                    root: Path::new(fields.next()?),
+                    point: Path::new(fields.next()?),
+                    fs_type: filesystem.split_ascii_whitespace().next()?,
+                })
+            })
+            .collect()
+    }
+
+    impl FixtureMount<'_> {
+        fn permits(&self, base: &Path, mounts: &[FixtureMount<'_>]) -> bool {
+            let root = Path::new("/");
+            if self.point != base || self.root != root || self.fs_type != "tmpfs" {
+                return false;
+            }
+            // A stacked candidate is ambiguous. Another whole-root presentation is an alias.
+            if mounts.iter().any(|other| {
+                other.id != self.id
+                    && (other.point == base || (other.device == self.device && other.root == root))
+            }) {
+                return false;
+            }
+
+            // Every covering mount must lie on the candidate's route to the namespace root.
+            let mut ancestors = HashSet::new();
+            let mut current = self;
+            while let Some(parent) = mounts.iter().find(|m| m.id == current.parent_id) {
+                if parent.id == current.id {
+                    break;
+                }
+                if !ancestors.insert(parent.id) {
+                    return false;
+                }
+                current = parent;
+            }
+            current.point == root
+                && mounts.iter().all(|other| {
+                    other.id == self.id
+                        || !base.starts_with(other.point)
+                        || ancestors.contains(&other.id)
+                })
+        }
+    }
+```
+
+**Candidate descriptor · old**
+
+```rust
+    fn fixture_parent(base: &Path, shared: bool) -> Option<File> {
+        let info = fs::read_to_string("/proc/self/mountinfo").ok()?;
+        let mounts = fixture_mounts(&info)?;
+        let mount = mounts.iter().find(|m| m.permits(base, &mounts))?;
+        let path = CString::new(mount.point.as_os_str().as_encoded_bytes()).ok()?;
+        let flags = libc::O_PATH | libc::O_DIRECTORY;
+        let mut parent = fixture_openat(libc::AT_FDCWD, &path, flags, 0).ok()?;
+        let root = fixture_statx(&parent)?;
+        let attr = libc::STATX_ATTR_MOUNT_ROOT as u64;
+        if root.stx_attributes_mask & root.stx_attributes & attr == 0
+            || root.stx_mnt_id != mount.id
+            || (root.stx_dev_major, root.stx_dev_minor) != mount.device
+            || !tmpfs(&parent)
+        {
+            return None;
+        }
+        for component in base.strip_prefix(mount.point).ok()?.iter() {
+            let name = CString::new(component.as_encoded_bytes()).ok()?;
+            parent = fixture_openat(parent.as_raw_fd(), &name, flags, 0).ok()?;
+        }
+
+        let stat = fixture_statx(&parent)?;
+        let m = parent.metadata().ok()?;
+        let permitted = if shared {
+            m.uid() == 0 && m.mode() & libc::S_ISVTX != 0
+        } else {
+            m.uid() == uid() && m.mode() & 0o077 == 0
+        };
+        if !permitted || !tmpfs(&parent) || stat.stx_mnt_id != root.stx_mnt_id {
+            return None;
+        }
+        // Recheck presentations by the retained descriptor's mount ID before mkdirat.
+        let info = fs::read_to_string("/proc/self/mountinfo").ok()?;
+        let mounts = fixture_mounts(&info)?;
+        let current = mounts.iter().find(|m| m.id == stat.stx_mnt_id)?;
+        (current.device == (stat.stx_dev_major, stat.stx_dev_minor)
+            && current.point == mount.point
+            && current.permits(base, &mounts))
+        .then_some(parent)
+    }
+```
+
+**Candidate descriptor · new**
+
+```rust
+    fn fixture_parent(base: &Path, shared: bool) -> Option<File> {
+        let info = fs::read_to_string("/proc/self/mountinfo").ok()?;
+        let mounts = fixture_mounts(&info)?;
+        let mount = mounts.iter().find(|m| m.permits(base, &mounts))?;
+        let path = CString::new(mount.point.as_os_str().as_encoded_bytes()).ok()?;
+        let flags = libc::O_PATH | libc::O_DIRECTORY;
+        let parent = fixture_openat(libc::AT_FDCWD, &path, flags, 0).ok()?;
+        let stat = fixture_statx(&parent)?;
+        let attr = libc::STATX_ATTR_MOUNT_ROOT as u64;
+        let m = parent.metadata().ok()?;
+        let permitted = if shared {
+            m.uid() == 0 && m.mode() & libc::S_ISVTX != 0
+        } else {
+            m.uid() == uid() && m.mode() & 0o077 == 0
+        };
+        if stat.stx_attributes_mask & stat.stx_attributes & attr == 0
+            || stat.stx_mnt_id != mount.id
+            || (stat.stx_dev_major, stat.stx_dev_minor) != mount.device
+            || !tmpfs(&parent)
+            || !permitted
+        {
+            return None;
+        }
+        // Recheck presentations by the retained descriptor's mount ID before mkdirat.
+        let info = fs::read_to_string("/proc/self/mountinfo").ok()?;
+        let mounts = fixture_mounts(&info)?;
+        let current = mounts.iter().find(|m| m.id == stat.stx_mnt_id)?;
+        (current.device == (stat.stx_dev_major, stat.stx_dev_minor)
+            && current.permits(base, &mounts))
+        .then_some(parent)
+    }
+```
+
+**Directory cleanup · old**
+
+```rust
+    impl Drop for ViewScratch {
+        fn drop(&mut self) {
+            let parent = self.parent.as_raw_fd();
+            let tombstone =
+                CString::new(format!("{}.removing", self.name.to_str().unwrap())).unwrap();
+            self.check_identity(&self.name);
+            assert_eq!(
+                unsafe {
+                    libc::renameat2(
+                        parent,
+                        self.name.as_ptr(),
+                        parent,
+                        tombstone.as_ptr(),
+                        libc::RENAME_NOREPLACE,
+                    )
+                },
+                0,
+                "claim view fixture: {}",
+                io::Error::last_os_error()
+            );
+            self.check_identity(&tombstone);
+            for leaf in [c"view", c"other"] {
+                if unsafe { libc::unlinkat(self.dir.as_raw_fd(), leaf.as_ptr(), 0) } != 0 {
+                    assert_eq!(
+                        io::Error::last_os_error().raw_os_error(),
+                        Some(libc::ENOENT)
+                    );
+                }
+            }
+            self.check_identity(&tombstone);
+            assert_eq!(
+                unsafe { libc::unlinkat(parent, tombstone.as_ptr(), libc::AT_REMOVEDIR) },
+                0
+            );
+        }
+    }
+```
+
+**Directory cleanup · new**
+
+```rust
+    impl Drop for ViewScratch {
+        fn drop(&mut self) {
+            let parent = self.parent.as_raw_fd();
+            self.check_identity(&self.name);
+            for leaf in [c"view", c"other"] {
+                if unsafe { libc::unlinkat(self.dir.as_raw_fd(), leaf.as_ptr(), 0) } != 0 {
+                    assert_eq!(
+                        io::Error::last_os_error().raw_os_error(),
+                        Some(libc::ENOENT)
+                    );
+                }
+            }
+            self.check_identity(&self.name);
+            assert_eq!(
+                unsafe { libc::unlinkat(parent, self.name.as_ptr(), libc::AT_REMOVEDIR) },
+                0
+            );
+        }
+    }
+```
+
+### W2-1b-a-A3-R4 · 2026-12-14 · Preserve mountinfo pathname fields before lookup
+
+**Authority and scope.** This task implements the remaining part of Parent A3 MUST 1 under owner continuation `1581637348616048862` (“do as suggested”), under `1580236605610921985` (“권고대로 a b”). In the test module of `crates/foundry/examples/b4-provision.rs`, `fixture_mounts` now splits the fields before `" - "` on a single ASCII space. The new test `fixture_mounts_preserves_carriage_return_in_root` checks both pathname fields of one synthetic record. Affected register rows and invalidated observations are both **none**.
+
+**Rationale.** Linux mountinfo separates fields with single ASCII spaces. A carriage return or form feed within field 4 belongs to the filesystem root. R4 correctly found that the old tokenizer could consume the suffix of that root as field 5, the mount point. The visibility check could then miss a covering prefix even in a stable namespace. The mount-ID check would detect the mismatch only after the candidate open. The R3 sentence “A covering mount outside the chain disqualifies the candidate” holds for records parsed by the R4 tokenizer. R4 found that claim too strong for the R3 bytes.
+
+**Conservative refusal.** The predicate checks every strict-prefix mount point in the table. An older, already hidden mount outside the visible parent chain can therefore disqualify a visible candidate. That refusal can force the second candidate or the existing hard failure on exhaustion.
+
+**Cleanup.** In R3, “Remove the two known leaves” and “A failed identity check stops further cleanup” refer to a check on the directory. Cleanup compares the device and inode of the original child name under the retained parent with the retained child's identity. It removes `view` and `other` by name through that verified child directory, tolerating an absent leaf. The leaves' own identities are not re-checked. Cleanup repeats the directory identity check immediately before final removal.
+
+**Limits.** A topology change after inspection can change what the absolute lookup opens or introduce another presentation after the fresh check. A same-UID replacement between the last identity check and the final name-based removal remains possible. Host candidate selection, actual syscall operands, successful fixture creation and removal, and residue require measurement. A synthetic record tests field assignment. Live descriptor and lease continuity and independent reader acknowledgements require separate observations.
+
+**Exact Rust text.** Old text comes from `/home/cosmo/foundry/.hermes/evidence/plan-review-20261129/b4-w2-amd-corr4-pre/b4-provision.rs` (SHA-256 `405e53f64918afb8cb693d8efe2c95e699db62b7c39c5529babe9215d7a9ebc9`). New text comes from `crates/foundry/examples/b4-provision.rs` (SHA-256 `1071d0f78519794dd3f618977a71ef06db621db03afa4f33045a6e0ebe8e8dd2`). The insertion is immediately before `impl FixtureMount<'_>`. Its old block is zero bytes. Its new block includes the separating blank line.
+
+**Mount fields · old**
+
+```rust
+                let mut fields = mount.split_ascii_whitespace();
+```
+
+**Mount fields · new**
+
+```rust
+                let mut fields = mount.split(' ');
+```
+
+**Regression test · old**
+
+```rust
+```
+
+**Regression test · new**
+
+```rust
+    #[test]
+    fn fixture_mounts_preserves_carriage_return_in_root() {
+        let info = "42 1 0:7 /one\rtwo /mounted rw - tmpfs tmpfs rw\n";
+        let mounts = fixture_mounts(info).unwrap();
+        assert_eq!(mounts[0].root, Path::new("/one\rtwo"));
+        assert_eq!(mounts[0].point, Path::new("/mounted"));
+    }
+
+```
