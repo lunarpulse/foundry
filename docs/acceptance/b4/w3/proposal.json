@@ -1,0 +1,60 @@
+{
+ "c34": "adopt-by-dated-amendment",
+ "caps": {
+  "max_input_tokens": 100000,
+  "max_output_tokens": 8192
+ },
+ "counter_remedy": "a",
+ "evidence_option": "a",
+ "expiry_utc": "2027-01-13T12:10:20Z",
+ "exposure": {
+  "C": 250000,
+  "H": 116384,
+  "N_times_H": 232768,
+  "batch_micro_usd": 250000,
+  "batch_usd": 0.25,
+  "margin": 17232,
+  "strict": true
+ },
+ "max_calls": 2,
+ "max_cost_micro_usd": 250000,
+ "max_distinct_engine_attempts": 1,
+ "max_paid_orders": 1,
+ "order_limit_micro_usd": 250000,
+ "owner_only_fields": [
+  {
+   "key_store_selection": "OWNER-ONLY"
+  },
+  {
+   "custodian_identity": "OWNER-ONLY"
+  },
+  {
+   "private_arm": "OWNER-ONLY"
+  },
+  {
+   "original_task_actor": "OWNER-ONLY"
+  },
+  {
+   "installation_id": "OWNER-ONLY"
+  },
+  {
+   "database_id": "OWNER-ONLY"
+  },
+  {
+   "a1_affirmative_actor_utc_anchor": "OWNER-ONLY"
+  },
+  {
+   "publisher_fingerprint": "OWNER-ONLY"
+  }
+ ],
+ "prepared_utc": "2026-12-14T23:10:00Z",
+ "price_capture_utc": "2026-12-14T12:10:20Z",
+ "price_window_end_utc": "2027-01-13T12:10:20Z",
+ "proposal_id": "b4-w3-20261214-a",
+ "rates_micro_usd": {
+  "input": 1,
+  "output": 2
+ },
+ "schema_version": 1,
+ "witness_option": "a"
+}

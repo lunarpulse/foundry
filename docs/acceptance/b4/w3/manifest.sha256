@@ -1,0 +1,7 @@
+b3386407beedfa0777eecda25fa7962145283f2d14c7fd6b970e9a87428f1e5a  owner-decision.md
+f30db586193a805b631db1216fbb4982d60df9aa49cd6e1d50a1f8af913f77c2  proposal.json
+9810fb6ed650529e21f9650a8cbc1dfc44cc20e687cfdb9a3a23e2bb661d02b5  readiness.md
+# Private operands from the parent measurement. Basename labels identify reports by digest.
+# 3be2bf15fcbfc96385588ba91708781b080d3a12682fac87e9c92c0eb9577443  task-receipt.out
+# 862b71bd84172d79aec8dd493f624633c471e3704f32e20a867fdcd1afddfe25  exe-receipt.out
+# 3acf303b51977d3694aac4e75eee4fad140052ccf2c17d8e2b8975c60947c5a9  preflight-real-socket.out
