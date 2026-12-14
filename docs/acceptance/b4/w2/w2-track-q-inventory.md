@@ -20,6 +20,7 @@
 A file mtime is local metadata of a copy. It is not an authenticated download or transfer record.
 
 Historical comparisons, not repeated here: `docs/acceptance/b4/w1/source-review.md:22–36` records image `sha256:0e9902aecfe4e59359719fbcb14692b87d4e63e05297d5e7485e54b25e8ca90f`, 17 ordered diff IDs, four archived COPY members and an archived `/opt/foundry/bin/rustain` of 40,195,280 B with the same digest.
+Correction (2026-12-14): `sha256:0e9902aecfe4e59359719fbcb14692b87d4e63e05297d5e7485e54b25e8ca90f` is the local base image. For LV02, inspect the sealed product image by its full OCI index descriptor ID `sha256:a2aa7a524ce8295890acaeaadeb6abc60cee9600cad38d70bac0cc5d7c85a407` and compare its 17 ordered diff IDs, including the ten-layer prefix from the local base. [docs/acceptance/b4/w1/source-review.md:20-23; docs/acceptance/b4/w1-contract.md:152]
 
 ## 2 · Measurement method
 

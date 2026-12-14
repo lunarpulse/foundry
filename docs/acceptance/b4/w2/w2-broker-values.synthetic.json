@@ -1,0 +1,24 @@
+{
+  "config": {
+    "policy": {
+      "provider": "synthetic-provider",
+      "model": "synthetic-model",
+      "origin": "https://example.invalid",
+      "expires_at": "2099-01-01T00:00:00Z",
+      "grant_id": "synthetic-grant",
+      "disclosure": "synthetic-disclosure",
+      "max_input_tokens": 4,
+      "max_output_tokens": 3,
+      "input_microusd_per_token": 2,
+      "output_microusd_per_token": 3,
+      "max_calls": 2,
+      "max_cost_microusd": 40
+    },
+    "path": "/synthetic/completions",
+    "audit_db": "/synthetic/audit.sqlite",
+    "token_counter": "/synthetic/counter",
+    "disable_thinking": true
+  },
+  "synthetic": true,
+  "operator_ceiling_microusd": 39
+}

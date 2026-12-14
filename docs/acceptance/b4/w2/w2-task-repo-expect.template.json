@@ -1,0 +1,66 @@
+{
+  "pack": {
+    "bytes": null,
+    "sha256": null,
+    "_comment": {
+      "bytes": "docs/acceptance/b4/w1/source-review.md:40,44 use the positive original byte length.",
+      "sha256": "docs/acceptance/b4/w1/source-review.md:40,44 use the original lowercase SHA-256."
+    }
+  },
+  "objects": {
+    "count": null,
+    "types": [
+      {
+        "type": null,
+        "sha1": null,
+        "_comment": {
+          "type": "docs/acceptance/b4/w1/source-review.md:40–48 use the decoded Git object type.",
+          "sha1": "docs/acceptance/b4/w1/source-review.md:40–48 use the recomputed Git object ID."
+        }
+      }
+    ],
+    "_comment": {
+      "count": "docs/acceptance/b4/w1/source-review.md:40–48 count every pack object once.",
+      "types": "docs/acceptance/b4/w1/source-review.md:40–48 supply one entry per independently decoded object."
+    }
+  },
+  "base": null,
+  "members": [
+    {
+      "path": null,
+      "mode": null,
+      "blob_sha1": null,
+      "_comment": {
+        "path": "docs/acceptance/b4/w1/source-review.md:46–48 use the relative published path.",
+        "mode": "docs/acceptance/b4/w1/source-review.md:46–48 copy its six-digit Git mode as a string.",
+        "blob_sha1": "docs/acceptance/b4/w1/source-review.md:46–48 copy its blob object ID."
+      }
+    }
+  ],
+  "package": {
+    "name": null,
+    "version": null,
+    "dependencies": null,
+    "_comment": {
+      "name": "docs/acceptance/b4/w1/source-review.md:47,50 read the reviewed package name.",
+      "version": "docs/acceptance/b4/w1/source-review.md:47,50 read the reviewed version string.",
+      "dependencies": "docs/acceptance/b4/w1/source-review.md:47,50 confirm the integer dependency count."
+    }
+  },
+  "lock": {
+    "bytes": null,
+    "sha256": null,
+    "_comment": {
+      "bytes": "docs/acceptance/b4/w1/source-review.md:46 use the published lock length.",
+      "sha256": "docs/acceptance/b4/w1/source-review.md:46 use the published lock SHA-256."
+    }
+  },
+  "_comment": {
+    "pack": "docs/acceptance/b4/w1-contract.md:238–243 repin the original qualification pack bytes.",
+    "objects": "docs/acceptance/b4/w1-contract.md:238–243 copy the typed object inventory independently re-derived in docs/acceptance/b4/w1/source-review.md:40–48.",
+    "base": "docs/acceptance/b4/w1-contract.md:238–243 copy the detached commit in docs/acceptance/b4/w1/source-review.md:45.",
+    "members": "docs/acceptance/b4/w1-contract.md:238–243 copy the complete recursive tree from docs/acceptance/b4/w1/source-review.md:45–48.",
+    "package": "docs/acceptance/b4/w1-contract.md:238–243 read the pinned root manifest from docs/acceptance/b4/w1/source-review.md:47,50.",
+    "lock": "docs/acceptance/b4/w1-contract.md:238–243 read the pinned lock from docs/acceptance/b4/w1/source-review.md:46."
+  }
+}

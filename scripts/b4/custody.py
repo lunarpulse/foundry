@@ -1,22 +1,31 @@
 #!/usr/bin/python3 -I
 """Linux/amd64 B4 custody ABI. Only a born, witnessed service may admit work."""
 import array
+import ast
 import contextlib
 import ctypes
+import datetime
+import errno
 import fcntl
 import hashlib
 import http.client
+import io
 import json
 import os
 import re
 import secrets
 import signal
+import sqlite3
 import socket
 import stat
 import struct
 import subprocess
 import sys
+import tempfile
+import termios
 import time
+import tty
+import types
 from urllib.parse import quote, urlencode
 
 PYTHON = "/usr/bin/python3"
@@ -24,6 +33,7 @@ ACTIONS = ("validate", "issue", "close", "export-accounting", "verify-offline")
 MAX_I64 = (1 << 63) - 1
 U32 = (1 << 32) - 1
 LIMIT = 16 << 20
+LEAF_MODES = (0o400, 0o600)
 BASE = os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK
 NEW = BASE | os.O_CREAT | os.O_EXCL
 SEALS = fcntl.F_SEAL_SEAL | fcntl.F_SEAL_WRITE | fcntl.F_SEAL_GROW | fcntl.F_SEAL_SHRINK
@@ -90,9 +100,12 @@ def digest(value):
     return value
 
 
-def literal(path):
+ABSOLUTE_PATH = r"/[A-Za-z0-9._+-]+(?:/[A-Za-z0-9._+-]+)*"
+
+
+def literal(path, reason="path"):
     require(isinstance(path, str) and path.startswith("/") and "\0" not in path and
-            all(part not in ("", ".", "..") for part in path[1:].split("/")), "path")
+            all(part not in ("", ".", "..") for part in path[1:].split("/")), reason)
     return path
 
 
@@ -100,39 +113,76 @@ def identity(s):
     return {k: getattr(s, "st_" + k) for k in ("dev", "ino", "uid", "gid", "mode")}
 
 
+def open_directory(name, parent=None):
+    return os.open(name, os.O_RDONLY | os.O_DIRECTORY | BASE, dir_fd=parent)
+
+
+def inspect_leaf(parent, leaf, reason):
+    inspected = os.stat(leaf, dir_fd=parent, follow_symlinks=False)
+    if stat.S_ISLNK(inspected.st_mode):
+        raise OSError(errno.ELOOP, "symbolic link")
+    require(stat.S_ISREG(inspected.st_mode) and inspected.st_uid == os.geteuid() and
+            inspected.st_nlink == 1, reason)
+    return inspected
+
+
 @contextlib.contextmanager
-def opened(path, directory=False, metadata=False, expected=None):
+def checked_leaf(parent, leaf, modes, reason, inspected=None):
+    if inspected is None:
+        inspected = inspect_leaf(parent, leaf, reason)
+    require(stat.S_IMODE(inspected.st_mode) in modes, reason)
+    # BASE includes O_NONBLOCK in case the leaf becomes a FIFO after inspection.
+    fd = os.open(leaf, os.O_RDONLY | BASE, dir_fd=parent)
+    try:
+        actual = os.fstat(fd)
+        require(identity(actual) == identity(inspected), "io_unavailable")
+        require(actual.st_nlink == 1, reason)
+        yield fd, actual
+    finally:
+        os.close(fd)
+
+
+@contextlib.contextmanager
+def opened(path, directory=False, metadata=False, expected=None, modes=LEAF_MODES):
     """All opens relative to checked parent. Keep the leaf live until use ends."""
     parts = literal(path)[1:].split("/")
     with contextlib.ExitStack() as stack:
-        fd = os.open("/", os.O_RDONLY | os.O_DIRECTORY | BASE)
+        fd = open_directory("/")
         stack.callback(os.close, fd)
         chain = [identity(os.fstat(fd))]
         for i, part in enumerate(parts):
             is_dir = directory or i < len(parts) - 1
-            flags = os.O_DIRECTORY if is_dir else os.O_PATH if metadata else os.O_RDONLY
-            fd = os.open(part, flags | BASE, dir_fd=fd)
-            stack.callback(os.close, fd)
-            s = os.fstat(fd)
             if is_dir:
+                fd = open_directory(part, fd)
+                stack.callback(os.close, fd)
+                s = os.fstat(fd)
                 require(s.st_uid in (chain[0]["uid"], os.geteuid()) and not s.st_mode & 0o022, "directory_identity")
                 if i == len(parts) - 1:
                     require(s.st_uid == os.geteuid() and stat.S_IMODE(s.st_mode) == 0o700,
                             "directory_identity")
-            else:
+            elif metadata:
+                fd = os.open(part, os.O_PATH | BASE, dir_fd=fd)
+                stack.callback(os.close, fd)
+                s = os.fstat(fd)
                 require(s.st_uid == os.geteuid() and stat.S_ISREG(s.st_mode) and
-                        s.st_nlink == 1 and stat.S_IMODE(s.st_mode) in (0o400, 0o600), "file_identity")
+                        s.st_nlink == 1, "file_identity")
+            else:
+                s = inspect_leaf(fd, part, "file_identity")
             chain.append(identity(s))
+        if not directory:
+            require(stat.S_IMODE(s.st_mode) in LEAF_MODES, "file_identity")
         pin = {"path": path, "chain": sha(compact(chain))}
         require(expected is None or expected == pin, "pin_changed")
+        if not directory and not metadata:
+            fd, _ = stack.enter_context(checked_leaf(fd, parts[-1], modes, "file_identity", inspected=s))
         yield fd, pin
 
 
-def read_fd(fd, limit):
+def read_fd(fd, limit, *, reason="length"):
     n = os.fstat(fd).st_size
-    require(0 <= n <= limit, "length")
+    require(0 <= n <= limit, reason)
     raw = os.pread(fd, n + 1, 0)
-    require(len(raw) == n and not os.pread(fd, 1, n), "length")
+    require(len(raw) == n and not os.pread(fd, 1, n), reason)
     return raw
 
 
@@ -728,9 +778,107 @@ def observer_argv(manifest, index, action, row, stimulus):
 
 
 def fixture_key_parser(raw):
-    # The only format admitted in preparation, including across a future reader integration.
+    # Legacy fixture campaigns bind this one exact marker.
     require(raw == b"SYNTHETIC-B4-NONFORWARDING\n", "key_format")
     return "SYNTHETIC-B4-NONFORWARDING"
+
+
+@contextlib.contextmanager
+def key_store_open(path, expected=None):
+    with opened(path, expected=expected, modes=(0o600,)) as (fd, _):
+        st = os.fstat(fd)
+        require(stat.S_IMODE(st.st_mode) == 0o600, "file_identity")
+        require(1 <= st.st_size <= 4096, "key_format")
+        raw = read_fd(fd, 4096, reason="key_format")
+        require(len(raw) == st.st_size, "key_format")
+        yield raw, st
+
+
+KEY_NAME = r"[A-Z][A-Z0-9_]{0,63}"
+KEY_VALUE = rb"[!-~]{1,1024}"
+
+
+def parse_env_member(raw, member):
+    require(isinstance(member, str) and re.fullmatch(KEY_NAME, member), "key_format")
+    selected = None
+    for line in raw.removesuffix(b"\n").split(b"\n"):
+        name, sep, value = line.partition(b"=")
+        require(sep and re.fullmatch(KEY_NAME.encode("ascii"), name) and
+                re.fullmatch(KEY_VALUE, value) and b"'" not in value and b'"' not in value,
+                "key_format")
+        require(name == member.encode("ascii"), "unknown_field")
+        require(selected is None, "duplicate_field")
+        selected = value
+    return selected.decode("ascii")
+
+
+def parse_raw_value(raw):
+    value = raw.removesuffix(b"\n")
+    require(re.fullmatch(KEY_VALUE, value), "key_format")
+    return value.decode("ascii")
+
+
+def key_store_parser(format, member=None):
+    if format == "env":
+        require(isinstance(member, str) and re.fullmatch(KEY_NAME, member), "key_format")
+        return lambda raw: parse_env_member(raw, member)
+    require(format == "raw" and member is None, "key_format")
+    return parse_raw_value
+
+
+def check_key_store(path, format, member=None):
+    require(not tracing_active(), "tracing_detected")
+    with key_store_open(path) as (raw, st):
+        key_store_parser(format, member)(raw)
+        return dict(schema_version=1, status="ok", path=path, format=format, member=member,
+                    bytes=len(raw), mode="0600", uid=st.st_uid)
+
+
+def concealed_input(fd, limit=1024):
+    require(os.isatty(fd), "owner_terminal_required")
+    try:
+        original = termios.tcgetattr(fd)
+        private = original.copy()
+        private[6] = original[6].copy()
+        tty.cfmakeraw(private)
+        private[0] |= original[0] & termios.ICRNL  # Preserve the terminal's Enter-to-LF mapping.
+        echo = termios.ECHO | termios.ECHOE | termios.ECHOK | termios.ECHONL
+        private[3] &= ~echo
+        eof = False
+        try:
+            termios.tcsetattr(fd, termios.TCSANOW, private)
+            require(not termios.tcgetattr(fd)[3] & echo, "owner_terminal_required")
+            line = bytearray()
+            while len(line) <= limit:
+                byte = os.read(fd, 1)
+                if byte == b"\n":
+                    require(line and re.fullmatch(rb"[!-~]+", line), "key_format")
+                    return line.decode("ascii")
+                if not byte:
+                    eof = True
+                    raise Refusal("key_format")
+                line.extend(byte)
+            raise Refusal("key_format")
+        finally:
+            try:
+                termios.tcsetattr(fd, termios.TCSANOW, original)
+            except termios.error as exc:
+                # A hung-up PTY returns EOF, then rejects all termios ioctls.
+                if not eof or exc.args[0] != errno.EIO:
+                    raise
+    except termios.error:
+        raise Refusal("owner_terminal_required") from None
+
+
+def broker_child_environment(value):
+    return {"PATH": "/usr/bin:/bin", "FOUNDRY_PROVIDER_KEY": value}
+
+
+def tracing_active():
+    names = ("PYTHONINSPECT", "PYTHONVERBOSE", "PYTHONSTARTUP", "PYTHONPATH",
+             "PYTHONBREAKPOINT", "PYTHONHOME", "PYTHONTRACE")
+    return bool(sys.gettrace() is not None or sys.getprofile() is not None or
+                sys.flags.verbose or sys.flags.inspect or any(name in os.environ for name in names))
 
 
 def require_reader():
@@ -1308,19 +1456,27 @@ def serve_bound(session):
                 service_request(connection, ctx, selector, session.consume_nonce, dispatch)
 
 
-def arm_controller(pd, key_ref, reader):
-    """Owner-authorized fixture handoff. The real-owner parser remains closed in this stage."""
+def arm_controller(pd, key_ref, reader=None):
+    """The bound campaign selects the adapter and owns the one-use child endpoint."""
+    require(not tracing_active(), "tracing_detected")
     require(os.isatty(0) and os.isatty(1), "owner_acceptance_required")
+    if reader is None:
+        reader = require_reader()
     with reader.bind_controller(pd) as campaign:
         gate("arm", **campaign.verified_prerequisites())
         require(campaign.fixture, "owner_acceptance_required")
         # No secret-bearing memory exists when the reader/supervisor tree starts.
         campaign.confirm_supervised_service()
-        with opened(key_ref, expected=campaign.key_reference) as (fd, _):
-            require(stat.S_IMODE(os.fstat(fd).st_mode) == 0o600, "file_identity")
-            marker = fixture_key_parser(read_fd(fd, 128))
+        format = getattr(campaign, "key_format", None)
+        if format is None:
+            with opened(key_ref, expected=campaign.key_reference, modes=(0o600,)) as (fd, _):
+                value = fixture_key_parser(read_fd(fd, 128))
+        else:
+            parser = key_store_parser(format, getattr(campaign, "key_member", None))
+            with key_store_open(key_ref, expected=campaign.key_reference) as (raw, _):
+                value = parser(raw)
         # Private endpoint verified against the single born, issued broker exec child.
-        campaign.hand_to_issued_child_once(marker)
+        campaign.hand_to_issued_child_once(value)
         return campaign.controller_receipt()
 
 
@@ -1332,26 +1488,613 @@ def arguments(args):
     pd = digest(args[2])
     if action == "arm":
         require(len(args) == 5 and args[3] == "--key-store", "key_store_required")
-        literal(args[4])
+        require(re.fullmatch(ABSOLUTE_PATH, args[4]) and len(args[4]) <= 256, "argument")
+        literal(args[4], "argument")
     else:
         require(len(args) == 3, "argument")
     return action, pd
 
 
+# Preparation metadata is outside config. Only config is ever serialized for the broker.
+POLICY_TYPES = dict.fromkeys(GRANT.split(), "integer") | {
+    "provider": "identifier", "grant_id": "identifier", "disclosure": "identifier",
+    "model": "model", "origin": "origin", "expires_at": "utc"}
+CONFIG_TYPES = dict(policy=POLICY_TYPES, path="endpoint", audit_db="absolute_path",
+                    token_counter="absolute_path", disable_thinking="boolean")
+RENDER_TYPES = dict(config=CONFIG_TYPES, synthetic="boolean", operator_ceiling_microusd="integer")
+BROKER_SOURCE = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "deploy/broker.py")
+BROKER_SHA256 = "c89b1ae4825ab64e6ae8b4668fecf23334d5ae1c6719b4d7aff1353924630402"
+
+
+@contextlib.contextmanager
+def preparation_parent(path, missing=False):
+    # opened() also enforces custody-only directory ownership and private leaf modes.
+    # These public operands include tracked files, executables and fresh fixtures under /tmp.
+    path = literal(path if os.path.isabs(path) else os.path.join(os.getcwd(), path))
+    parts = path[1:].split("/")
+    with contextlib.ExitStack() as stack:
+        fd = open_directory("/")
+        stack.callback(os.close, fd)
+        for i, part in enumerate(parts[:-1]):
+            try:
+                fd = open_directory(part, fd)
+            except FileNotFoundError:
+                if not missing:
+                    raise
+                yield fd, "/" + "/".join(parts[:i]), None
+                return
+            stack.callback(os.close, fd)
+        yield fd, os.path.dirname(path), parts[-1]
+
+
+@contextlib.contextmanager
+def preparation_file(parent, leaf):
+    fd = os.open(leaf, os.O_RDONLY | BASE, dir_fd=parent)
+    try:
+        require(stat.S_ISREG(os.fstat(fd).st_mode), "regular_file_required")
+        yield fd
+    finally:
+        os.close(fd)
+
+
+def preparation_bytes(path):
+    with preparation_parent(path) as (parent, _, leaf), preparation_file(parent, leaf) as fd:
+        return read_fd(fd, LIMIT)
+
+
+def new_receipt(path, raw):
+    with preparation_parent(path) as (parent, _, leaf):
+        fd = os.open(leaf, NEW | os.O_WRONLY, 0o600, dir_fd=parent)
+        try:
+            require(stat.S_ISREG(os.fstat(fd).st_mode), "regular_file_required")
+            os.fchmod(fd, 0o600)
+            write_all(fd, raw)
+        except BaseException:
+            os.unlink(leaf, dir_fd=parent)
+            raise
+        finally:
+            os.close(fd)
+
+
+def render_fields(schema, template, values, changes, prefix=""):
+    expected = set(schema)
+    if prefix == "config.policy.":
+        expected.add("_comment")
+        require(isinstance(template, dict) and isinstance(template.get("_comment"), str), "template_comment")
+    require(type(template) is dict and set(template) == expected, "template_shape")
+    require(type(values) is dict and set(values) == set(schema), "values_shape")
+    for name, kind in schema.items():
+        cell, value, field = template[name], values[name], prefix + name
+        if isinstance(kind, dict):
+            render_fields(kind, cell, value, changes, field + ".")
+            continue
+        keys(cell, "value type _comment")
+        require(cell["value"] is None and cell["type"] == kind and type(cell["_comment"]) is str, "template_cell")
+        require(value is not None, "null_value")
+        changes[field] = [None, value]
+
+
+def check_field(kind, value):
+    if kind == "integer":
+        integer(value)
+    elif kind == "boolean":
+        require(type(value) is bool, "boolean")
+    else:
+        require(type(value) is str, "string")
+        if kind in ("identifier", "model"):
+            pattern = r"[A-Za-z0-9._:-]+" if kind == "model" else r"[A-Za-z0-9._-]+"
+            require(re.fullmatch(pattern, value), kind)
+        elif kind == "absolute_path":
+            literal(value)
+            require(re.fullmatch(ABSOLUTE_PATH, value), "path")
+        elif kind == "endpoint":
+            require(re.fullmatch(r"/(?!/)[A-Za-z0-9/._~-]*", value) and ".." not in value, "endpoint")
+        elif kind == "origin":
+            label = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
+            require(re.fullmatch(r"https://" + label + r"(?:\." + label + r")*", value)
+                    and len(value[8:]) <= 253, "origin")
+        elif kind == "utc":
+            require(re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]+)?Z", value),
+                    "expiry")
+            try:
+                datetime.datetime.fromisoformat(value[:-1] + "+00:00")
+            except ValueError:
+                raise Refusal("expiry") from None
+
+
+def config_shape(config):
+    return type(config) is dict and set(config) in (set(CONFIG_TYPES), set(CONFIG_TYPES) - {"disable_thinking"})
+
+
+def check_policy(policy):
+    keys(policy, GRANT)
+    for name, value in policy.items():
+        check_field(POLICY_TYPES[name], value)
+    return policy
+
+
+def check_config(config, synthetic=False):
+    require(config_shape(config), "config_shape")
+    policy = check_policy(config["policy"])
+    for name in config.keys() - {"policy"}:
+        check_field(CONFIG_TYPES[name], config[name])
+    if synthetic:
+        require(policy["origin"].endswith(".invalid")
+                and all(policy[k].startswith("synthetic-") for k in ("provider", "model", "grant_id", "disclosure"))
+                and all(config[k].startswith("/synthetic/") for k in ("path", "audit_db", "token_counter")),
+                "synthetic_config_required")
+    return policy
+
+
+def render_config(template, values, out):
+    form, data = (decode(preparation_bytes(path)) for path in (template, values))
+    require(data.get("synthetic") is True, "synthetic_required")
+    version = form.pop("schema_version", None)
+    require(type(version) is int and version == 1, "template_shape")
+    changes = {}
+    render_fields(RENDER_TYPES, form, data, changes)
+    config = data["config"]
+    policy = check_config(config, synthetic=True)
+    operator = data["operator_ceiling_microusd"]
+    h, total, ceiling = bounds(policy, operator)
+    raw = json.dumps(config, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode() + b"\n"
+    new_receipt(out, raw)
+    return dict(fields=changes, H=h, NxH=total, G=policy["max_cost_microusd"], U=operator,
+                margin=ceiling-total, sha256=sha(raw))
+
+
+def compare_policy(config, policy):
+    accepted = check_config(decode(preparation_bytes(config)))
+    operand = decode(preparation_bytes(policy))
+    provider = "equal"
+    if "request" in operand and "policy" in operand:
+        request = operand["request"]
+        require(type(request) is dict and "provider" in request, "request_shape")
+        try:
+            check_field("identifier", request["provider"])
+        except Refusal:
+            raise Refusal("request_shape") from None
+        candidate = check_policy(operand["policy"])
+        provider = "equal" if request["provider"] == candidate["provider"] else "different"
+    elif "policy" in operand:
+        candidate = check_config(operand)
+    else:
+        candidate = check_policy(operand)
+    result = {name: "equal" if accepted[name] == candidate[name] else "different" for name in sorted(accepted)}
+    return dict(policy=result, request_provider=provider)
+
+
+def counter_metadata(fd, st):
+    require(st.st_uid in (0, os.geteuid()) and not st.st_mode & 0o022 and st.st_mode & 0o111,
+            "counter_mode")
+    h = hashlib.sha256()
+    while chunk := os.read(fd, 1 << 20):
+        h.update(chunk)
+    require(st.st_ctime_ns == os.fstat(fd).st_ctime_ns, "counter_changed")
+    return dict(type="regular", uid=st.st_uid, mode=stat.S_IMODE(st.st_mode),
+                size=st.st_size, sha256=h.hexdigest())
+
+
+def qualify_counter(counter, max_input, probe):
+    literal(counter)
+    if isinstance(max_input, str):
+        digits = max_input.lstrip("0")
+        require(re.fullmatch("[1-9][0-9]{0,4}", digits), "integer_range")
+        max_input = int(digits)
+    cap = integer(max_input, 1, 65536)
+    with preparation_parent(counter) as (parent, _, leaf), \
+         checked_leaf(parent, leaf, (0o500, 0o700), "counter_mode") as (fd, st):
+        meta = counter_metadata(fd, st)
+        with opened(probe) as (source, _):
+            data = read_fd(source, 65536)
+            require(data, "length")
+
+        results = []
+        elapsed = []
+        stderr_bytes = 0
+
+        def check_counter_path():
+            with preparation_parent(counter) as (current, _, name):
+                named = os.stat(name, dir_fd=current, follow_symlinks=False)
+                require(os.path.samestat(st, named) and named.st_ctime_ns == st.st_ctime_ns,
+                        "counter_changed")
+
+        check_counter_path()
+        for _ in range(2):
+            start = time.monotonic_ns()
+            try:
+                run = subprocess.run([counter], input=data, capture_output=True, check=True,
+                                     env={"PATH": "/usr/bin:/bin"}, timeout=4)
+            except subprocess.TimeoutExpired:
+                raise Refusal("counter_timeout") from None
+            except subprocess.CalledProcessError:
+                raise Refusal("counter_exit") from None
+            elapsed.append((time.monotonic_ns() - start + 999999) // 1000000)
+            check_counter_path()
+            require(re.fullmatch(rb"(0|[1-9][0-9]{0,9})\n?", run.stdout), "counter_output")
+            result = int(run.stdout)
+            require(0 < result <= cap, "counter_output")
+            results.append(result)
+            stderr_bytes += len(run.stderr)
+        require(results[0] == results[1], "counter_nondeterministic")
+    return dict(schema_version=1, status="ok", counter=counter, sha256=meta["sha256"],
+                bytes=meta["size"], mode=f'{meta["mode"]:04o}', uid=meta["uid"],
+                probe_sha256=sha(data), probe_bytes=len(data), result=result, max_input=cap,
+                within_cap=True, runs=2, stderr_bytes=stderr_bytes, max_elapsed_ms=max(elapsed))
+
+
+def preflight_operand(role, path):
+    with preparation_parent(path, missing=True) as (parent, ancestor, leaf):
+        info = os.fstat(parent)
+        record = dict(ancestor=dict(path=ancestor, uid=info.st_uid, mode=stat.S_IMODE(info.st_mode),
+                                    type="directory"))
+        if role == "audit":
+            require(info.st_uid == os.geteuid() and stat.S_IMODE(info.st_mode) == 0o700, "audit_ancestor")
+        if role != "counter":
+            if leaf is not None:
+                try:
+                    os.stat(leaf, dir_fd=parent, follow_symlinks=False)
+                except FileNotFoundError:
+                    pass
+                else:
+                    raise Refusal(role + "_occupied")
+            return record | {"exists": False}
+        literal(path)
+        require(leaf is not None, "missing_counter")
+        with preparation_file(parent, leaf) as fd:
+            return record | counter_metadata(fd, os.fstat(fd))
+
+
+def clock_operands():
+    boot = boot_id()
+    real, mono, elapsed = (time.clock_gettime_ns(clock) for clock in
+                           (time.CLOCK_REALTIME, time.CLOCK_MONOTONIC, time.CLOCK_BOOTTIME))
+    with open("/proc/stat", encoding="ascii") as f:
+        epoch = next((int(line.split()[1]) for line in f if line.startswith("btime ")), None)
+    require(epoch is not None, "btime_missing")
+    btime_ns = epoch * 10**9
+    boot_epoch = real - elapsed
+    mono_epoch = real - mono
+    return dict(boot_id=boot, realtime_ns=real, monotonic_ns=mono, boottime_ns=elapsed, btime_ns=btime_ns,
+                boot_epoch_ns=boot_epoch, difference_ns=abs(boot_epoch - btime_ns),
+                monotonic_epoch_ns=mono_epoch, monotonic_difference_ns=abs(mono_epoch - btime_ns),
+                suspend_ns=elapsed - mono)
+
+
+def preflight(audit_location, socket, counter):
+    report = {role: preflight_operand(role, path) for role, path in
+              (("audit", audit_location), ("socket", socket), ("counter", counter))}
+    report["clock"] = clock_operands()
+    if report["clock"]["difference_ns"] > 5 * 10**9:
+        return report | dict(status="refused", reason="clock_disagreement")
+    return report | dict(status="ok")
+
+
+BROKER_IMPORTS = {"datetime", "http.client", "functools", "json", "os", "pathlib", "re", "signal",
+                  "socket", "sqlite3", "contextlib", "subprocess", "sys", "time", "urllib.parse"}
+BROKER_FROM_IMPORTS = {
+    ("functools", "partial"), ("pathlib", "Path"), ("contextlib", "closing"), ("urllib.parse", "urlsplit"),
+}
+
+
+class BrokerImportRefusal(Refusal):
+    def __init__(self, line, statement):
+        super().__init__("broker_import_side_effect")
+        self.line = line
+        self.statement = statement
+
+
+def check_broker_ast(raw):
+    try:
+        tree = ast.parse(raw, BROKER_SOURCE)
+    except SyntaxError as exc:
+        raise BrokerImportRefusal(exc.lineno or 1, "SyntaxError") from None
+
+    def reject(node):
+        raise BrokerImportRefusal(getattr(node, "lineno", 1), type(node).__name__)
+
+    # The guard body is dormant. An else suite would execute during import.
+    guard = tree.body[-1] if tree.body else tree
+    if not isinstance(guard, ast.If) or guard.orelse:
+        reject(guard)
+    test = guard.test
+    if not (isinstance(test, ast.Compare) and len(test.ops) == 1 and isinstance(test.ops[0], ast.Eq)):
+        reject(guard)
+    operands = test.left, test.comparators[0]
+    if not (any(isinstance(n, ast.Name) and n.id == "__name__" for n in operands)
+            and any(isinstance(n, ast.Constant) and n.value == "__main__" for n in operands)):
+        reject(guard)
+
+    def module_attr(expr, modules):
+        if not isinstance(expr, ast.Attribute) or expr.attr.startswith("_"):
+            return None
+        owner = expr.value
+        prefix = modules.get(owner.id) if isinstance(owner, ast.Name) else module_attr(owner, modules)
+        if not prefix:
+            return None
+        path = prefix + "." + expr.attr
+        if prefix in {"socket", "subprocess", "signal"} or path in {"os.environ", "sys.argv"}:
+            return None
+        return path if prefix in BROKER_IMPORTS or path in BROKER_IMPORTS else None
+
+    def value(expr, modules, *, attributes):
+        if isinstance(expr, ast.Name):
+            return True
+        if isinstance(expr, ast.Attribute):
+            return attributes and module_attr(expr, modules) is not None
+        if isinstance(expr, ast.BinOp):
+            return all(value(n, modules, attributes=attributes) for n in (expr.left, expr.right))
+        # literal_eval also recognizes set(), which is outside the call whitelist.
+        if any(isinstance(n, ast.Call) for n in ast.walk(expr)):
+            return False
+        try:
+            ast.literal_eval(expr)
+        except (TypeError, ValueError):
+            return False
+        return True
+
+    def statements(body, modules, *, class_body=False):
+        for i, node in enumerate(body):
+            if (i == 0 and isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant)
+                    and isinstance(node.value.value, str)):
+                continue  # The module and its classes have docstrings.
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    name = alias.asname or alias.name.split(".")[0]
+                    if alias.name not in BROKER_IMPORTS or name == "__name__":
+                        reject(node)
+                    modules[name] = alias.name if alias.asname else name
+                continue
+            if isinstance(node, ast.ImportFrom):
+                if node.level or len(node.names) != 1:
+                    reject(node)
+                alias = node.names[0]
+                if alias.asname or (node.module, alias.name) not in BROKER_FROM_IMPORTS:
+                    reject(node)
+                modules.pop(alias.name, None)
+                continue
+            if isinstance(node, ast.FunctionDef):
+                # Defaults, annotations and decorators execute at definition time.
+                expressions = [*node.args.defaults, *node.args.kw_defaults, node.returns]
+                expressions.extend(arg.annotation for arg in ast.walk(node.args) if isinstance(arg, ast.arg))
+                if node.decorator_list or not all(value(n, modules, attributes=True) for n in expressions if n):
+                    reject(node)
+                names = [node.name]
+            elif isinstance(node, ast.ClassDef):
+                if node.decorator_list or node.keywords or not all(
+                        isinstance(base, ast.Name) or module_attr(base, modules) for base in node.bases):
+                    reject(node)
+                statements(node.body, modules.copy(), class_body=True)
+                names = [node.name]
+            elif isinstance(node, ast.Pass) and class_body:
+                continue
+            elif isinstance(node, ast.Assign):
+                expr = node.value
+                if not all(isinstance(target, ast.Name) for target in node.targets):
+                    reject(node)
+                if isinstance(expr, ast.Call):
+                    arguments = [*expr.args, *(k.value for k in expr.keywords)]
+                    if (module_attr(expr.func, modules) not in ("re.compile", "json.JSONDecoder")
+                            or any(k.arg is None for k in expr.keywords)
+                            or not all(value(n, modules, attributes=True) for n in arguments)):
+                        reject(node)
+                elif isinstance(expr, ast.Name) or not value(expr, modules, attributes=False):
+                    reject(node)
+                names = [target.id for target in node.targets]
+            else:
+                reject(node)
+            for name in names:
+                if name == "__name__":
+                    reject(node)
+                modules.pop(name, None)
+
+    statements(tree.body[:-1], {})
+
+
+def offline_broker():
+    raw = preparation_bytes(BROKER_SOURCE)
+    check_broker_ast(raw)
+    source_hash = sha(raw)
+    require(source_hash == BROKER_SHA256, "broker_source_changed")
+    module = types.ModuleType("b4_offline_broker")
+    exec(compile(raw, BROKER_SOURCE, "exec"), module.__dict__)
+    require(sha(preparation_bytes(BROKER_SOURCE)) == source_hash, "broker_source_changed")
+    return module, source_hash
+
+
+class MemoryFrame:
+    def __init__(self, raw):
+        self.raw = raw
+        self.sent = b""
+        self.sender = None
+
+    def makefile(self, mode):
+        return io.BytesIO(self.raw)
+
+    def sendall(self, raw):
+        self.sender = sys._getframe(1).f_code.co_name
+        self.sent += raw
+
+
+class MemoryProvider:
+    """exchange installs the unchanged ProviderResponse parser on this connection."""
+    def __init__(self, path, reply):
+        self.path = path
+        self.wire = MemoryFrame(b"HTTP/1.1 200 OK\r\nContent-Length: " + str(len(reply)).encode()
+                                + b"\r\n\r\n" + reply)
+
+    def request(self, method, path, body, headers):
+        require(method == "POST" and path == self.path, "memory_endpoint")
+
+    def getresponse(self):
+        response = self.response_class(self.wire)
+        response.begin()
+        return response
+
+    def close(self):
+        pass
+
+
+def broker_vectors(policy):
+    # Declare independent expectations before opening the disposable audit or dispatching a frame.
+    normal = dict(input_tokens=2, output_tokens=1)
+    cost = 2 * policy["input_microusd_per_token"] + policy["output_microusd_per_token"]
+    success = dict(boundary="handle", usage=normal, actual_microusd=cost, audit=[cost])
+    openai = dict(prompt_tokens=2, completion_tokens=1)
+    def reply(usage):
+        return compact(dict(usage=usage))
+    def refused(boundary, code, audit):
+        return dict(boundary=boundary, refusal=code, audit=audit)
+    return [
+        ("legacy", reply(normal), success),
+        ("openai_minimal", reply(openai), success),
+        ("openai_details", reply(openai | dict(prompt_cache_hit_tokens=1, prompt_cache_miss_tokens=1,
+                                               completion_tokens_details=dict(reasoning_tokens=1))), success),
+        ("duplicate", b'{"usage":{"input_tokens":2,"input_tokens":1,"output_tokens":1}}',
+         refused("unique_object", "duplicate_key", [None])),
+        ("mixed", reply(openai | {"input_tokens": 2}), refused("success_usage", "unknown_units", [None])),
+        ("noninteger", reply(normal | {"input_tokens": "2"}), refused("success_usage", "usage_mismatch", [None])),
+        ("negative", reply(normal | {"input_tokens": -1}), refused("success_usage", "usage_mismatch", [None])),
+        ("over_cap", reply(normal | {"output_tokens": policy["max_output_tokens"] + 1}),
+         refused("success_usage", "usage_mismatch", [None])),
+        ("config_type", b"", refused("disable_thinking", "thinking_type", [])),
+        ("endpoint", b"", refused("require", "endpoint_mismatch", [])),
+        ("relative_counter", b"", refused("require", "counter_path", [])),
+        ("missing_counter", b"", refused("run_broker_vector", "missing_counter", [])),
+        ("malformed_frame", b"", refused("exact", "incomplete_frame", [])),
+    ]
+
+
+def run_broker_vector(broker, config, name, reply):
+    local = config.copy()
+    if name == "config_type":
+        local["disable_thinking"] = 1
+    if name == "endpoint":
+        local["path"] += "/other"
+    require(local["path"] == config["path"], "endpoint_mismatch")
+    if name == "relative_counter":
+        local["token_counter"] = "synthetic-counter"
+    if name == "missing_counter":
+        local["token_counter"] += ".missing"
+    require(os.path.isabs(local["token_counter"]), "counter_path")
+    try:
+        preflight_operand("counter", local["token_counter"])
+    except FileNotFoundError:
+        raise Refusal("missing_counter") from None
+    broker.disable_thinking(local)
+    policy = local["policy"]
+    messages = [dict(role="user", content="synthetic task")]
+    if name == "openai_details":
+        messages.extend([dict(role="assistant", tool_calls=[
+            dict(id="synthetic-call", type="function", function=dict(name="synthetic", arguments="{}"))]),
+                         dict(role="tool", tool_call_id="synthetic-call", content="synthetic result")])
+    body = dict(model=policy["model"], messages=messages, max_tokens=policy["max_output_tokens"])
+    frame = compact(dict(policy=policy, request=dict(provider=policy["provider"], body=compact(body).decode(),
+                                                    run="synthetic-run"),
+                         attempt=name, request_id=name, deadline_ms=time.time_ns() // 1_000_000 + 60_000))
+    client = MemoryFrame(b"\x00" if name == "malformed_frame" else len(frame).to_bytes(4, "big") + frame)
+    broker.handle(client, local, lambda: MemoryProvider(config["path"], reply), lambda data: 1, "synthetic")
+    require(len(client.sent) >= 4 and int.from_bytes(client.sent[:4], "big") == len(client.sent)-4, "reply_frame")
+    result = decode(client.sent[4:])
+    return dict(boundary=client.sender, usage=decode(result["reply"]["body"].encode())["usage"],
+                actual_microusd=result["actual_microusd"])
+
+
+def observe_vector(broker, config, name, reply):
+    codes = {"ambiguous JSON object: duplicate key": "duplicate_key", "unknown billable units": "unknown_units",
+             "usage mismatch": "usage_mismatch", "disable_thinking must be boolean": "thinking_type",
+             "incomplete frame": "incomplete_frame"}
+    try:
+        observed = run_broker_vector(broker, config, name, reply)
+    except Exception as exc:
+        tb = exc.__traceback__
+        while tb.tb_next:
+            tb = tb.tb_next
+        reason = str(exc) if isinstance(exc, Refusal) else codes.get(str(exc), "unexpected_error")
+        observed = dict(boundary=tb.tb_frame.f_code.co_name, refusal=reason)
+    rows = []
+    if os.path.exists(config["audit_db"]):
+        try:
+            with contextlib.closing(sqlite3.connect(config["audit_db"])) as db:
+                rows = [r[0] for r in db.execute("SELECT actual_microusd FROM contacts WHERE attempt=?", (name,))]
+        except sqlite3.Error:
+            return observed | {"audit": "audit_unavailable"}
+    return observed | {"audit": rows}
+
+
+def verify_broker_contract(config, vectors_out):
+    data = decode(preparation_bytes(config))
+    policy = check_config(data, synthetic=True)
+    fixture_path = os.path.join(os.path.dirname(os.path.dirname(BROKER_SOURCE)),
+                                "docs/acceptance/b4/w2/w2-broker-values.synthetic.json")
+    fixture = keys(decode(preparation_bytes(fixture_path)), "synthetic config operator_ceiling_microusd")
+    require(fixture.get("synthetic") is True and data == fixture["config"], "synthetic_fixture_required")
+    bounds(policy, fixture["operator_ceiling_microusd"])
+    vectors = broker_vectors(policy)
+    broker, source_hash = offline_broker()
+    rows = []
+    with tempfile.TemporaryDirectory(prefix="b4-offline-") as root:
+        counter = os.path.join(root, "counter")
+        new_receipt(counter, b"#!/bin/sh\nprintf '1\\n'\n")
+        os.chmod(counter, 0o700)
+        local = data | dict(audit_db=os.path.join(root, "audit.sqlite"), token_counter=counter)
+        for name, reply, expected in vectors:
+            observed = observe_vector(broker, local, name, reply)
+            passed = json.dumps(observed, sort_keys=True) == json.dumps(expected, sort_keys=True)
+            rows.append(dict(name=name, expected=expected, observed=observed) | {"pass": passed})
+    new_receipt(vectors_out, b"".join(compact(row) + b"\n" for row in rows))
+    return dict(broker_sha256=source_hash, count=len(rows),
+                first_mismatch=next((r["name"] for r in rows if not r["pass"]), None))
+
+
+PREPARATION = {
+    "check-key-store": (check_key_store, ("path", "format")),
+    "qualify-counter": (qualify_counter, ("counter", "max-input", "probe")),
+    "render-config": (render_config, ("template", "values", "out")),
+    "compare-policy": (compare_policy, ("config", "policy")),
+    "preflight": (preflight, ("audit-location", "socket", "counter")),
+    "verify-broker-contract": (verify_broker_contract, ("config", "vectors-out")),
+}
+
+
+def preparation_command(args):
+    command, names = PREPARATION[args[0]]
+    flags = args[1::2]
+    if command is check_key_store and "--member" in flags:
+        names = (*names, "member")
+    require(len(args) == 1 + 2 * len(names) and set(flags) == {"--" + name for name in names}, "argument")
+    operands = dict(zip(flags, args[2::2]))
+    result = command(*(operands["--" + name] for name in names))
+    sys.stdout.buffer.write(compact(result) + b"\n")
+    if command is compare_policy and ("different" in result["policy"].values() or
+                                      result["request_provider"] == "different"):
+        return 3
+    if command is verify_broker_contract and result["first_mismatch"]:
+        return 3
+    if command is preflight and result["status"] == "refused":
+        return 2
+    return 0
+
+
 def main(args):
     try:
+        if args and args[0] in PREPARATION:
+            return preparation_command(args)
         action, pd = arguments(args)
         if action in ACTIONS:
             result = thin_client(action, pd)
         elif action == "arm":
-            result = arm_controller(pd, args[4], require_reader())
+            result = arm_controller(pd, args[4])
         else:
             result = serve_bound(require_reader().bind_service(pd))
         sys.stdout.buffer.write(compact(result) + b"\n")
         return 0
     except (Refusal, OSError, TimeoutError) as exc:
         reason = str(exc) if isinstance(exc, Refusal) else "io_unavailable"
-        sys.stdout.buffer.write(compact(dict(schema_version=1, status="refused", reason=reason)) + b"\n")
+        receipt = dict(schema_version=1, status="refused", reason=reason)
+        if isinstance(exc, BrokerImportRefusal):
+            receipt.update(line=exc.line, statement=exc.statement)
+        sys.stdout.buffer.write(compact(receipt) + b"\n")
         return 2
 
 

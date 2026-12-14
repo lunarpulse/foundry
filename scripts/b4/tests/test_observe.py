@@ -338,12 +338,12 @@ class PublicTests(unittest.TestCase):
 
     def test_parent_components(self):
         pins = {
-            "lane.py": "3a7776f3c0a6dc8fa64b3705f4bdebe922d7e4990a9201d81f0cc5b8a28aaa0a",
-            "custody.py": "e136c8d9255b73ae741c4b322499c901c1860cb15e5c43be95dbeddb3891bdcb",
-            "tests/test_lane.py": "54d4e21adf0b2ea231b61d599033e401653a65818ab17c345e5925ea8e18d6ac",
-            "tests/test_custody.py": "0c7a121cdbed268a0169c44f302f644aa2120475bf0e7d2d46ac788d4abcbbcf",
+            "lane.py": "53bb71ab92eab42b028f858c39a5b5c50d0b55211dfe0d4f21a1ea913a6333da",
+            "custody.py": "a196adb85dab20feb1031a562a1f2be8f92c7ef0df3ea419f2514b0b43027278",
+            "tests/test_lane.py": "4cd8f7cd46055125224bbfe39a769a71edbe76690de97e91d945d4c136f226c6",
+            "tests/test_custody.py": "f6dabfa6ab20c93887b8b0fe8f1dbfe52d43e58730940b874528496dfc6cd062",
             "tests/host_checks.py": "a5f21be1e8d93500c3e559707fc3450c3dccb807172a4d8d2b39cf7bfa7ca359",
-            "tests/offline.sh": "4ff0d8a5045be2283ccd45a4fb0cc431fbb8cb07154f0539a343c651be79f3df",
+            "tests/offline.sh": "e2f1e0d5750f74eada5951c7fbc780b43fd8e1fd32d9e9f0b1cc74156de44c47",
         }
         for name, pin in pins.items():
             with self.subTest(name=name):

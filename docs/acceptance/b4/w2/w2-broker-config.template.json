@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "config": {
+    "policy": {
+      "_comment": "w1-contract.md:82-103,155. deploy/broker.py:370-371 reads the embedded grant object.",
+      "provider": {
+        "value": null,
+        "type": "identifier",
+        "_comment": "w1-contract.md:86. deploy/broker.py:371."
+      },
+      "model": {
+        "value": null,
+        "type": "model",
+        "_comment": "w1-contract.md:87. deploy/broker.py:377."
+      },
+      "origin": {
+        "value": null,
+        "type": "origin",
+        "_comment": "w1-contract.md:88,155. deploy/broker.py:479-482."
+      },
+      "expires_at": {
+        "value": null,
+        "type": "utc",
+        "_comment": "w1-contract.md:98. deploy/broker.py:373."
+      },
+      "grant_id": {
+        "value": null,
+        "type": "identifier",
+        "_comment": "w1-contract.md:99. deploy/broker.py:406."
+      },
+      "disclosure": {
+        "value": null,
+        "type": "identifier",
+        "_comment": "w1-contract.md:102. deploy/broker.py:371 (whole policy)."
+      },
+      "max_input_tokens": {
+        "value": null,
+        "type": "integer",
+        "_comment": "w1-contract.md:92. deploy/broker.py:387."
+      },
+      "max_output_tokens": {
+        "value": null,
+        "type": "integer",
+        "_comment": "w1-contract.md:93. deploy/broker.py:378."
+      },
+      "input_microusd_per_token": {
+        "value": null,
+        "type": "integer",
+        "_comment": "w1-contract.md:90. deploy/broker.py:449."
+      },
+      "output_microusd_per_token": {
+        "value": null,
+        "type": "integer",
+        "_comment": "w1-contract.md:91. deploy/broker.py:450."
+      },
+      "max_calls": {
+        "value": null,
+        "type": "integer",
+        "_comment": "w1-contract.md:94,121. deploy/broker.py:371 (whole policy)."
+      },
+      "max_cost_microusd": {
+        "value": null,
+        "type": "integer",
+        "_comment": "w1-contract.md:95,121. deploy/broker.py:371 (whole policy)."
+      }
+    },
+    "path": {
+      "value": null,
+      "type": "endpoint",
+      "_comment": "w1-contract.md:89,123,155. deploy/broker.py:421,480-482."
+    },
+    "audit_db": {
+      "value": null,
+      "type": "absolute_path",
+      "_comment": "w1-contract.md:101,155,188. deploy/broker.py:391,394."
+    },
+    "token_counter": {
+      "value": null,
+      "type": "absolute_path",
+      "_comment": "w1-contract.md:101,155. deploy/broker.py:487-492."
+    },
+    "disable_thinking": {
+      "value": null,
+      "type": "boolean",
+      "_comment": "w1-contract.md:89,123. deploy/broker.py:362-365,382."
+    }
+  },
+  "synthetic": {
+    "type": "boolean",
+    "value": null,
+    "_comment": "Renderer-only fixture marker. w1-contract.md:385."
+  },
+  "operator_ceiling_microusd": {
+    "type": "integer",
+    "value": null,
+    "_comment": "Renderer-only U. w1-contract.md:96,121. custody.bounds checks this separately from the grant."
+  }
+}
