@@ -1,8 +1,8 @@
-# B4 W1 round-1 amendments · 2026-12-10
+# B4 W1 amendments · 2026-12-10 to 2026-12-15
 
-Round 1 withheld the candidate. The authority for every entry is the parent's corresponding M or S decision under Discord 1580236605610921985. The anchor authorizes this scope correction. A1, A2 and A3 remain separate owner decisions. Independent re-adjudication is pending before W2. All 21 rows remain NOT-RUN, so no B4 observation is invalidated. A future measurement against a superseded passage cannot qualify under this candidate.
+Round 1 withheld the candidate. The authority for each round-1 entry is the parent's corresponding M or S decision under Discord 1580236605610921985. The anchor authorized the round-1 scope correction. W3 D5 has separate preparatory authorization recorded below. A1, A2 and A3 remain separate owner decisions. Round 1 required independent re-adjudication before W2. All 21 rows remain NOT-RUN, so no B4 observation is invalidated. A future measurement against a superseded passage cannot qualify under this candidate.
 
-C = docs/acceptance/b4/w1-contract.md, R = docs/acceptance/b4/w1/source-review.md, T = docs/acceptance/b4/register.tsv, D = docs/design/b4-live-release-qualification.md. Old line references address the round-1 candidate; new line references address this revision. R:129–139 records the cited source checks in finding order.
+C = docs/acceptance/b4/w1-contract.md, R = docs/acceptance/b4/w1/source-review.md, T = docs/acceptance/b4/register.tsv, D = docs/design/b4-live-release-qualification.md. In the round-1 entries, old line references address the round-1 candidate; new line references address this revision. R:129–139 records the cited source checks in finding order.
 
 ## M1 · Successful verify projection
 
@@ -1223,3 +1223,21 @@ Mountinfo describes this namespace at inspection time. A topology change before 
     }
 
 ```
+
+## W3-D5 · 2026-12-15 · Bind G4 before LV01 and carry the binding through LV03 issue
+
+**Old** The G4 requirement cell at C:34 previously read as follows.
+
+> `python3 -I scripts/b4/observe.py "$PREP_MANIFEST" "$INDEX" ACTION ID STIMULUS`, where ACTION is arm, before, after or verify, ID is the exact row ID, STIMULUS the row's fixed verb or indexed phase/action described below. arm binds a persistent independent reader and the supervisor before the first owned process runs. Each invocation addresses that same live journal and private acknowledgement channel; before/after snapshot one named stimulus, verify consumes retained samples only. Custodian serializes the ticket CAS outside product. No mutable financial mirror or provider DB access by the reader.
+
+**New** Append the following text in the same C:34 cell, one space after “No mutable financial mirror or provider DB access by the reader.” and before the closing table delimiter.
+
+> Before the first LV01 subject runs, G4 binds the reader and custody supervisor to PM, index, root, boot, births and the initial journal cursor. Only G5’s designated LV01/LV02 preparation operations may run with PD absent. For the C:32 G2-to-custody handoff of those operations, pass the checked, checkpointed index entry and existing non-authorizing operands with PD and allocation explicitly absent. For their G4 samples and acknowledgements, the packet state in C:188 and the common identity in C:199 record PM and the bound index with PD absent and no allocation. After the LV02 seal, custody and reader independently verify the original authenticated acceptance and append its PD and acceptance digest to that same uninterrupted binding before G3 arm. At the C:32 handoff for LV03 issue, require that authenticated PD and verify the claim and allocation are absent at entry; allocation is established only by the durable claim append. The checkpointed index or evidence directory never substitutes for an allocated ticket. Missing continuity closes admission.
+
+**Reason and authority** G4 must observe the first LV01 subject before an authenticated PD exists. Binding the later acceptance to the original preparation lets custody and the reader verify continuity through issue. The wording and transition table are in `w2/w2-1c-b-candidate.md:34–47`. D5 in `w2/w3-decision-attachment.md:47–54` identifies the affected rows and the dated C:5 amendment and review. Owner `lunarpulse_` expressly authorized preparatory adoption at 2026-12-15T08:14:47.702Z in Discord message `1582309940456849501`, following continuation `1582170457300533259` under approval `1580236605610921985`, as recorded in `E/b4-w3-preparatory-authorization.md`. This preparatory authorization binds no amount and is not an A1 affirmative.
+
+**Invalidated observations** None. All 21 register rows are NOT-RUN.
+
+**Affected rows** LV01/LV02 preparation uses the checkpointed PM and index through store preparation, admission and the original receipt seal (C:38,54,70,148,269,273). LV03 binds the authenticated acceptance to that history and checks preflight before allocation (C:55–58,156,277). Downstream provisioning and dispatch rely on the ticket winner and uninterrupted issued holder, with packet-state samples, supervision from birth, independent identity and acknowledgements, and witnesses armed before the dependent operations (C:188–189,197,199,223).
+
+**Review condition** A dated independent C:5 review of this amendment must precede any dependent wiring. The review is pending. Its log is `E/b4-w3-d5-amendment-review.log`.
