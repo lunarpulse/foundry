@@ -35,7 +35,7 @@ Notation: H is a nonzero lowercase 64-hex SHA-256 string. Hash the exact named o
 | boot | BOOT | Full independent kernel boot identity |
 | controller | birth | Actual controller live handle, task metadata and launch/image original |
 | reader | birth | Actual reader pinned independently by controller |
-| holder | birth | Reader's joined holder birth, acquired before its first resume |
+| holder | birth | Reader's joined holder birth: kernel members and live handle acquired before the newborn's first resume; image finalized at the verified exec stop |
 | cursor | cursor | Initial independent reader source position, before genesis append |
 | db | path exactly R/product.sqlite | Selected entry and independent root-relative resolution |
 | installation_id | ID (I) | Selected installation identity |
@@ -87,7 +87,7 @@ Offsets are byte positions even after multibyte UTF-8. Neither a controller rang
 | `boot` | Kernel boot identity | Match the full ID to the frozen boot component, controller registration and B. |
 | `controller` | Controller launch/image original, kernel task metadata and retained live handle | Match the complete controller leader birth, including boot, namespace, IDs, start, handle and image. |
 | `reader` | Controller’s independently pinned reader, launch/image original and live task/handle registration | Match the complete reader leader birth on the same boot. |
-| `holder` | Reader’s held birth-join original, holder’s own task observations and registered handle/image | Match the complete holder leader birth acquired before first resume. Require three distinct leaders. |
+| `holder` | Reader’s held birth-join original, holder’s own task observations and registered handle/image | Match the complete holder leader birth: kernel members and handle from the join before first resume, image equal to the payload digest observed at the verified exec stop. Require three distinct leaders. |
 | `cursor` | Registered independent reader stream and pre-append checkpoint | Match writer source, zero sequence, byte length and loss, and SHA-256 of empty bytes as predecessor. |
 | `db` | `e.db` and independent root-relative resolution | Match the registered DB and exactly `R/product.sqlite` under the selected working R. |
 | `installation_id` | `e.installation_id` | Require B `ID`; compare the selected I to registration. |
@@ -102,6 +102,8 @@ Offsets are byte positions even after multibyte UTF-8. Neither a controller rang
 `manifest_identity` has `dev:U, ino:U+, mount:U+, uid:U, mode:0..07777, nlink:1, ancestors:H`. Mode is a JSON decimal integer containing the permission bits. Registered no-follow inventories retain each component's device, inode, mount, ownership and mode from trusted root to leaf in order. An ancestor pin hashes the independently retained original inventory bytes. A byte pin alone cannot observe a symlink replacement. Compare the original manifest identity, public entry projection, canonical root and each ancestor against independent opened identities.
 
 A birth has `boot:BOOT, pidns:U+, tgid:PID, tid:PID, start:U+, handle:H, image:H`. Sources are the kernel boot/namespace, PID/thread-group and actual TID, /proc start ticks, reference to the retained live-handle registration, and digest of the pinned executable at exec. A birth reference hashes the compact birth object **without LF**. The three bootstrap/holder principals represented in B are distinct process leaders and share the boot. Later children and threads join at their actual stops. Never predict a PID or backfill a birth.
+
+**Holder image identity (addendum 7).** The holder leader runs two images in sequence: the launcher at the joined birth stop, the payload after exec. Retain the birth's kernel members and live handle at the join, before first resume; finalize `image` only at the verified `PTRACE_EVENT_EXEC` stop, with the observed payload digest. The launcher digest stays in the reader's immutable join original and is never a B member. Form B and write genesis only after the exec stop; a failed or absent exec stop is a setup exit with no B and no genesis.
 
 A cursor has `source:H, seq:U, length:U, previous:H, loss:U`. Source references the independently identified original writer stream. Sequence counts complete records, length counts exact committed octets, previous is the digest of the immediately preceding complete record including LF, and loss counts source losses. At genesis seq, length and loss are zero and previous is SHA-256(empty bytes), `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`. Every nonempty cursor has positive length and a real predecessor.
 

@@ -334,6 +334,92 @@ Addendum 2 proposes one reader-only syscall departure for S12/S13. Owner approva
 
 > Round B-2 shall add `parse_campaign_manifest_v1(raw, selected_index)` to `scripts/b4/g4/prep_types.py`, derive the checkpoint context and public projection from its result, replace the abbreviated test manifest with a conformant synthetic original, and cover the vectors in §6 while preserving the validator checks at :781–792 verbatim.
 
+## Addendum 7 · holder image identity (round A-8)
+
+- Cause: round C attempt 17 stopped before the first edit because the holder leader runs two images in sequence (the
+  launcher at the joined birth stop, the payload after exec) and no authorized input fixed which digest is
+  `B.holder.image` nor at which cut the seven-member holder birth is complete (`protocol.md:38,90,104`;
+  `g4-bind-design.md:32`; J2 `reader.c:1965`, `:2107–2110`).
+- Authoring: `zai/glm-5.3` through `omp` with read-only tools (`--thinking high`, `--tools read,grep,glob`),
+  2026-12-19T21:36:12Z–21:40:39Z, 61 quotes checked, from `E/b4-w3-g4-bind-addendum-7-task.md` — a substitution: the
+  pinned author `gpt-6.2-astra` hit its plan usage limit (`E/b4-w3-g4-bind-addendum-7-attempt1-quota.log`, "try
+  again at Dec 24th, 2026 12:31 PM"); the task and binding were unchanged and the log's second line records
+  `AUTHOR_MODEL`. As-authored bytes were `599d2120085372f1d24d54f116b99a41a2c2f4789e656a9f312dbea7ec9898cc`, 109
+  lines, 15,475 bytes (`E/b4-w3-g4-bind-addendum-7-raw.md`); the parent re-wrapped eight lines of 438–583 characters
+  to the 400 limit (whitespace only, 141 lines, `66dce448d96a120937e9177f6c96cc315a2135274e5afa4a7b532f1852480468`,
+  `E/b4-w3-g4-bind-addendum-7-r1.md`).
+- Review r1: `deepseek/deepseek-v4-pro`, thinking high, read-only tools, 2026-12-19T21:44:36Z–21:50:36Z, 50 anchors
+  opened, rubric BR-1 to BR-11 frozen in `E/b4-w3-g4-bind-addendum-7-review-task.md`. **WITHHELD — MUST 5, SHOULD
+  0**; eight rows TRUE, BR-3, BR-4 and BR-8 FALSE. MUST-1: `protocol.md:13` → `:12`. MUST-2: `reader.c:1233` is the
+  exec-path name check, not a launcher-image check. MUST-3: the fsync text is `g4-bind-design.md:77`, not `:59`.
+  MUST-4: the grep claim (four protocol hits, none in tests). MUST-5: two B-2 vectors with no twin representation.
+  All applied by the parent on logical lines (`~/.hermes/cache/scratch/apply-r1-musts.py`); two reviewer
+  replacements were corrected before filing: MUST-2's new anchor `reader.c:1216` is `:1222` at HEAD, and MUST-5's
+  `Reason.COVERAGE` for an absent `image` is the frame refusal (`match_binding` → `encode` → `_need` default
+  `Reason.FRAME`; `protocol.md:136` "coverage or frame refusal"). The amended copy filed below is 148 lines, 16,039
+  bytes, `e6acce622882661d2291917dc8a2e654136bffd803c24559283abd1596ace09c`. Verdict filed verbatim at the end of
+  this record with trailing spaces removed (0 lines), body SHA-256
+  `dfd5cfdbb374af29191d9cfca19b2d5edc747784bde7b4b062cfe540fd0862c4`.
+- Review r2: same reviewer configuration, 2026-12-19T21:59:15Z–22:02:27Z, rubric CR-1 to CR-7 in
+  `E/b4-w3-g4-bind-addendum-7-review-r2-task.md` (MUST application, the two parent corrections, scope, carry-over),
+  36 anchors opened. **ACCEPTED — MUST 0, SHOULD 0**; CR-2 confirmed `:1222`, CR-5 ruled FRAME the correct twin
+  outcome, CR-6 confirmed only the five declared regions differ. Verdict filed verbatim at the end of this record
+  with trailing spaces removed (0 lines), body SHA-256
+  `81f79f4d527a2171cca31e6f770d12e1b0dfa85c50037b06e8e17a7bd65b9b24`.
+- Decision: `B.holder.image` is the payload digest observed at the verified `PTRACE_EVENT_EXEC` stop; the reader
+  retains the joined kernel members and live handle before first resume, resumes the newborn once, finalizes `image`
+  at the exec stop and forms B and writes genesis only then; the launcher digest is never a B member and stays in
+  the reader's immutable join original under B-1/B-3; the birth keeps seven members and the controller and reader
+  rows are unchanged; a failed or absent exec stop is a setup exit with no B, no genesis and no arm record.
+- **Change-control item (meaning amendment).** Amends the protocol holder row (`:38`), the §B holder mapping row
+  (`:90`) and the birth-paragraph cut (`:104`, via the added note "Holder image identity"); design `:32` is a
+  clarification and the note after `:61` an addition. Adds no journal member, tag, field, enum value, refusal
+  reason, syscall or channel. Under the owner's standing "do as recommended" instruction (message
+  `1583876411083460674`, 2026-10-23) the parent filed it after cross-family review ACCEPTED and records it here as
+  an explicit item the owner may veto; a veto stops round C and reopens the holder identity as a new addendum. The
+  owner-facing sentence is §8 of the filed addendum.
+- Consequence: round C keeps its four-file allowlist and implements the holder birth through the eight rows quoted
+  below (join and retain, one resume, exec-stop verification, image finalization, B and genesis; own image
+  derivation, registration comparison, B reproduction); no J2 function is copied or modified and no `_Static_assert`
+  is added. A bounded **round B-2** adds four vectors to the twin tests with the scope sentence quoted below;
+  `_birth` and the checkpoint validator stay verbatim.
+- Filing: the two protocol rows are replaced in place; the protocol note is inserted after `:104`; the design
+  sentence in `:32`; the design note after `:61`; the §4 record decision is this section. No other accepted sentence
+  changed. The round C rows and the round B-2 sentence are §5 and §6 of the filed addendum.
+
+> Reader's holder-birth steps (PROJECTIONS-style, J2 primitives only):
+
+> | Step | Existing primitive and original | Required comparison before transition |
+> |---|---|---|
+> | Join and retain | `join_birth` + registration, `reader.c:1940–1970` (digest from `m->launcher.file.sha256`, `:1965`) | At the newborn's initial stop record creator event, boot, pidns, tgid, tid, start ticks, uid/gid, launcher digest and registered live handle; durably retain before first resume. |
+> | Resume once | First `bootstrap_step` of the initial stop, `reader.c:2064` | Exactly one resume of the newborn; no B exists yet; a missing initial half is C10 (`protocol.md:270`). |
+> | Exec-stop verification | `exec_event`, `reader.c:1252–1275` | `PTRACE_EVENT_EXEC`; former TID equals TID; zero open slots after; post-exec `exe` equals the pinned payload stat; image SHA-256 equals the pinned payload digest; start ticks unchanged. |
+> | Image finalization | Registration digest replacement, `reader.c:2107–2110` | Registration image := observed payload digest; the launcher digest remains only in the join original. |
+> | B and genesis | Arm-record fsync, `g4-bind-design.md:77`; `protocol.md:157` | Form canonical B with the finalized holder birth; fsync file and directory; publish genesis only now. |
+
+> Native holder rows:
+
+> | Step | Existing primitive and original | Required comparison before transition |
+> |---|---|---|
+> | Own image derivation | `exe` hash in task sampling, `holder.c:4062–4078` | Post-exec digest of its own executable equals the pinned payload digest. |
+> | Registration comparison | `independent_held`, `holder.c:2997–3003` | Own image digest equals the registration digest; mismatch → `packet_binding`. |
+> | B reproduction | Addendum 1 decision 3, `g4-bind-design-record.md:663` | Reproduce B from registered originals; the reader's join original supplies the kernel half; missing join or exec observation → `reader_coverage_required`. |
+
+> Round B-2 shall add to `scripts/b4/tests/test_g4_protocol.py` four holder-image vectors — holder image equal to
+> the registered payload digest (accept); holder image equal to the launcher digest recorded in the join original
+> (refuse, `Reason.BINDING`); holder birth `start` differing from the registered `start` (refuse, `Reason.BINDING`);
+> holder birth `image` absent (refuse, `Reason.FRAME`, the frame refusal `protocol.md:136` allows for a missing
+> original) — while `scripts/b4/g4/prep_types.py` keeps `_birth` (`image=_digest`, no launcher/payload distinction)
+> and the checkpoint validator verbatim; no existing vector or test changes. The reader-side join-versus-exec start
+> check and the absent-exec-stop refusal (`reader_coverage_required`) are reader-only and out of the twin reducer's
+> scope.
+
+> **Holder image identity (addendum 7).** The holder leader runs two images in sequence: the launcher at the joined
+> birth stop, the payload after exec. Retain the birth's kernel members and live handle at the join, before first
+> resume; finalize `image` only at the verified `PTRACE_EVENT_EXEC` stop, with the observed payload digest. The
+> launcher digest stays in the reader's immutable join original and is never a B member. Form B and write genesis
+> only after the exec stop; a failed or absent exec stop is a setup exit with no B and no genesis.
+
 
 ## What acceptance does not change
 
@@ -1383,3 +1469,202 @@ MUST: 0   SHOULD: 0
 Decision: ACCEPTED
 
 anchors_opened=8
+
+# B4 W3 · G4 reader binding · review r1 verdict on addendum 7 (verbatim, trailing spaces removed)
+
+# B4 W3 · G4 reader binding · cross-family review r1 of addendum 7 (round A-8)
+
+BR-1: TRUE — protocol.md:12,38,67,90,104,157; launcher.c:45,57–68; reader.c:1965,2064,2107–2110,1252–1275; holder.c:4062–4078,2997–3003 — The gap is real (no authorized input names the digest or the completeness cut) and all six §1 confirmations are accurate, including the corrected anchor: the birth paragraph is `protocol.md:104` and the parent's `:67` is the manifest-index paragraph.
+BR-2: TRUE — protocol.md:104; g4-bind-design.md:32; reader.c:2110; holder.c:4062–4078; record:663 — The payload-digest reading is forced, not chosen: post-exec the holder's `/proc/self/exe` yields only the payload digest, so a launcher-digest `image` is unreproducible by the holder and the decision follows from the sources.
+BR-3: FALSE — protocol.md:12,104; g4-bind-design.md:44,46; reader.c:1216,1233,1965 — The seven-member birth and "launcher covered by B-1/B-3/join-original" substance is right, but §2.2 miscites the join-original sentence as `protocol.md:13` (text at `:12`) and mislabels `reader.c:1233` (the `b4-fixture-subject` name check) as the "launcher-image literal check".
+BR-4: FALSE — reader.c:1252–1275,2107–2110; protocol.md:157,270; g4-bind-design.md:34,46,59,77,228 — The ordering is consistent with C10, first-instruction coverage and the `:59` enrollment rule, but §3/§5 cite `g4-bind-design.md:59` for "B and genesis only after finalization" and "Arm-record fsync"; `:59` is actually the "Other threads, exec shims" row, the fsync text is at `:77`, and the genesis-after-finalization claim stands on `protocol.md:157` plus the new ruling.
+BR-5: TRUE — g4-bind-design.md:46; protocol.md:136,270,339 — A failed/absent exec stop is a setup exit with no B/genesis/arm record and only the reader's bootstrap stream surviving, consistent with `:136` "Remain clean, no permit" and the no-durable-holder-refusal-before-genesis ruling.
+BR-6: TRUE — protocol.md:36–38,88–90; g4-bind-design.md:32 — `:38`/`:90` are genuine meaning amendments that preserve the source column and "three distinct leaders"; `:32` is a clarification (the original already joins identity at exec); controller/reader rows rightly stay unchanged because each pins one image before exec with no launcher/payload split.
+BR-7: TRUE — reader.c:1940–1970,2064,1252–1275,2107–2110,2170–2180; holder.c:4062–4078,2997–3003,7183; protocol.md:136 — Every projection row cites an existing J2 primitive doing what the row says, and refusals remain `packet_binding`/`reader_coverage_required` with no new syscall/tag/reason.
+BR-8: FALSE — prep_types.py:142–145,775–803; test_g4_protocol.py:41–43,624,636 — `_birth` (`image=_digest`) and the validator stay verbatim, but "start differing between join and exec" and "an absent exec observation" have no twin representation (single `start`, no join/exec field), and the "grep returns nothing" claim is false (four hits, all in `protocol.md:12,38,90,270`).
+BR-9: TRUE — addendum §7 — §7 honestly states no G4 image has been executed, launcher-digest durability is round C's obligation, and the holder derivation is first exercised in the round C review.
+BR-10: TRUE — reviewed/raw files; pre-hashes; log — The reviewed file (141 lines ≤160) differs from the raw only by line breaks/whitespace, the status block records `quotes_checked=61`, `files_written=0`, HEAD is unchanged, and the log's `AUTHOR_MODEL` line records the substitution.
+BR-11: TRUE — log AUTHOR_MODEL; task §1 — Author `zai/glm-5.3` and reviewer `deepseek/deepseek-v4-pro` are different families; nothing in the text depends on the author model; task and binding unchanged.
+
+MUST: 5   SHOULD: 0
+
+MUST-1 (BR-3, §2.2): "the reader's immutable join original carrying the launcher digest (`reader.c:1965`; `protocol.md:13` "Immutable birth/exec links in independent reader stream")" → "…`protocol.md:12` "Immutable birth/exec links in independent reader stream")". The sentence is on line 12 (the holder coverage row), not 13; §1.4 already uses `:12`.
+
+MUST-2 (BR-3, §2.2): "and the launcher-image literal check (`reader.c:1233`)" → "and the exec-path name literal check (`reader.c:1233`, the `b4-fixture-subject` name; the launcher image is checked by `differs_stat(&v->pre_task.exe,&im->file.after,…)` at `reader.c:1216`)". `reader.c:1233` compares `im->name.bytes` to `"b4-fixture-subject"`, which pins the payload name, not the launcher image.
+
+MUST-3 (BR-4, §3 and §5): "B is formed and genesis written only after finalization (`protocol.md:157`; `g4-bind-design.md:59`)" → "…(`protocol.md:157` "joined holder"; `g4-bind-design.md:77` "Reader fsyncs the arm record and directory")"; and "Arm-record fsync, `g4-bind-design.md:59`; `protocol.md:157`" → "Arm-record fsync, `g4-bind-design.md:77`; `protocol.md:157`". `:59` is the "Other threads, exec shims" row (enrollment rule); the fsync text lives at `:77`.
+
+MUST-4 (BR-8, §6): "grep for "first resume|acquired before|launcher digest" over `scripts/b4/tests` and `scripts/b4/g4` returns nothing, so no test pins the amended sentences" → "grep for "first resume|acquired before|launcher digest" over `scripts/b4/tests` returns nothing; over `scripts/b4/g4` it hits `protocol.md:12,38,90,270` (the protocol rows being amended), so no test pins the amended sentences".
+
+MUST-5 (BR-8, §6): "a `start` value differing between the join and the exec observation (refuse, `Reason.BINDING`); an absent exec observation (refuse, `Reason.COVERAGE`)" has no twin representation: `_birth` carries one `start` and one `image` with no join/exec field, so neither vector is expressible against the reducer as written. Replace with the minimal representation the twin supports — "holder birth `start` differing from the registered `start` (refuse, `Reason.BINDING`); holder birth `image` absent (refuse, `Reason.COVERAGE`)" — and state that the reader-side join-vs-exec start check and the absent-exec-stop refusal are reader-only and out of the twin reducer's scope.
+
+Decision: WITHHELD
+anchors_opened=50
+
+# B4 W3 · G4 reader binding · addendum 7 (filed verbatim after review r2 ACCEPTED; the five review-r1 MUST edits and two parent corrections applied — `protocol.md:12`, exec-path name check with `reader.c:1222`, fsync `g4-bind-design.md:77`, grep result, twin vectors with `Reason.FRAME`)
+
+# B4 W3 · G4 reader binding · Addendum 7 (round A-8): the holder's executable identity in `B.holder.image`
+
+## 1. Gap confirmed
+
+Every parent bullet is confirmed against HEAD `587fb5e3f0a58b951e668b2e882908f22e3c270c` (ref `refs/heads/w3-integration` read directly; it matches the frozen value).
+
+1. Confirmed. `launcher.c` clones with `CLONE_PARENT|SIGCHLD` (`launcher.c:45`), the newborn continues launcher code, sets `FD_CLOEXEC` on payload slot 4 (`launcher.c:57–63`) and `execveat`s it (`launcher.c:64–68`). At the joined birth stop the running image is the launcher; only after `PTRACE_EVENT_EXEC` is it the payload.
+2. Confirmed. `reader.c:1965` copies `m->launcher.file.sha256` into the registration at `join_birth`; the first
+   resume is `bootstrap_step(m,&m->birth.initial,&m->initial,false)` at `reader.c:2064`; the replacement with
+   `m->subject.image.sha256` happens only after `exec_event` (`reader.c:2107–2110`), which enforces former TID
+   equals TID, zero slots after, post-exec `exe` equals the pinned payload stat, image SHA-256 equals the pinned
+   digest, start ticks unchanged (`reader.c:1252–1275`).
+3. Confirmed. `holder.c:4062–4078` hashes the task's `exe` into `birth.digest` post-exec; `holder.c:2997–3003` compares it with `reg->binding.subject.digest`. The holder cannot observe the launcher image.
+4. Confirmed, with one anchor correction: at HEAD the seven-member birth paragraph ("`image:H` … digest of the pinned executable at exec") is at `protocol.md:104`; `protocol.md:67` is the manifest-index paragraph (post-addendum-6 numbering). `:38`, `:90`, `:157`, `:12` quote as the parent reads them.
+5. Confirmed: `g4-bind-design.md:32,44,46,52`; `g4-bind-design-record.md:663` (holder checks births from "the reader's held birth-join original, its own task observations and registered live handles"; "The reader remains the witness of the kernel join").
+6. Confirmed. No authorized input names the digest or the completeness cut; "complete holder leader birth acquired before first resume" (`protocol.md:90`) and "`image` … at exec" (`protocol.md:104`) cannot hold at the same instant.
+
+Gap, one sentence: the accepted inputs never fix which digest — launcher at the join or payload after exec — is `B.holder.image`, nor at which cut the seven-member holder birth is complete, so the reader cannot form B.
+
+## 2. Decisions
+
+1. `B.holder.image` is the **payload digest observed at the verified exec stop**. Authority: `protocol.md:104` ("digest of the pinned executable at exec" — the pinned executable at that event is the fd 4 payload); `g4-bind-design.md:32` ("executable identity joined at exec") and `:44` (B-1 pre-exec pin); `reader.c:2107–2110`; `holder.c:4062–4078` with `holder.c:2997–3003`.
+2. The launcher digest **may not be a B member**. The birth keeps its seven members unchanged (`protocol.md:104`);
+   no new member, no approved-departure item. Launcher identity remains covered by B-1's pre-exec pin
+   (`g4-bind-design.md:44`), B-3's bounded prefix (`:46`), the reader's immutable join original carrying the
+   launcher digest (`reader.c:1965`; `protocol.md:12` "Immutable birth/exec links in independent reader stream") and
+   the exec-path name literal check (`reader.c:1233`, the `b4-fixture-subject` name; the launcher image is checked
+   by `differs_stat(&v->pre_task.exe,&im->file.after,…)` at `reader.c:1222`).
+3. Rationale: the holder must reproduce B from its own observations and the reader's originals (`g4-bind-design-record.md:663`); post-exec it can observe only the payload. A launcher-digest member would make B unreproducible by one principal and contradict J2, which replaces the digest before any exchange (`reader.c:2110`).
+4. Ordering: retain at the join, finalize `image` at the verified exec stop, form B and genesis only then (§3). The holder birth is **complete** when the seventh member is finalized at the exec stop; the six kernel members and handle are fixed at the join. Genesis requires the joined holder (`protocol.md:157`).
+5. Controller and reader births (`protocol.md:36–37`, `:88–89`) do not face the question: their rows carry no "before first resume" cut; each launching principal pins the image before exec (B-1, `g4-bind-design.md:44`) and registers the birth from post-exec observation, so exactly one image exists at registration. The same executed-image rule applies by analogy; those rows are unchanged.
+6. Failure: a failed or absent exec stop is a setup exit — "Setup/exec failure exits" (`g4-bind-design.md:46`), C10 (`protocol.md:270`), A11 (`protocol.md:339`); no B, no genesis, and the refusal vocabulary of §5 applies only where a counterpart exists (`protocol.md:136`).
+
+## 3. Holder image identity
+
+Normative ruling (filed as the §4 protocol note; the design note carries the same rule):
+
+- The holder leader runs two images in sequence: the launcher at the joined birth stop, the payload after exec.
+- The reader retains the kernel members (boot, pidns, tgid, tid, start ticks) and the registered live handle at the join, before first resume; it resumes the newborn once.
+- `image` is finalized only at the verified `PTRACE_EVENT_EXEC` stop (`reader.c:1252–1275` checks) with the observed payload digest; the launcher digest stays in the reader's immutable join original and is never a B member.
+- B is formed and genesis written only after finalization (`protocol.md:157` "joined holder"; `g4-bind-design.md:77` "Reader fsyncs the arm record and directory").
+- Exec stop fails a check or never arrives (newborn exits instead): the reader exits per `g4-bind-design.md:46` —
+  this is a setup exit, not a packet refusal, because no holder counterpart exists yet. No B, no genesis, no
+  arm-record fsync; state remains clean with no permit (`protocol.md:136`). The durable record that survives is the
+  reader's bootstrap stream: the join original (creator event, initial stop, launcher digest, handle) plus the
+  recorded failed or absent exec observation. A11 still refuses any later re-exec before advancing
+  (`protocol.md:339`).
+- Holder-side vocabulary, unchanged: image or birth mismatch → `packet_binding`; missing join or exec observation → `reader_coverage_required` (`protocol.md:136`). No new syscall, no `_Static_assert`, no new tag.
+
+## 4. Insertions
+
+Protocol holder row, `protocol.md:38` — replacement (meaning amendment: the row tied the complete birth to pre-resume acquisition; the new text splits the cut):
+
+> | holder | birth | Reader's joined holder birth: kernel members and live handle acquired before the newborn's first resume; image finalized at the verified exec stop |
+
+Protocol §B holder mapping row, `protocol.md:90` — replacement (meaning amendment: same reason, and it names the image source):
+
+> | `holder` | Reader's held birth-join original, holder's own task observations and registered handle/image | Match the complete holder leader birth: kernel members and handle from the join before first resume, image equal to the payload digest observed at the verified exec stop. Require three distinct leaders. |
+
+Protocol, after `:104` — new normative note "Holder image identity" (addition carrying the ruling; counted with the §B change-control item):
+
+> **Holder image identity (addendum 7).** The holder leader runs two images in sequence: the launcher at the joined
+> birth stop, the payload after exec. Retain the birth's kernel members and live handle at the join, before first
+> resume; finalize `image` only at the verified `PTRACE_EVENT_EXEC` stop, with the observed payload digest. The
+> launcher digest stays in the reader's immutable join original and is never a B member. Form B and write genesis
+> only after the exec stop; a failed or absent exec stop is a setup exit with no B and no genesis.
+
+Design birth sentence, `g4-bind-design.md:32` — replacement of that sentence only (clarification: the literal already joins identity at exec; this makes the cut order explicit; no accepted meaning changes):
+
+> "Birth" means full boot ID, PID namespace, PID/TGID, TID, `/proc` start ticks and pinned live handle acquired at the kernel stop, with executable identity joined at exec: a leader that execs after its join retains the kernel members and handle before first resume and finalizes `image` from the executed image at the verified exec stop.
+
+Design, after `:61` — new note (addition; mirrors the addendum-1 note form):
+
+> **Note to the Supervisor/holder row (addendum 7).** The holder leader runs the launcher image at its joined birth
+> stop and the payload image after exec. `B.holder.image` is the payload digest observed at the verified exec stop;
+> the launcher digest remains in the reader's immutable join original and in the B-1 pre-exec pin, never in B. The
+> reader forms B and genesis only after the exec stop; setup/exec failure exits with no B and no genesis.
+
+Record, `g4-bind-design-record.md` — one "Addendum 7" section (cause, authoring, review, decision, change-control, veto):
+
+> ## Addendum 7 · holder image identity (round A-8)
+> - Cause: round C attempt 17 stopped before the first edit because no authorized input fixed which digest — the launcher image at the joined birth stop or the payload image after exec — is `B.holder.image`, nor at which cut the seven-member holder birth is complete (`protocol.md:38,90,104`; `g4-bind-design.md:32`).
+> - Authoring: read-only design round from `E/b4-w3-g4-bind-addendum-7-task.md`; the parent files the final message verbatim below with its digest.
+> - Review: cross-family review before filing; a WITHHELD verdict reopens this addendum before round C.
+> - Decision: `B.holder.image` is the payload digest observed at the verified `PTRACE_EVENT_EXEC` stop; the reader
+> retains the joined kernel members and live handle before first resume, finalizes `image` at the exec stop, and
+> forms B and genesis only then. The launcher digest is never a B member; it stays in the reader's immutable join
+> original under B-1/B-3. The birth keeps seven members; the controller and reader rows are unchanged.
+> - Change-control item: meaning amendment of the protocol holder row (`:38`), the §B holder mapping row (`:90`) and
+> the birth-paragraph cut (`:104`, via the added note); design `:32` is a clarification and the note after `:61` an
+> addition. No new member, tag, reason, syscall or channel. Under the owner's standing "do as recommended"
+> instruction the parent files it after cross-family review ACCEPTED and records it here as an explicit item the
+> owner may veto; a veto stops round C and reopens the holder identity as a new addendum.
+> - Filing: the two protocol rows are replaced in place; the protocol note is inserted after `:104`; the design sentence after `:32`; the design note after `:61`. No other accepted sentence changes; the round C rows and the round B-2 sentence are §5 and §6 of the filed addendum.
+
+## 5. Round C consequence
+
+Reader's holder-birth steps, PROJECTIONS-style, J2 primitives only:
+
+| Step | Existing primitive and original | Required comparison before transition |
+|---|---|---|
+| Join and retain | `join_birth` + registration, `reader.c:1940–1970` (digest from `m->launcher.file.sha256`, `:1965`) | At the newborn's initial stop record creator event, boot, pidns, tgid, tid, start ticks, uid/gid, launcher digest and registered live handle; durably retain before first resume. |
+| Resume once | First `bootstrap_step` of the initial stop, `reader.c:2064` | Exactly one resume of the newborn; no B exists yet; a missing initial half is C10 (`protocol.md:270`). |
+| Exec-stop verification | `exec_event`, `reader.c:1252–1275` | `PTRACE_EVENT_EXEC`; former TID equals TID; zero open slots after; post-exec `exe` equals the pinned payload stat; image SHA-256 equals the pinned payload digest; start ticks unchanged. |
+| Image finalization | Registration digest replacement, `reader.c:2107–2110` | Registration image := observed payload digest; the launcher digest remains only in the join original. |
+| B and genesis | Arm-record fsync, `g4-bind-design.md:77`; `protocol.md:157` | Form canonical B with the finalized holder birth; fsync file and directory; publish genesis only now. |
+
+Native holder rows:
+
+| Step | Existing primitive and original | Required comparison before transition |
+|---|---|---|
+| Own image derivation | `exe` hash in task sampling, `holder.c:4062–4078` | Post-exec digest of its own executable equals the pinned payload digest. |
+| Registration comparison | `independent_held`, `holder.c:2997–3003` | Own image digest equals the registration digest; mismatch → `packet_binding`. |
+| B reproduction | Addendum 1 decision 3, `g4-bind-design-record.md:663` | Reproduce B from registered originals; the reader's join original supplies the kernel half; missing join or exec observation → `reader_coverage_required`. |
+
+Failure: as §3 — reader setup exit (`g4-bind-design.md:46`), no B, no genesis, join original survives; `reader.c:2170–2180` keeps comparing the registration digest against the holder image digest at bind. The `argv[0]` literal change at `holder.c:7183` is already task-scoped (`E/b4-w3-g4-impl-c-task.md:88–113`) and unaffected.
+
+## 6. Round B-2 scope
+
+`scripts/b4/g4/prep_types.py` models the birth `image` as a bare `_digest` (`prep_types.py:142–145`): it carries **no launcher/payload distinction** — the twin cannot express it, so the identity is pinned by vectors, not schema. Keep `_birth` and the checkpoint validator (`prep_types.py:775–803`) verbatim.
+
+Binding scope sentence for the record:
+
+> Round B-2 shall add to `scripts/b4/tests/test_g4_protocol.py` four holder-image vectors — holder image equal to
+> the registered payload digest (accept); holder image equal to the launcher digest recorded in the join original
+> (refuse, `Reason.BINDING`); holder birth `start` differing from the registered `start` (refuse, `Reason.BINDING`);
+> holder birth `image` absent (refuse, `Reason.FRAME`, the frame refusal `protocol.md:136` allows for a missing
+> original) — while `scripts/b4/g4/prep_types.py` keeps `_birth` (`image=_digest`, no launcher/payload distinction)
+> and the checkpoint validator verbatim; no existing vector or test changes. The reader-side join-versus-exec start
+> check and the absent-exec-stop refusal (`reader_coverage_required`) are reader-only and out of the twin reducer's
+> scope.
+
+No existing vector or test must change: `birth()` uses synthetic labels (`test_g4_protocol.py:41–43`); the
+changed-custody-birth refusal already exists (`:624`); grep for "first resume|acquired before|launcher digest" over
+`scripts/b4/tests` returns nothing; over `scripts/b4/g4` it hits `protocol.md:12,38,90,270` (the protocol rows being
+amended), so no test pins the amended sentences; the protocol note adds no registry ID row, so the 117-ID count test
+is unaffected.
+
+## 7. Residual
+
+- No G4 image has been executed; the first real G4 exec stop is observed only in a later qualified round. This ruling matches J2's already-qualified behavior (`reader.c:1965/2064/2107–2110`) but the G4-native reader and holder are unwritten.
+- Durability of the launcher digest inside the G4 reader's bootstrap stream is round C's implementation obligation; the twin models it only as a test-supplied digest, never a real image.
+- The anchor shift noted in §1 item 4 (`protocol.md:67` vs `:104`) is reported, not fixed here; the parent re-verifies anchors at filing.
+- Whether the holder's own `image` derivation and comparison rows behave as ruled is first exercised in the round C review, not by this addendum.
+
+## 8. Owner sentence
+
+Frozen by this addendum: `B.holder.image` is the payload digest observed at the verified exec stop, kernel members retained at the join before first resume, launcher digest never a B member and still covered by B-1/B-3 and the reader's join original; not changed: the seven-member birth, the manifest grammar, any refusal reason, tag or syscall, the W1 contract text, and no measurement is re-run.
+
+# B4 W3 · G4 reader binding · review r2 verdict on addendum 7 (verbatim, trailing spaces removed)
+
+# B4 W3 · G4 reader binding · addendum 7 r2 review — MUST application
+
+CR-1: TRUE — `protocol.md:12`; addendum §2.2 — §2.2 now cites `protocol.md:12` "Immutable birth/exec links in independent reader stream", and that sentence is verbatim on `protocol.md:12` (holder coverage row).
+CR-2: TRUE — `reader.c:1233–1234`, `reader.c:1222`; addendum §2.2 — `:1233`/`:1234` is the `b4-fixture-subject` name check (`OUTSIDE(im->name.length,!=,sizeof("b4-fixture-subject"))` + `differs_bytes(im->name.bytes,"b4-fixture-subject",…)`) and `:1222` is `differs_stat(&v->pre_task.exe,&im->file.after,SOURCE_SITE)`, so the filed sentence is accurate.
+CR-3: TRUE — `protocol.md:157`; `g4-bind-design.md:77`, `:59`; addendum §3, §5 — §3 quotes `:157` "joined holder" and `:77` "Reader fsyncs the arm record and directory", the §5 row cites `:77`, and grep finds no `:59` anywhere in the final file.
+CR-4: TRUE — grep `scripts/b4/g4`, `scripts/b4/tests` for `first resume|acquired before|launcher digest` — `tests` returns nothing and `g4` hits exactly `protocol.md:12,38,90,270`, matching the amended §6 sentence.
+CR-5: TRUE — `prep_types.py:38–41,103–106,142–145,404–408`, `:15`; `protocol.md:136` — `match_binding` encodes the remote B, and a missing `image` key fails `_object`/`_birth` via `_need`'s default `Reason.FRAME` (BINDING is unreachable because `encode` raises before the `left == encode(remote)` compare, and COVERAGE is the reader-side coverage refusal, not the schema check), so FRAME is the correct twin outcome and `protocol.md:136`'s "coverage or frame refusal" permits it; the reader-only `reader_coverage_required` sentence matches §5's "missing join or exec observation → reader_coverage_required".
+CR-6: TRUE — full raw diff of r1 vs final; grep `^.{401,}` — only the five declared regions differ (MUST-1…MUST-5 plus the two parent corrections :1222/FRAME and the declared reader-only sentence), every other line is byte-identical, and no line exceeds 400 chars.
+CR-7: TRUE — HEAD ref (`587fb5e3f0a58b951e668b2e882908f22e3c270c`); §1, §2.1, §3 bullet 5, §4, §5, §7; `protocol.md:136` — the untouched sections carrying BR-1/BR-2/BR-5/BR-6/BR-7/BR-9 remain byte-identical, HEAD is unchanged (BR-10/BR-11), and the corrected anchors only tighten BR-7's `:77` fsync cite.
+
+MUST: 0   SHOULD: 0
+
+Decision: ACCEPTED
+anchors_opened=36
