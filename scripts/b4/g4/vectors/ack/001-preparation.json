@@ -1,0 +1,26 @@
+{
+  "message": {
+    "schema_version": 1,
+    "campaign": "synthetic",
+    "pm": "1111111111111111111111111111111111111111111111111111111111111111",
+    "pd": null,
+    "index": 1,
+    "boot": "11111111-1111-1111-1111-111111111111",
+    "observer_pid": 2,
+    "observer_start": 2,
+    "subject_pid": 3,
+    "subject_start": 3,
+    "tid": 3,
+    "edge": "cli.before",
+    "phase": "entry",
+    "syscall": 3,
+    "fd_identity": null,
+    "stimulus_nonce": "2222222222222222222222222222222222222222222222222222222222222222",
+    "seq": 1,
+    "previous": "1111111111111111111111111111111111111111111111111111111111111111",
+    "proof": "40a5540d3a145eb555b0b50d19368f2fe213a633577b7ccb420bfb2f6cf88bd7",
+    "stop_ns": 1,
+    "deadline_ns": 10
+  },
+  "expect": "accept"
+}

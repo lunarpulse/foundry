@@ -1,0 +1,6 @@
+{
+  "stage": "inode",
+  "path": "mode",
+  "value": 438,
+  "expect": "channel_frame"
+}

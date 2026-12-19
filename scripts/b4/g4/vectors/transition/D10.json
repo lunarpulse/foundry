@@ -1,0 +1,6 @@
+{
+  "at": "bind",
+  "path": "custody_originals/mapping_rows",
+  "value": [],
+  "expect": "owner_acceptance_required"
+}

@@ -1,0 +1,6 @@
+{
+  "stage": "select",
+  "path": "path",
+  "value": "/run/foundry/providers/broker.sock",
+  "expect": "packet_binding"
+}

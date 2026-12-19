@@ -1,0 +1,6 @@
+{
+  "at": "inspect",
+  "path": "claim",
+  "value": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "expect": "packet_binding"
+}

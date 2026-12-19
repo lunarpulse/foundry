@@ -1,0 +1,40 @@
+{
+  "message": {
+    "schema_version": 1,
+    "tag": "loss",
+    "b": "2b80e324aea557f6cda7e2141445ee5d7fbd34f95a2edd1e328e91c298049b01",
+    "pd": null,
+    "allocation": null,
+    "writer": "holder",
+    "writer_birth": "cf9d5cdad4d2e9e397cd81c9beb1735d93ab1199c51f60a0532f3a19becdf52e",
+    "subject": "cf9d5cdad4d2e9e397cd81c9beb1735d93ab1199c51f60a0532f3a19becdf52e",
+    "tid": 3,
+    "tid_seq": 1,
+    "seq": 1,
+    "cursor": {
+      "source": "1111111111111111111111111111111111111111111111111111111111111111",
+      "seq": 1,
+      "length": 1,
+      "previous": "1111111111111111111111111111111111111111111111111111111111111111",
+      "loss": 0
+    },
+    "action": "before",
+    "id": "LV01",
+    "stimulus": "prepare-store",
+    "stimulus_nonce": "2222222222222222222222222222222222222222222222222222222222222222",
+    "target": "1111111111111111111111111111111111111111111111111111111111111111",
+    "last_covered": {
+      "source": "2222222222222222222222222222222222222222222222222222222222222222",
+      "seq": 1,
+      "length": 1,
+      "previous": "1111111111111111111111111111111111111111111111111111111111111111",
+      "loss": 0
+    },
+    "unknown_from": 1,
+    "detected_ns": 10,
+    "pending": null,
+    "loss_count": 1,
+    "reason": "reader-death"
+  },
+  "expect": "accept"
+}

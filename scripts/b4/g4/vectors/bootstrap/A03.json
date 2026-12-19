@@ -1,0 +1,6 @@
+{
+  "stage": "launch",
+  "path": "image",
+  "value": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "expect": "packet_binding"
+}

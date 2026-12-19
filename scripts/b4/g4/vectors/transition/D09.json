@@ -1,0 +1,6 @@
+{
+  "at": "bind",
+  "path": "reader_originals/expected/pm",
+  "value": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "expect": "owner_acceptance_required"
+}

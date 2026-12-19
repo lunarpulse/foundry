@@ -1,0 +1,6 @@
+{
+  "at": "LV01-row-before-held",
+  "path": "registered_stop/subject",
+  "value": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "expect": "packet_binding"
+}

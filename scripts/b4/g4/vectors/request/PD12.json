@@ -1,0 +1,6 @@
+{
+  "base": "001-preparation",
+  "path": "action",
+  "value": "replay-readonly",
+  "expect": "packet_required"
+}

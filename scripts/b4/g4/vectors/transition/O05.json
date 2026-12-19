@@ -1,0 +1,5 @@
+{
+  "at": "LV01-row-before-consume",
+  "state_at": "LV01-row-before-resume",
+  "expect": "packet_binding"
+}

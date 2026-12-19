@@ -1,0 +1,6 @@
+{
+  "at": "LV01-row-before-held",
+  "path": "record/cursor/previous",
+  "value": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "expect": "reader_coverage_required"
+}

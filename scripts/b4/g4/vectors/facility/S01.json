@@ -1,0 +1,6 @@
+{
+  "stage": "select",
+  "path": "path",
+  "value": "/synthetic/out/control.sock",
+  "expect": "packet_binding"
+}

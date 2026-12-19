@@ -1,0 +1,6 @@
+{
+  "stage": "select",
+  "path": "transport",
+  "value": "ip",
+  "expect": "channel_frame"
+}

@@ -1,0 +1,6 @@
+{
+  "stage": "launch",
+  "path": "argv_pin",
+  "value": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "expect": "packet_binding"
+}

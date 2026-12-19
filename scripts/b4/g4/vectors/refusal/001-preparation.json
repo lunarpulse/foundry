@@ -1,0 +1,8 @@
+{
+  "message": {
+    "schema_version": 1,
+    "status": "refused",
+    "reason": "reader_required"
+  },
+  "expect": "accept"
+}

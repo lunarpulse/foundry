@@ -1,0 +1,6 @@
+{
+  "at": "prepare-store",
+  "path": "request/pd",
+  "value": "null",
+  "expect": "packet_binding"
+}

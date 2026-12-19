@@ -1,0 +1,6 @@
+{
+  "stage": "restart",
+  "path": "reader_losses",
+  "value": 1,
+  "expect": "channel_frame"
+}

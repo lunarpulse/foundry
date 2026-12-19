@@ -1,0 +1,6 @@
+{
+  "at": "inspect",
+  "path": "ticket",
+  "value": 7,
+  "expect": "packet_binding"
+}

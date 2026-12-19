@@ -1,0 +1,6 @@
+{
+  "at": "admit-local",
+  "path": "request/pd",
+  "value": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "expect": "packet_binding"
+}

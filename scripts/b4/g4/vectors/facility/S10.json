@@ -1,0 +1,6 @@
+{
+  "stage": "select",
+  "path": "namespace",
+  "value": "new",
+  "expect": "channel_frame"
+}

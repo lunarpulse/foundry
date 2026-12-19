@@ -1,0 +1,6 @@
+{
+  "at": "bind",
+  "path": "custody_originals/expected/actor",
+  "value": "synthetic-other",
+  "expect": "owner_acceptance_required"
+}

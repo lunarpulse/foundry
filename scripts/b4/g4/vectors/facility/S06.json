@@ -1,0 +1,6 @@
+{
+  "stage": "peer",
+  "path": "passcred",
+  "value": "disabled",
+  "expect": "channel_frame"
+}

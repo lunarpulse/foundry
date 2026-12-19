@@ -1,0 +1,6 @@
+{
+  "base": "001-preparation",
+  "path": "action",
+  "value": "service",
+  "expect": "packet_required"
+}

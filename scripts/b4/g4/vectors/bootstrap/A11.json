@@ -1,0 +1,6 @@
+{
+  "stage": "exec",
+  "path": "checkpoint_count",
+  "value": 1,
+  "expect": "channel_frame"
+}

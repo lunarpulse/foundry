@@ -1,0 +1,6 @@
+{
+  "stage": "teardown",
+  "path": "open_fds",
+  "value": 1,
+  "expect": "channel_frame"
+}

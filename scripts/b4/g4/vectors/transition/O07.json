@@ -1,0 +1,5 @@
+{
+  "at": "LV01-row-before-resume",
+  "state_at": "LV01-row-before-consume",
+  "expect": "reader_coverage_required"
+}

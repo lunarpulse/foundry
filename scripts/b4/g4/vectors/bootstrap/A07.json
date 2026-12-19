@@ -1,0 +1,6 @@
+{
+  "stage": "helper-registration",
+  "path": "origin",
+  "value": "after-permit",
+  "expect": "channel_frame"
+}

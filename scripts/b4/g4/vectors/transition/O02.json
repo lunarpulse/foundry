@@ -1,0 +1,6 @@
+{
+  "at": "LV01-row-before-held",
+  "path": "record/allocation",
+  "value": 7,
+  "expect": "packet_binding"
+}

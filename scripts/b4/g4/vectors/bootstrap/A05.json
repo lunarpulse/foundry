@@ -1,0 +1,6 @@
+{
+  "stage": "launch",
+  "path": "private_inputs",
+  "value": 1,
+  "expect": "packet_binding"
+}

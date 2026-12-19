@@ -1,0 +1,5 @@
+{
+  "at": "prepare-store",
+  "state_at": "bind",
+  "expect": "packet_binding"
+}

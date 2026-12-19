@@ -1,0 +1,6 @@
+{
+  "stage": "message",
+  "path": "ancillary",
+  "value": "missing",
+  "expect": "channel_frame"
+}

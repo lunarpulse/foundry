@@ -1,0 +1,18 @@
+{
+  "message": {
+    "schema_version": 1,
+    "campaign": "synthetic",
+    "pd": null,
+    "pm": "1111111111111111111111111111111111111111111111111111111111111111",
+    "index": 1,
+    "root": "/synthetic/r",
+    "nonce": "1111111111111111111111111111111111111111111111111111111111111111",
+    "stimulus_nonce": "2222222222222222222222222222222222222222222222222222222222222222",
+    "socket": "/synthetic/r/ipc/control.sock",
+    "service_pid": 4,
+    "service_start": 4,
+    "allocation": null,
+    "b": "2b80e324aea557f6cda7e2141445ee5d7fbd34f95a2edd1e328e91c298049b01"
+  },
+  "expect": "accept"
+}

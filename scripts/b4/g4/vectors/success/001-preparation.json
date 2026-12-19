@@ -1,0 +1,14 @@
+{
+  "message": {
+    "schema_version": 1,
+    "action": "before",
+    "id": "LV01",
+    "stimulus": "prepare-store",
+    "pm": "1111111111111111111111111111111111111111111111111111111111111111",
+    "index": 1,
+    "stimulus_nonce": "2222222222222222222222222222222222222222222222222222222222222222",
+    "seq": 1,
+    "proof": "40a5540d3a145eb555b0b50d19368f2fe213a633577b7ccb420bfb2f6cf88bd7"
+  },
+  "expect": "accept"
+}

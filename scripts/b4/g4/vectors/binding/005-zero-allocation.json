@@ -1,0 +1,6 @@
+{
+  "base": "001-preparation",
+  "path": "allocation",
+  "value": 0,
+  "expect": "packet_binding"
+}

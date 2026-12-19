@@ -1,0 +1,6 @@
+{
+  "at": "bind",
+  "path": "custody_originals/expected/maximum",
+  "value": 2,
+  "expect": "owner_acceptance_required"
+}

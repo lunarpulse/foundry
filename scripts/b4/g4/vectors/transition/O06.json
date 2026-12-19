@@ -1,0 +1,6 @@
+{
+  "at": "LV01-row-before-consume",
+  "path": "now_ns",
+  "value": 999999,
+  "expect": "deadline"
+}

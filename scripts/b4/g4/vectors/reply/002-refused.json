@@ -1,0 +1,11 @@
+{
+  "message": {
+    "schema_version": 1,
+    "action": "prepare-store",
+    "stimulus_nonce": "2222222222222222222222222222222222222222222222222222222222222222",
+    "status": "refused",
+    "reason": "inspection_only",
+    "proof": null
+  },
+  "expect": "accept"
+}

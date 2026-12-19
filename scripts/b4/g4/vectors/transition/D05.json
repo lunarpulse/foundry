@@ -1,0 +1,6 @@
+{
+  "at": "bind",
+  "path": "custody_originals/acceptance",
+  "value": "@bytes",
+  "expect": "owner_acceptance_required"
+}

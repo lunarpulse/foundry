@@ -1,0 +1,6 @@
+{
+  "base": "001-preparation",
+  "path": "installation_id",
+  "value": "null",
+  "expect": "channel_frame"
+}

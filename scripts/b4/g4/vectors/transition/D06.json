@@ -1,0 +1,6 @@
+{
+  "at": "bind",
+  "path": "reader_originals/affirmative",
+  "value": null,
+  "expect": "owner_acceptance_required"
+}

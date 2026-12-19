@@ -1,0 +1,7 @@
+{
+  "at": "admit-local",
+  "also_register": true,
+  "path": "request/stimulus_nonce",
+  "value": "@used",
+  "expect": "packet_binding"
+}

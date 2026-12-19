@@ -1,0 +1,6 @@
+{
+  "stage": "select",
+  "path": "action",
+  "value": "campaign-start",
+  "expect": "channel_frame"
+}

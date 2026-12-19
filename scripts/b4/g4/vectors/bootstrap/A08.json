@@ -1,0 +1,6 @@
+{
+  "stage": "permit",
+  "path": "interrupted",
+  "value": null,
+  "expect": "channel_frame"
+}

@@ -1,0 +1,6 @@
+{
+  "at": "prepare-store",
+  "path": "context/allocation",
+  "value": "/synthetic/e/allocations/7",
+  "expect": "packet_binding"
+}

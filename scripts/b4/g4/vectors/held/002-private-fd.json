@@ -1,0 +1,6 @@
+{
+  "base": "001-preparation",
+  "path": "credential_fd",
+  "value": 3,
+  "expect": "channel_frame"
+}

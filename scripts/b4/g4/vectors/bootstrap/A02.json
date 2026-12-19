@@ -1,0 +1,6 @@
+{
+  "stage": "launch",
+  "path": "environment_pin",
+  "value": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "expect": "packet_binding"
+}

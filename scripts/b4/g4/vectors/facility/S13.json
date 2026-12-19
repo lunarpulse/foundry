@@ -1,0 +1,6 @@
+{
+  "stage": "teardown",
+  "path": "pathname",
+  "value": "present",
+  "expect": "channel_frame"
+}

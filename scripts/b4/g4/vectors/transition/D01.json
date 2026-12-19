@@ -1,0 +1,5 @@
+{
+  "at": "bind",
+  "state_at": "seal-admission",
+  "expect": "packet_binding"
+}

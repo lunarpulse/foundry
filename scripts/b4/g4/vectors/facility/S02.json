@@ -1,0 +1,6 @@
+{
+  "stage": "select",
+  "path": "mode",
+  "value": 493,
+  "expect": "channel_frame"
+}

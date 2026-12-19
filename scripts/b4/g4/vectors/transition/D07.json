@@ -1,0 +1,6 @@
+{
+  "at": "bind",
+  "path": "reader_originals/affirmative/account",
+  "value": "synthetic-other",
+  "expect": "owner_acceptance_required"
+}

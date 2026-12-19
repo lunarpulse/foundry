@@ -1,0 +1,6 @@
+{
+  "stage": "peer",
+  "path": "birth/tgid",
+  "value": 17,
+  "expect": "packet_binding"
+}

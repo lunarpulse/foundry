@@ -1,0 +1,7 @@
+{
+  "at": "LV01-bootstrap-before-held",
+  "also_stop": true,
+  "path": "record/stop_ns",
+  "value": 1,
+  "expect": "reader_coverage_required"
+}

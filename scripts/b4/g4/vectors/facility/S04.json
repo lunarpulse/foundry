@@ -1,0 +1,6 @@
+{
+  "stage": "select",
+  "path": "path",
+  "value": "\u0000synthetic",
+  "expect": "channel_frame"
+}

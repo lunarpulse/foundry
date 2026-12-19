@@ -1,0 +1,6 @@
+{
+  "at": "prepare-store",
+  "path": "request/pd",
+  "value": "@future",
+  "expect": "packet_binding"
+}

@@ -1,0 +1,6 @@
+{
+  "stage": "reader-registration",
+  "path": "origin",
+  "value": "predicted",
+  "expect": "channel_frame"
+}

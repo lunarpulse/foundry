@@ -1,0 +1,28 @@
+{
+  "message": {
+    "schema_version": 1,
+    "tag": "genesis",
+    "b": "2b80e324aea557f6cda7e2141445ee5d7fbd34f95a2edd1e328e91c298049b01",
+    "pd": null,
+    "allocation": null,
+    "writer": "reader",
+    "writer_birth": "cf8b8de2d98d617d3723be60739af0598361d998ec4b450ac17ac92765ce3984",
+    "subject": "cf9d5cdad4d2e9e397cd81c9beb1735d93ab1199c51f60a0532f3a19becdf52e",
+    "tid": 3,
+    "tid_seq": 1,
+    "seq": 1,
+    "cursor": {
+      "source": "1111111111111111111111111111111111111111111111111111111111111111",
+      "seq": 0,
+      "length": 0,
+      "previous": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "loss": 0
+    },
+    "action": "arm",
+    "id": "LV01",
+    "stimulus": "prepare-store",
+    "stimulus_nonce": "2222222222222222222222222222222222222222222222222222222222222222",
+    "edge": "prep.arm"
+  },
+  "expect": "accept"
+}

@@ -1,0 +1,6 @@
+{
+  "at": "bind",
+  "path": "reader_originals/proposal",
+  "value": "@bytes",
+  "expect": "owner_acceptance_required"
+}

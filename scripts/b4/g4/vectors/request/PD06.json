@@ -1,0 +1,6 @@
+{
+  "base": "001-preparation",
+  "path": "action",
+  "value": "verify-offline",
+  "expect": "packet_required"
+}

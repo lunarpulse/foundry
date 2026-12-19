@@ -1,0 +1,6 @@
+{
+  "base": "001-preparation",
+  "path": "schema_version",
+  "value": 2,
+  "expect": "channel_frame"
+}

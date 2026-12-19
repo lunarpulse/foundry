@@ -1,0 +1,5 @@
+{
+  "at": "checkpoint",
+  "event": "g3-arm",
+  "expect": "packet_binding"
+}

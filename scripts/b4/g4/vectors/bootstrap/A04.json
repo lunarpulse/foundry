@@ -1,0 +1,6 @@
+{
+  "stage": "launch",
+  "path": "terminal_fds",
+  "value": 1,
+  "expect": "packet_binding"
+}
