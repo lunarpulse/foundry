@@ -220,6 +220,55 @@ Addendum 2 proposes one reader-only syscall departure for S12/S13. Owner approva
   the §4 proposal paragraph is the first paragraph of the filed copy. No accepted sentence changed.
 
 
+## Addendum 5 · LV02 arm withdrawal (round A-6)
+
+- Cause: round C attempt 14 stopped before the first edit because the optional LV02 arm confirms the
+  verified checkpoint with a `held` row-arm record (§D :89, §F :129) that §E defines as a still-stopped
+  tuple, P:77 and §D/§E require the holder's one-use `consume` before any continuation, and the accepted
+  reducer's `confirm-arm` transition leaves no pending stop to consume or resume.
+- Authoring: `gpt-6.2-astra` through `codex exec --sandbox read-only`, 2026-12-19T20:12:49Z–20:15:35Z,
+  73 clauses opened, from `E/b4-w3-g4-bind-addendum-5-task.md`. The author confirmed the parent's reading
+  and added that the accepted decoder itself requires `held(action="arm")` at edge `prep.arm`, the
+  holder's birth edge, which cannot recur ("A second bootstrap refuses", design :139). Final message
+  filed verbatim at the end of this record: 80 lines, 11157 bytes, SHA-256 `b76ca9d15c60cace0f2c377ffe0b441d2db2e289302b27b30f926838d82b206d` (after the two
+  parent edits required by review SHOULD-1 and SHOULD-2 — an explicit option (h) row and a §F anchor
+  note — and the emptying of whitespace-only lines; the as-authored bytes were
+  `db98097b21072cfc5b06217a240d408da920045b12d0e3217771a49226cad321`, 75 lines, 10,603 bytes).
+- Review r1: `deepseek/deepseek-v4-pro`, thinking high, read-only tools, 2026-12-19T20:19:01Z–20:25:20Z,
+  rubric BR-1 to BR-13 frozen in `E/b4-w3-g4-bind-addendum-5-review-task.md`. **ACCEPTED, MUST 0,
+  SHOULD 2**, all thirteen rows TRUE (about 48 anchors opened). SHOULD-1 and SHOULD-2 applied. Verdict
+  filed verbatim at the end of this record with trailing spaces removed, body SHA-256 `4130d29ee367066053c6820c4a90f398dbdb891239662502f62372ed52e4e74f`.
+- Decision (option d): the optional LV02 arm is **withdrawn for this campaign**. `arm LV02 admit-local`
+  refuses at action selection with {"schema_version":1,"status":"refused","reason":"packet_binding"} plus one
+  LF, exit 2, before any stop, ACK, `consume`, continuation, journal original or success proof; no nonce is
+  spent; verified LV01 stays the predecessor for the separately registered `admit-local` request; a latched
+  loss keeps `inspection_only`. `packet_binding` is the closed §C reason for an inadmissible
+  action/row combination (review BR-5). Options (a) an ordinary stop (no registered row-arm event),
+  (b) confirmation only (§E :104), (c) resume without consumption (P:77, §E :123) and (h) a `genesis`-style
+  consume without `resume`/`result` (the pair retire is unique to the `genesis` tag) are rejected in the
+  filed table.
+- **Change-control item (protocol amendment).** The withdrawal removes an optional transition named in
+  §A :5, §D :89 and §F :129; it adds no tag, field or enum value. Under the owner's standing "do as
+  recommended" instruction (message `1583876411083460674`, 2026-10-23) the parent filed it after
+  cross-family review ACCEPTED and records it here as an explicit item the owner may veto; a veto stops
+  round C and reopens the LV02 arm as a new addendum that must ground the physical row-arm stop. The
+  owner-facing sentence is §7 of the filed addendum.
+- Consequence: round C keeps its four-file allowlist and documents the refusal in `DELTA.md` and
+  `PROJECTIONS.md` (no J2 function is copied or modified for a positive confirmation; no
+  `_Static_assert`). A bounded **round B-2** (with the addendum-4 twin changes, before round D) removes the
+  successful `confirm-arm` replay and the LV02 arm proof source and replaces the confirmation-only test
+  with refusal and state-preservation vectors; the filed §5 text is the binding scope. The refusal itself
+  is produced by the public caller (§F refusal encoder); the durable refusal record stays the round D
+  controller packet (attempt-9 ruling).
+- Filing: the design/protocol texts are inserted verbatim (verified by the inserting program) — protocol
+  §D (after :89) and §F (anchor note after :129), design §6 (after the action table ending at :142); the
+  §4 record paragraph and Round B-2 sentence are quoted below. No accepted sentence changed.
+
+> Addendum 5 withdraws the optional LV02 arm for this campaign. The accepted row-arm specimen supplies no registered physical event at which an independent holder can consume the stopped tuple. The ordinary P:77 release rule applies in full to every admitted held stop.
+
+> Before Round D, remove successful `confirm-arm` replay and LV02 arm proof generation and acceptance, replace the confirmation-only test with refusal and state-preservation vectors, and retain the addendum-4 exit routes and liveness checks. (record:910)
+
+
 ## What acceptance does not change
 
 - The live `reader_required` refusal stays. `custody.py:884` refuses until L1–L9 of design §9 are
@@ -954,3 +1003,110 @@ SHOULD-1: Decision 1 parenthetical — "Protocol:12–14" is cited for "the cont
 Unverified by reviewer (read-only): SHA-256 digests — the seven-member J2 set pin `ab96300f…` (confirmed textually at design:245–251 as the D3(a) set with 7 members, not re-hashed); the addendum's own binding digest; HEAD string equality confirmed textually against the blocked log, not re-hashed or checked against git. No build or execution performed.
 
 ADDENDUM_A5_REVIEW_R1_END
+
+# B4 W3 · G4 reader binding · addendum 5 (filed verbatim after review r1; two parent precision edits applied — SHOULD-1, SHOULD-2 — and whitespace-only lines emptied)
+
+# G4 binding design — addendum 5: retiring the LV02 arm confirmation stop
+
+Status: proposed (round A-6), awaiting cross-family review
+
+## 1. Gap
+
+“Emitting the marker in C would produce a journal the accepted reducer rejects. Resuming without it would violate P:77.” The parent’s reading of `confirm-arm` is **confirmed**. It ingests the reader’s `held` and spends the nonce, leaving `active` and `pending` unset. `_at_stop` requires an active row, compares the nonce to `active`, and requires a pending original for consumption. Ordinary `held` rejects `arm`. A subsequent request requires an unused nonce. The accepted test expressly requires `confirmed.pending` to be `None` while allowing a success packet. (Twin `prep_types.py:673–684,703–709,723–743,798–806,820–831`. Test `test_g4_protocol.py:598–611`. Protocol §E:104–107,123.)
+
+**The LV01 precedent needs one correction.** The holder consumes the *genesis original* before the first workload. Its newborn stop is held “pending the joined birth.” Addendum 1 says “The 21-key stop ACK remains specific to a held stop” and requires the tracer to service the holder’s setup stops so it can reach `connect`. `_pair` ingests exactly `genesis,consume` and advances to checkpointed. It journals no §E `resume` targeting genesis. The LV01 packet takes `seq` and the LF-inclusive proof from the reader’s genesis after the checkpoint pair succeeds. (Design:52,63,77,139. Record:550–552,854. Protocol:84,103,106,129. Twin:482–496,522,631–638,645–647,655–670.)
+
+The attempt-14 quotation and correction rulings are from the parent’s supplied text. The cited `E/` log and task were unavailable in this checkout. The design, record, protocol, twin and seven-member J2 set matched the supplied pins.
+
+## 2. Options evaluated
+
+| Option | J2/protocol primitive reused | Clause satisfied or breached | New surface | Verdict |
+|---|---|---|---|---|
+| (a) Retire an ordinary stop | `held → ACK → consume → resume → result` | Satisfies P:77 and §E:104–107,123 **if** a registered subject reaches an identified edge with an observable native return | Define that physical event, then extend pending-stop replay outside an active job | Reject for this campaign. No such row-arm event is specified. |
+| (b) Treat `held` as confirmation alone | Existing `confirm-arm` and §F packet | Breaches §E:104, “One independently observed, still-stopped tuple.” The packet proves the bytes. | Redefines `held` | Reject |
+| (c) Resume without consumption | Tracer continuation | Breaches P:77 and §E:123, “Holder fsyncs its one-use marker before any tracer continuation.” | Exception to the release rule | Reject |
+| (d) Withdraw the optional LV02 arm | §D verified predecessor, ordinary `admit-local` registration, §F refusal | Preserves the checkpoint and release rules. Requires an explicit campaign restriction on §A:5, §D:89 and §F:129. | One refused action/row combination, no new wire value | **Adopt** |
+| (h) Consume and resume without §E `resume`/`result` | LV01 `genesis,consume` checkpoint pair (`_pair` :522/:631–670) | Breaches §E:104–108: the pair retire is unique to the `genesis` tag (§D :84); a `held` arm is governed by §E:104–108, §D :91 and P:77 | A second checkpoint pair on a `held` | Reject |
+
+## 3. Decision
+
+1. **No registered birth or edge qualifies for LV02 arm in this campaign.** The test copies the row-before stop of TID 13, the holder, retaining `phase="entry", syscall=3` and relabelling its edge `prep.arm`. The decoder requires that exact edge for `held(action="arm")`. The holder’s birth join cannot recur. A stopped holder TID cannot itself execute the fsync that would release it. Nothing registers another holder writer for that cut. (Test:46–52,123–130,156–165,598–604. Twin:314–321. Design:52,139. P:90.)
+2. **The custody service is traceable, but there is no specified pre-admission operation to stop.** The service is the holder’s followed child and must stay alive. Its F children belong to scheduled jobs. The schedule fixes “actual interleaving, child/TID, step nonce and public image” at **protocol:91**. Design:91 concerns lane selection. Neither schedules a custody syscall for row-arm. `custody.view` covers actual view/lease operations before private CLI release. A signal, interrupt or arbitrary syscall supplies neither that registration nor the native scalar return required by §E:107. J2’s `reader_interrupt` targets the seized bootstrap helper. (Design:53,56–59,91,99,144–146. Protocol:89,91,99,107. P:81,90,92. J2 `reader.c:106–110`.)
+3. **Refuse before creating a stop.** For an otherwise valid `arm LV02 admit-local` invocation in the continuing session, return `packet_binding`, exit 2, at action selection. There is no confirmation to consume, resume or close, and no success packet before or after that cut. Preserve verified LV01 and its journal position. Only the independently registered `admit-local` request can set the active row. An already latched loss retains `inspection_only`. (Protocol:70,76,80,85–86,93,125,129–131. Twin:754–759,813–829.)
+
+## 4. Insertions
+
+**`scripts/b4/g4/protocol.md`, §D after :89**
+
+> **LV02 arm in this campaign (addendum 5).** The optional LV02 arm described in §A, §D and §F is withdrawn. Do not register or solicit a row-arm stop. In a continuing eligible session, refuse `arm LV02 admit-local` at action selection with `{"schema_version":1,"status":"refused","reason":"packet_binding"}` followed by one LF, exit 2. Emit no journal original or success proof and spend no nonce. Preserve the existing loss veto. Verified LV01 is the predecessor for the separately registered `admit-local` request. Its `before`, `after` and `verify` use the same persistent reader.
+
+**`scripts/b4/g4/protocol.md`, §F after :129 (anchor note)**
+
+> **LV02 arm packet (addendum 5).** No success packet is produced for `arm LV02 admit-local` in this campaign; the §D refusal applies before any held row-arm record exists.
+
+**`docs/acceptance/b4/w3/g4-bind-design.md`, §6 note after the action table ending at :142**
+
+> **Campaign arm selection (addendum 5).** Arm once at LV01. Carry the verified checkpoint into LV02 and require the registered `admit-local` request before workload admission. An LV02 arm takes the protocol §D refusal before any stop or helper creation.
+
+**`docs/acceptance/b4/w3/g4-bind-design-record.md`, new addendum entry after the addendum-4 summary ending at :220**
+
+> Addendum 5 withdraws the optional LV02 arm for this campaign. The accepted row-arm specimen supplies no registered physical event at which an independent holder can consume the stopped tuple. The ordinary P:77 release rule applies in full to every admitted held stop.
+
+**Round B-2 scope sentence for that new entry, extending the filed instruction at record:910**
+
+> Before Round D, remove successful `confirm-arm` replay and LV02 arm proof generation and acceptance, replace the confirmation-only test with refusal and state-preservation vectors, and retain the addendum-4 exit routes and liveness checks.
+
+## 5. Round C consequence and twin/reducer round
+
+**J2 has no function that resumes the holder’s first instruction after holder consumption.** Its holder is the reader’s parent. `clean_exec` calls `bootstrap_step` on the joined **payload** initial stop. That call records `resume`, purpose `setup`, with the stop reference, target TID, ptrace request, timing, return and errno, without a consumption reference. The measured consume-gated release occurs later at the payload’s close entry. `continue_subject` requires the durable consume and calls `subject_resume` with purpose `release_close`. (Design:28,65. J2 `reader.c:698–715,781–812,1292–1304,1386–1391,1586–1615,2060–2066,2154–2164`.)
+
+**Native disposition.** No J2 function is copied or modified for a positive LV02 confirmation. `next_stop` collects a kernel notification, `wait_record` appends a wait already obtained, and `bootstrap_record` records bootstrap evidence. `drain_exit` and `finish_helper` apply to terminal handling. None produces the missing row-arm event. Round C documents the refusal in `DELTA.md` and `PROJECTIONS.md` within the existing four-file allowlist. The public caller uses §F’s existing refusal encoder. `_Static_assert` additions for this change: **none**. (J2 `reader.c:123–163,562–580,1635–1671,1677–1698,2014–2039`. Protocol:113–117,131,157. Record:897–912.)
+
+**PROJECTIONS.md line**
+
+`G4 arm LV02 admit-local | refuse at action selection | packet_binding, exit 2 | no registered stop, ACK, consume, ptrace continuation, journal append or success proof | §D:89, §E:104–107,123, §F:129–131 | P1, O03–O10, L01–L12`
+
+**Reviewed twin change.** Remove the successful `transition("confirm-arm")` branch. After the existing inspection and binding checks, the unsupported event returns the input state and `Reason.BINDING`. Reject the withdrawn arm/row combination in `_record("held")` and the public `success` validator. Restrict `public_packet`’s arm proof source to genesis so `check_packet` also rejects the old proof. Keep `_at_stop`’s active-row, pending-stop and nonce checks. No synthetic `result` or `exit` is owed. (Twin:314–325,367–370,482–509,673–706,723–747,754–755,795–806,830–835.)
+
+Replace test:598–611 with vectors for first and repeated refusal on the old specimen, identical full state including `used`, cursors and tip, rejection of its public success bytes, and the exact §F refusal. Show a fresh registered `admit-local` still succeeds after refusal, LV01 genesis still yields its packet, and latched loss still vetoes both confirmation and admission. Preserve P1’s continuous two-row path and addendum 4’s two terminal forms. (Protocol:84–87,125,129–131,180,233–252. Record:910–912.)
+
+## 6. Residual
+
+**Continuity between verified LV01 and LV02 admission.** The refusal observes no new kernel event. A holder or custody service can die, or coverage can lapse, after verification. Check registered handles, tracer relation, cursor, loss and deadline at the next request and across blocking work. Veto at detection and preserve the last covered prefix. Apply the surviving-principal loss rule, Round D controller accounting on reader death, and the existing pre-genesis exit-2/no-native-record ruling. A tombstone’s absence does not establish liveness. The poll-to-resume interval at admitted stops remains unproved. (Design:99,131,304–310. Protocol:97,109,123–125. Record:912–916.)
+
+## 7. Protocol amendment required
+
+“Approve withdrawal of `arm LV02 admit-local` for this campaign. Refuse it with `packet_binding` before creating a stop or emitting a proof, and carry verified LV01 directly to the independently registered LV02 admission request.”
+
+```text
+ADDENDUM_A6_STATUS
+HEAD=4e3c0a5be12af11964fe3c6b8631027bc54de88b
+files_written=0
+quotes_checked=73
+reducer_grep_exit=0
+amendments=campaign withdrawal of optional LV02 arm under protocol §§A/D/F and matching Round B-2 replay and packet restrictions
+ADDENDUM_A6_END
+
+# B4 W3 · G4 reader binding · review r1 verdict on addendum 5 (verbatim, trailing spaces removed)
+
+ADDENDUM_A6_REVIEW_R1
+Decision: ACCEPTED
+MUST: 0   SHOULD: 2
+| Row | TRUE/FALSE | Evidence (file:line) | Note |
+| BR-1 | TRUE | prep_types.py:674 (active required), :677 (consumption before resume), :706 (`held` refuses `action=="arm"`), :723 (pending original), :798–806 (`confirm-arm` spends nonce, leaves active/pending unset), :822 (unused nonce); test_g4_protocol.py:598–611 (:609 `assertIsNone(confirmed.pending)`, :610 success packet); protocol.md:104,123; w2-protocol.md:77 | Gap stated exactly; no accepted clause supports "confirmation only" — §F:129 names "held row-arm confirmation" but §E:104 defines held as a still-stopped tuple subject to P:77/§E:123/§D:91. Contradiction is real. |
+| BR-2 | TRUE | prep_types.py:319–320 (`held(action=="arm")` ⇒ id LV02, step row, edge prep.arm); g4-bind-design.md:139 ("A second bootstrap refuses"); test_g4_protocol.py:46–52 (holder=birth(13)), :123–130 (phase entry, syscall 3), :156–165, :598–604 (relabel edge prep.arm) | Decoder accepts the relabelled specimen, but no physical second prep.arm edge can recur; test is a fiction. |
+| BR-3 | TRUE | g4-bind-design.md:53 (custody = followed child, reader tracer, holder real parent), :91 (lane selection), :144–146 (edge list / stop sampling); protocol.md:89,91,99,107; w2-protocol.md:81 (lifecycle events have no syscall number), :90 (prep.arm "no implementation"), :92 (custody.view = view/lease); reader.c:106–110 (`reader_interrupt` targets seized helper) | Option (a) ungroundable without a new registration and a new edge enum value. |
+| BR-4 | TRUE | protocol.md:104 (b breach), w2-protocol.md:77 + protocol.md:123 (c breach) | (h) not compliant: the `genesis` checkpoint-pair retire (ARROWS `genesis,consume`, prep_types.py:522) is unique to the `genesis` tag; a `held` arm is governed by §E:104–108/§D:91/P:77/§E:123. (e) is a heavier amendment than (d); (f) contradicts §F:129; (g) ≡ (d). No compliant cheaper option hidden ⇒ presentation gap only (SHOULD-1). |
+| BR-5 | TRUE | protocol.md:76 (GATES), :129–131; prep_types.py:12 (`Reason.BINDING="packet_binding"`), :820–822; observe.py:74 (action grammar), :81 (`reader_required` stub), :250 (`packet_binding` for pd/row mismatch) | `packet_binding` is the exact closed reason for an inadmissible action/row (F01–F10, O01–O10 all use it). `owner_decision_required`/`owner_acceptance_required` are decision-record reasons at bind, not action withdrawal. |
+| BR-6 | TRUE | protocol.md:85–86 (verified LV01 predecessor); prep_types.py:813–829 (only registered request sets active), :754–759 (inspection_only latch); record:807,916 (pre-genesis refusal exit 2, no native record, Round D controller packet) | No clause requires a durable refusal record for this refusal. |
+| BR-7 | TRUE | prep_types.py:482–496 (`seq`/`proof` from genesis), :522 (ARROWS checkpoint = genesis,consume), :631–670 (ingests exactly first+second, no §E resume); g4-bind-design.md:52,63,77,139; record:550–552,854; reader.c:698–715 (`resume_data` setup resume, no consume ref), :781–812, :1292–1304 (release_close consume-gated) | LV01 correction accurate. |
+| BR-8 | TRUE | All §1–§6 cites opened and resolve (protocol :5,70,76,80,84–87,89,91,93,97,99,103–108,113,115,117,121–125,129–131,157,180,233–252; design :28,52,53,56–59,63,77,91,99,131,139,142,144–146,304–310; record :175–222,550–552,807,854,897–916; twin :306,314–325,367–370,482–509,522,631–747,750–835; test :46–52,123–130,156–165,598–611; w2 :77,81,90,92; observe.py :74,81,250; reader.c all listed ranges) | ~48 anchors independently opened; none unresolved. |
+| BR-9 | TRUE | protocol.md:89 (anchor after), g4-bind-design.md:142 (table end), record:220 (Filing bullet, end of addendum-4 summary); protocol.md:131 + prep_types.py `REFUSED`/`encode` (refusal packet + one LF, exit 2 matches exactly) | Insertions add text only, no rewording. §D note names §A and §F, so not self-contradictory; §F:129 still reads operative ⇒ SHOULD-2. |
+| BR-10 | TRUE | reader.c ranges cited only, none copied/modified; prep_types.py:314–325,367–370,482–509,673–747,795–806,830–835; test:598–611 | Round B-2 scope bounded and sufficient; `_at_stop` active-row/pending/nonce checks untouched (held-arm already refused there at :706). |
+| BR-11 | TRUE | g4-bind-design.md:99 (repeat after blocking work), :131 (loss veto); record:912 ("a tombstone's absence cannot prove liveness"), :916 (poll-to-resume interval open) | Residual honest. |
+| BR-12 | TRUE | §7 sentence + status `amendments=` line; no new tag/field/enum | Campaign withdrawal of an optional transition = protocol amendment. |
+| BR-13 | TRUE | 75 lines (≤140); seven sections; `files_written=0`, `HEAD=4e3c0a5be12af11964fe3c6b8631027bc54de88b`, `reducer_grep_exit=0`, `quotes_checked=73` (≥60) | `grep -c confirm-arm` over prep_types.py is 1 → exit 0, consistent. |
+SHOULD-1: §2 options table — add an explicit "(h) holder consumes + reader resumes without §E resume/result" row and reject it with the clause that the `genesis` checkpoint-pair retire (prep_types.py:522, ARROWS) is unique to the `genesis` tag and §E:104–108 govern a `held` arm. Presentation gap only; (h) is not a compliant option, so no MUST.
+SHOULD-2: §4 insertions — add a one-line anchor note at protocol §F:129 (beside "held row-arm confirmation for LV02 arm") recording the withdrawal, so the packet-production section itself states the refusal. The §D note names §A/§F so the text is not self-contradictory; this is a precision/consistency gap, not a MUST.
+Unverified by reviewer (read-only): `E/b4-w3-g4-impl-c-attempt14-blocked.log` and `E/b4-w3-g4-impl-c-task.md` (Correction record: attempt 4/5/9 rulings) — not present in this checkout; the attempt-9 "pre-genesis refusal, exit 2, no native record" ruling is corroborated in-file at record:807 and :916.
+ADDENDUM_A6_REVIEW_R1_END
