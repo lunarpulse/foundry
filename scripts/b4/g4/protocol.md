@@ -55,6 +55,8 @@ A cursor has `source:H, seq:U, length:U, previous:H, loss:U`. Source references 
 
 The wire reference `b` is H of the **complete canonical B line including LF**. At every exchange each endpoint independently recovers and compares PM, index, root, boot, joined principal births and initial independent cursor. Comparing the whole B also fixes campaign, selected entry, DB/I/D_ID/BIND, receipt source and A_E. Never look up an entry from PD alone. Keep both originals and compare their bytes even when their references match. A short packet resolves B through its independent registration or its proof as specified below (design §4, C:34, C:38, C:70, C:188, C:199).
 
+The private fixture directory and ACK leaf have their own registration. The holder resolves that registration before connecting. The holder’s expected directory inventory comes from the pinned image, its observed inventory from component-relative opens, and its boot from the kernel. The registered controller, manifest and writer originals supply the independent operands for B. A received reference selects an already registered original. It cannot select a root, writer or manifest.
+
 ## §C Control messages
 
 Each message below is bounded by 4,096 bytes. Before consuming it check packet and ancillary truncation, peer and message origin, fresh registration, continuing cursor, boot, role, birth, B, phase and deadline. Refuse unexpected descriptors/ancillary data. A caller-provided fd 6 or successful stdout cannot establish registration. Check types before equality.
@@ -137,6 +139,8 @@ P:9, P:71 and design §7 permit a fresh post-birth filesystem AF_UNIX/SOCK_SEQPA
 | S09, S10 | Closed transport enum admits only the private filesystem seqpacket transport in the existing namespace. Reject IP and network namespace setup before facility creation. |
 | S11 | The campaign listener at `/run/foundry/providers/broker.sock` and `127.0.0.1:17723` is unreachable and never started. No preparation route selects, probes, connects to or starts it. Corrected r2 SHOULD-1 sources: w1-contract.md:17, w1-contract.md:21 and readiness.md:23. |
 | S12, S13 | Close every descriptor and unlink the pinned private leaf before exit on success, refusal and loss. The survivor checks both zero descriptors and absence by pinned parent. Preserve failure, complete private cleanup, withhold a successful result if either check fails. |
+
+**Reader/holder ACK cut (addendum 1).** For reader/holder ACK, the reader binds after holder birth and the holder connects. Both enforce S01–S04 at their own address selection. The reader pins the newly bound filesystem socket and checks S05 again before admission. The holder checks S05 against the registered pin before and after connect. Both check the actual sockaddr length, enable S06 before first message, enforce S07 on every received message in both directions, and independently perform S08 on the fresh connection. The service-control leaf has its own registration.
 
 P1 requires the full private lifecycle, including both directions of peer/message checks and final teardown. B01, B03 and B04 independently preserve the earlier rights, per-message birth and prefork cases.
 

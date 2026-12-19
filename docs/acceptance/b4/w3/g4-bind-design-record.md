@@ -51,6 +51,41 @@ SHOULD-1 (r2): the §7 citation for the campaign listener should read C:17 (fixe
 (port `127.0.0.1:17723`) and `readiness.md:23`; C:12 names neither. Not corrected in the accepted
 bytes; round B (protocol and types) must carry the corrected citation. Non-blocking.
 
+## Addendum 1 · holder root acquisition (round A-2)
+
+- Cause: round C attempt 7 stopped before the first edit because the accepted design never said how
+  the payload-born holder (zero descriptors at exec) obtains its first independently pinned
+  directory. The parent did not improvise a mechanism in the round C task; it opened an addendum round.
+- Authoring: `gpt-6.2-astra` through `codex exec --sandbox read-only`, 18:06:51–18:10:35Z,
+  92,226 tokens, from `E/b4-w3-g4-bind-addendum-1-task.md`. The final message is filed verbatim at the
+  end of this record: 81 lines, 16375 bytes, SHA-256 `1877be183abc7578d14205cb89be8c60c1d9380defd833525a35d91a95988ca6` (after the two
+  parent precision edits below and the emptying of whitespace-only lines; the as-authored bytes were `0f229d9193960ed6ff05723ca660d6ffec22ff9c696676b8e22a12f356eb4b90`).
+- Review r1: `deepseek/deepseek-v4-pro`, thinking high, read-only tools, 2026-12-19T18:12:24Z–2026-12-19T18:19:28Z, rubric AR-1 to
+  AR-11 frozen in `E/b4-w3-g4-bind-addendum-1-review-task.md`. **ACCEPTED, MUST 0, SHOULD 3**, all
+  eleven rows TRUE. Verdict filed verbatim at the end of this record, body SHA-256 `f4295b0fb7bc9cf778d6b89e07c4482bd53747199016c485a4209746991657e8`.
+- Decision: option (a) adopted — the pinned holder image carries the fixture's literal absolute
+  directory components, the full boot component and the expected dev/ino/mount/uid/mode of `/` through
+  `ipc`; the holder reads its own kernel boot ID, opens each component with `O_NOFOLLOW` relative to
+  the verified predecessor and compares `fstat` and mount ID before use. Option (b) (reader supplies
+  the first root) rejected. Reader binds and listens on `ipc/ack` after holder birth; the holder
+  connects. No departure required; the fd 6 field-set departure keeps its own gate.
+- SHOULD disposition (parent, verified against the files before editing): SHOULD-1 applied (second
+  row labelled "(c)" in §2 relabelled "(d)"). SHOULD-2 applied (the boot-source sentence now cites
+  `holder.c:4015–4038` and `parent.py:1230,3305,7600`; the component walk `reader.c:244–292` is named
+  as a separate primitive; `parent.py:1061–1073` is `private_dir`, not a boot read). SHOULD-3 not
+  applied: the reviewer's premise is off by one — `protocol.md:271` is row A11 and S01 is at 272, so
+  the addendum's range 272–284 already covers S01–S13.
+- Filing: the four §4 texts are inserted verbatim (verified by the inserting program) into design v2
+  and protocol v1. Two placement adjustments, both to keep tables intact: the §3 note sits after the
+  last row of the §3 table (line 61) rather than between rows, and the §G note sits after the S01–S13
+  table (line 143) rather than between S08 and S09. No accepted sentence changed; 8 inserted lines, 0
+  deleted. Protocol tests 13 OK after the insertion.
+- Amended files at HEAD before commit `c0318b7c`: `g4-bind-design.md` 328 lines, SHA-256
+  `2b5131892e6651858c6576f6f53b4a712c6d4c9afa21059fe58eda535aaab33a` (was `c5ad50ba…`, 324 lines); `protocol.md` 314 lines, SHA-256 `fb8f95e65f4b5f6f1ca68ee7001a5201ce75dd12f65debf55ea1bc186dfe5ff0`
+  (was `c0bd7bd0…`, 310 lines). All line cites below the insertions move: design +2 after line 59,
+  +2 more after line 73; protocol +2 after line 56, +2 more after line 139. The round C task cites
+  the amended lines.
+
 ## What acceptance does not change
 
 - The live `reader_required` refusal stays. `custody.py:884` refuses until L1–L9 of design §9 are
@@ -66,6 +101,8 @@ bytes; round B (protocol and types) must carry the corrected citation. Non-block
 
 1. This record. 2. Review r1 verdict (verbatim). 3. Review r2 verdict (verbatim).
 4. Parent interpretation of DR-1 and DR-7 (verbatim). 5. Parent rulings on the four gaps (verbatim).
+6. Design addendum 1, holder root acquisition (verbatim, after two parent precision edits).
+7. Review r1 verdict on addendum 1 (verbatim).
 
 Decision: WITHHELD
 MUST count: 2   SHOULD count: 0
@@ -342,3 +379,111 @@ Nothing is decided now and nothing is blocked before LV01.
 ## Not done by the parent
 
 No design byte was edited. The v1 file stays as authored for the review and the record.
+
+# B4 W3 · G4 reader binding · design addendum 1: holder root acquisition (filed verbatim after review r1; whitespace-only lines emptied)
+
+# G4 binding design — addendum 1: holder root acquisition
+
+Status: proposed (round A-2), awaiting cross-family review
+
+## 1. Gap
+
+> “The pinned launcher starts the holder with zero open descriptors. The accepted inputs specify which root and registration the holder must verify, but they do not specify how the payload-born holder obtains its first independently pinned directory.” (`E/b4-w3-g4-impl-c-attempt7-blocked.log:6404`)
+
+The reader closes slots 0–2 and 6 upward and makes launcher slot 5 close-on-exec. The launcher closes gate slot 3 before clone, marks payload slot 4 close-on-exec, and executes with the single literal `b4-fixture-subject` and a null environment pointer. The reader requires `v->after.count` to equal zero at `PTRACE_EVENT_EXEC`. J2’s *bootstrap* holder had a different starting point. Its parent opened `JOURNAL`, passed the directory as slot 6, and executed `b4-fixture-holder`. `parent.py:8019` opens the holder **image**; `parent.py:8113` opens the journal **directory**. (`scripts/b4/d3a/reader.c:57–85,1252–1271`; `launcher.c:20–24,31–68`; `parent.py:6351–6375,8016–8034,8109–8118`; `holder.c:4173–4177,4552–4565,4703–4712`.)
+
+**Decision:** use a build-time fixture path **and an independently frozen expected directory inventory** in the pinned holder image. Open and compare each component after exec. A literal path plus the holder’s first `fstat` alone leaves the gap open.
+
+## 2. Options evaluated
+
+| Option | J2 primitive reused | Clause satisfied or breached | New surface | Verdict |
+|---|---|---|---|---|
+| (a) Image-pinned absolute path, expected ancestor/root identities and fixed ACK leaf | Image-resident literal and `openat` in `subject.c:13,24–29`. `fd_open`, `fd_stat` and `DIRECTORY` in `holder.c:242–250,430`. Expected-versus-observed walk in `reader.c:244–292`. | B-1 requires “a pinned image digest checked by the launching principal before exec” (design:44). §G requires resolution “under verified no-follow ancestors” (protocol:127). | Public fixture constants in the reviewed image and a post-exec use of the existing walk. No `openat2` or `RESOLVE_NO_SYMLINKS` occurs in the five named J2 sources. | **Adopt.** A path-only variant fails S01 if another uid-1000, mode-0700 directory replaces the registered inode. |
+| (b) Reader supplies the first root by name or descriptor, holder calls `fstat` | J2 can inspect an open fd and authenticate an established peer (`holder.c:247–250,2339–2395`). | S01/S02 require comparison “At address selection” (protocol:131). §E says “Public slot metadata is never a passed fd” (protocol:111). S07 rejects unexpected rights (protocol:135). | Requires an already authenticated route before the first route has been selected. Passing the fd also changes the ancillary allowlist. | **Reject.** `fstat` establishes which object the reader selected. It supplies no independently registered answer to *which object was authorized*. |
+| (c) Changed launcher or stub, surviving root fd, additional argv or environment | J2 passes a directory to its original bootstrap holder (`parent.py:6351–6375`), but the pinned payload exec discards every slot. | The helper has “gate read end and pinned next image only” (design:42). The task says “The launcher stays pinned” (round C task:65). The zero-slot check is explicit (`reader.c:1267`). | Changes the launcher digest, launch ABI or verified exec inventory. An environment value cannot traverse the existing `launcher_exec` (`launcher.c:62–68`). | **Approved departure required** for each. |
+| (d) New syscall, event source, transport or authentication channel | The existing directory walk, public-original reopen and private seqpacket already cover these operations (`reader.c:251–292`; `holder.c:2178,2229–2307,4995–5019`). | Design §12 says “Reuse role separation and the observed kernel birth join. Adapt payload and topology” (design:276). Round C prohibits mechanism growth (task:158–161). | Changes the closed syscall or facility projection. | **Approved departure required** for each. |
+
+Here and below, `design` means `docs/acceptance/b4/w3/g4-bind-design.md`, `protocol` means `scripts/b4/g4/protocol.md`, `task` means `E/b4-w3-g4-impl-c-task.md`, and bare C/Python filenames refer to `scripts/b4/d3a/`.
+
+## 3. Decision
+
+1. **Freeze the expected object before pinning the image.** For one authorized fixture, provision a fresh private session directory with the full boot ID as a path component, and a distinct `ipc` directory beneath it. The ACK registration selects the single basename `ack` in that directory. Before the holder image digest is frozen, record in the image the absolute public component sequence and the expected device, inode, mount, uid and mode of `/` and each directory through `ipc`. The fixture root and `ipc` must both be directories owned by uid 1000 with permission bits 0700. The owner supplies the actual fixture location at the fixture gate. An unconfigured build has only the refusal path. No future PID, socket inode or image hash is embedded in this inventory. J2’s rule is “Root and each component have distinct expected and observed identities” (`reader.c:244–264`). The accepted design already requires fresh owner-pinned inputs and separate fixture authority (design:26,160,229; protocol:16,50).
+
+2. **Derive the boot component locally.** At entry the holder reads `/proc/sys/kernel/random/boot_id` using J2’s `openat`, bounded `read` and `close`. Require exactly 36 lowercase UUID characters in the prescribed positions followed by one LF, and reject the all-zero identifier. Match all 36 characters against the frozen path component, the controller’s registration and subsequently `B.boot`. Open `/` and then each single component relative to the verified predecessor with `O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC`. Compare the opened object’s `fstat` and fd mount ID with the frozen inventory before using it as a parent. Keep the verified IPC directory fd through address selection and teardown. No cwd lookup, scan, fallback, or creation by the holder. On another boot this fixture image refuses even if the old directory and socket survive. On the same boot an existing `ack` causes refusal before reuse. The normative boot source is “Full independent kernel boot identity” (protocol:35; `holder.c:4015–4038`; `parent.py:1230,3305,7600`). The expected-versus-observed component walk is a separate J2 primitive (`reader.c:244–292`).
+
+3. **Recover B from originals.** Under the pinned session root, the holder opens the controller’s fixed public `run/operand.json` and the separately registered public checkpoint originals read-only. The operand registers the PM identity and selected index, original locations and source identities, private IPC root and `ack` leaf. The holder follows only the registered, no-follow paths to the actual PM and writer originals. A copy of the PM placed in the socket directory cannot establish manifest identity. J2 already publishes a fixed exclusive operand, fsyncs file and directory, bounds the read and cross-reopens a registered writer prefix (`parent.py:1076–1084,7321–7328`; `holder.c:4715–4741,4995–5019`). The governing rule is “Keep both originals and compare their bytes even when their references match” (protocol:56).
+
+   From the original manifest bytes the holder checks PM, manifest version and identity, unique index, exact entry octets, campaign, working root and ancestors, DB/I/D_ID/BIND, receipt issuer/source and `A_E`. The IPC root and the entry’s working root are separate identities. From the controller’s actual launch records, the reader’s held birth-join original, its own task observations and registered live handles, the holder checks the three principal births. The reader remains the witness of the kernel join. From the registered reader stream and its pre-append checkpoint the holder checks the initial source identity, zero sequence/length/loss and SHA-256 of empty bytes. It forms its own complete canonical B line with both JSON nulls and compares it byte-for-byte, including LF, to the reader’s retained B original. It checks `b` against that line on every exchange. Over the socket it accepts only the existing authenticated exchange metadata, challenge and applicable proof references. The reader’s fsynced `genesis` is reopened from the registered stream. The holder fsyncs its own `consume` naming the LF-inclusive genesis proof before the first workload. The 21-key stop ACK remains specific to a held stop. (Design:71–73,89–93; protocol:20–56,78–82,95–105,113–115.)
+
+4. **The reader binds; both principals own admission.** After the joined holder birth, the reader binds and listens on the fresh private `ipc/ack`. It verifies the created inode and publishes its pin in the registered public originals. The holder independently observes that same inode under its pinned `ipc` fd before and after connecting. The reader rechecks its retained pin before admitting the accepted connection. A missing or changed inode, wrong owner/type/mode, or pre-existing leaf ends admission. Neither side unlinks a pre-existing or substituted object to make the check pass. This preserves S05’s cut, “before peer admission” (protocol:133), and J2’s directory-relative `/proc/self/fd/<dir>/ack` addressing, restrictive bind mask and connector recheck (`holder.c:2208–2225,2242–2307`). The reader must continue servicing the holder’s trace stops while awaiting connection; acceptance cannot block the traced holder from reaching `connect`. J2 uses nonblocking sockets and `accept4` (`holder.c:2229–2238,2273–2285`; design:61,91).
+
+## 4. Insertions
+
+**Design §3, immediately after the supervisor/holder row at line 52, as a note to that row**
+
+> The payload exec starts with zero descriptors. The pinned holder image carries the authorized fixture’s literal absolute directory components, full boot component, expected ancestor and directory identities, and registered `ipc/ack` leaf. The holder reads its own kernel boot ID and verifies each opened component from `/` before opening any registration or selecting an address. A missing pin or mismatch refuses bootstrap.
+
+**Design §4, after the paragraph ending at line 73**
+
+> The controller’s fixed public operand and actual launch checkpoints are accessible by independent reopen from the pinned fixture registration. Each principal resolves the selected original manifest, actual joined births and registered reader source at the initial cursor. The holder compares its canonical B bytes with the reader’s retained original, reopens the committed genesis, and durably consumes its exact LF-inclusive proof under the fresh challenge. This consumption gates the first workload. The earlier launcher gate byte belongs to the controller.
+
+**Protocol §B, after line 56**
+
+> The private fixture directory and ACK leaf have their own registration. The holder resolves that registration before connecting. The holder’s expected directory inventory comes from the pinned image, its observed inventory from component-relative opens, and its boot from the kernel. The registered controller, manifest and writer originals supply the independent operands for B. A received reference selects an already registered original. It cannot select a root, writer or manifest.
+
+**Protocol §G, note following the S01–S08 rows at lines 131–136**
+
+> For reader/holder ACK, the reader binds after holder birth and the holder connects. Both enforce S01–S04 at their own address selection. The reader pins the newly bound filesystem socket and checks S05 again before admission. The holder checks S05 against the registered pin before and after connect. Both check the actual sockaddr length, enable S06 before first message, enforce S07 on every received message in both directions, and independently perform S08 on the fresh connection. The service-control leaf has its own registration.
+
+## 5. Round C consequence
+
+| Disposition | J2 functions and required delta | Clause |
+|---|---|---|
+| Modified | `holder.c:7178 main`, `:4552 bootstrap_inputs`, `:4703 run_directory`, `:4715 open_writer`. Accept the fixed payload name at the holder call site, acquire the root after exec, and pass the verified directory fd explicitly. Remove the holder’s dependency on slots 6 and 10–13. Keep the reader’s separately authorized bootstrap checks. | Design §3:40–46,52; task:54–82; protocol §A, §B |
+| Modified for shared use | `reader.c:274 pin_pack`, `:1526 pin_public_input`. Adapt the component walk and expected-pin selection for directories. Share `check_dir` (`reader.c:251`) and retain the actual mount comparison. Source the holder’s first expected chain from the image. | Protocol §B:50, §G:127–131 |
+| Modified | `holder.c:2208 address_of`, `:2242 socket_inode`, `:2254 serve_peer`, `:2273 accept_peer`, `:2288 connect_peer`. Move listener/accept ownership to the reader and connector ownership to the holder. Compare the registered leaf and inode at the cuts in decision 4. Preserve `SO_PASSCRED` on the accepted fd. | Design §7:158,196–199; protocol §G S01–S13 |
+| Modified | `holder.c:6460 holder_protocol`, `:4995 read_checkpoint`, `:2339 authenticate_peer`, `:2398 receive_bound`; `reader.c:2154 bind_holder`, `:2265 reader_protocol`. Use the actual parent/child relation, independent B and boot, post-birth socket, both live handles, and durable genesis/consume order. | Design §4–5; protocol §B, §D, §E, §G |
+| Removed from native bootstrap | `holder.c:6101 make_gate`, `:6183 permit_gate`, `:6264 pre_reader_create`, `:6303 spawn_reader` and their holder-main call sites. The Round D controller creates the reader and writes the launcher gate byte after the verified interrupt stop. Remove the fixture sleep-triggered connector `reader.c:2138 register_at_sleep`; the reader listener belongs at the joined-birth cut. | Design §3:40–46,52; task:67–82; protocol §A, §D |
+| Retained constraints | `reader.c:57 reader_create_helper` descriptor staging, `:1252 exec_event` zero-slot cut, and `launcher.c:20–68` fixed payload exec. The holder’s §E `consume` remains native. Veto occurs at detection. Reader death leaves durable prefixes for the controller’s `loss`; the surviving native principal authors loss when able. | Design §5:123, §13:292; task:124–150; protocol §E:101–107 |
+
+DELTA and PROJECTIONS must cite §G **S01–S13** and the corresponding §I cuts at protocol:272–284, including S09–S11 before facility creation and S12–S13 on every teardown path. The §I registry still has **117 rows** (protocol:168–284). Acquisition adds no wire field or frame. Under §H retain one structural `_Static_assert` per actual encoded frame beside its encoder and record its location and formula in PROJECTIONS, as the task requires at lines 120–123,192–196. A fixed path literal can be size-checked at its declaration. The actual socket address still requires the runtime byte-length check at `address_of`.
+
+## 6. Residual
+
+The holder’s image now fixes which filesystem objects it may use to obtain its first registration. Directory and socket pins establish identity at the checked cuts. They do not establish continuous pathname integrity against hostile same-uid replacement, honesty of a same-uid journal writer, or peer liveness after the last poll. The existing register explicitly says “They cannot protect journal integrity against a hostile process with the same uid” (design:290). Preserve the poll-to-resume residual, refuse on detected loss, and retain the last durable prefix (design:123,292; protocol:117). A new boot or reprovisioned directory needs fresh fixture pins and a reviewed image digest. No concrete deployment path or pin value is selected by this addendum. Live arm remains `reader_required`.
+
+## 7. Departures required
+
+None for holder root acquisition. The proposal reuses J2 file pinning, independent public-original reopen and the existing private seqpacket facility. The separately recorded Python-side fd 6 field-set departure retains its own approval gate (protocol §J:302).
+
+```text
+ADDENDUM_A2_STATUS
+HEAD=c0318b7c31633aa016b88e42831708f8a7e75ed4
+files_written=0
+quotes_checked=13
+departures=none
+ADDENDUM_A2_END
+
+# B4 W3 · G4 reader binding · review r1 verdict on addendum 1 (verbatim)
+
+ADDENDUM_A2_REVIEW_R1
+Decision: ACCEPTED
+MUST: 0   SHOULD: 3
+| Row | TRUE/FALSE | Evidence (file:line) | Note |
+| AR-1 | TRUE | b4-w3-g4-impl-c-attempt7-blocked.log:6404; reader.c:57–85,1252–1271; launcher.c:20–24,31–68; holder.c:4173–4177,4552–4565,4703–4712; parent.py:6349–6383,8016–8034,8109–8118 | Quote is an exact substring of log:6404. Staging (close_range 0-2 and 6..max, slot 5 O_CLOEXEC), launcher close fd3→clone→fcntl fd4 CLOEXEC→execveat(envp=NULL), `v->after.count != 0` at exec_event, J2 JOURNAL_ROOT=6 all match. |
+| AR-2 | TRUE | addendum §2 table; task §3.1 | (a) adopt with clause, (b) reject with clause, launcher/fd/argv/env and new-syscall variants each "approved departure required". No named option omitted. |
+| AR-3 | TRUE | design.md:44 (B-1); addendum decision 1–2 | Image is a legitimate anchor: digest checked by launching principal before exec (B-1); holder verifies its own component opens via fstat+mount against image-frozen inventory, never a peer claim. |
+| AR-4 | TRUE | holder.c:4026 (boot_id read), :2277 (accept4), :2120/2154/2235/2281 (SO_PASSCRED/SCM_CREDENTIALS), :955 (local_mount), reader.c:251 (check_dir mount compare) | boot_id, accept4, SO_PASSCRED, mount-ID comparison all occur in J2; openat2/statx occur nowhere in the five sources and the decision uses neither (DIRECTORY = openat+O_NOFOLLOW, holder.c:430). No unclassified new mechanism. |
+| AR-5 | TRUE | ~60 cites opened (design/protocol/task/holder.c/reader.c/launcher.c/subject.c/parent.py) | All resolve. Three precision notes → SHOULD-1..3. |
+| AR-6 | TRUE | design.md:52,73; protocol.md:56,131–136; task.md:64–82,122,158,193; parent rulings + rubric-interpretation | Insertions add text only; consistent with payload-name, permit_gate-removed/gate-byte-controller, §E consume retained, detection-time veto, loss authorship split, and DR-7 (campaign socket only). |
+| AR-7 | TRUE | holder.c:6101,6183,6264,6303; reader.c:2138 | Removed bootstrap functions (make_gate/permit_gate/pre_reader_create/spawn_reader) and the sleep-triggered reader connector are not needed by the payload-born holder; modified rows (main/bootstrap_inputs/run_directory/open_writer, socket ownership swap, shared pin_pack/check_dir) carry their deltas with existing primitives. |
+| AR-8 | TRUE | holder.c:2254 serve_peer (#ifndef D3A_READER), :2288 connect_peer (#else); protocol.md:127–140 | J2 holder binds/listens/accepts, reader connects (verified guard direction). Decision "reader binds, holder connects" stated with S01–S13 cuts; protocol S rows are symmetric (no named binder), and §4 states the reversal explicitly. |
+| AR-9 | TRUE | addendum decision 1–2, §6; parent.py:1419 | parent.py builds images at run time (gcc recipe per role). Per-boot consequence stated honestly; "On another boot this fixture image refuses" + "new boot … needs fresh fixture pins and a reviewed image digest" = no cross-boot reuse claim. |
+| AR-10 | TRUE | design.md:290,123,292; protocol.md:117,302 | Residual honest (§13 host same-uid/poll-to-resume limits); fd 6 departure left at its own §J approval gate. |
+| AR-11 | TRUE | addendum :raw:1–81; status block | 81 lines ≤ 250, seven sections present, files_written=0, HEAD=c0318b7c31633aa016b88e42831708f8a7e75ed4 (matches pinned input). |
+MUST-1: (none)
+SHOULD-1: addendum §2 (options table) labels two distinct rows "(c)" — the changed-launcher/argv/env row and the new-syscall/transport row. Relabel the second as "(d)" so §3/§5 cross-references are unambiguous.
+SHOULD-2: addendum §3 decision 2 ("The normative boot source is … parent.py:1061–1073"). parent.py:1061–1073 is `read_leaf` (file identity/mount code); the Python-side boot_id read is at parent.py:1230/3305/7600, and reader.c:251–292 is the component walk, not boot identity. Re-point the boot cites (holder.c:4015–4038 is the correct boot source) or drop the identity-code cites from the "boot source" sentence.
+SHOULD-3: addendum §5 ("corresponding §I cuts at protocol:272–284"). S01 is at protocol:271; extend the range to 271–284 so the cited span includes all of S01–S13.
+Unverified by reviewer (read-only): addendum file byte digest vs the reviewed-input pin (hashing not permitted); `git rev-parse HEAD` not executed (HEAD taken from the pinned task input, which the status block matches); no credential/key file opened.
+ADDENDUM_A2_REVIEW_R1_END
