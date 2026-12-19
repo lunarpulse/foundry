@@ -172,6 +172,54 @@ Addendum 2 proposes one reader-only syscall departure for S12/S13. Owner approva
   is new code on an existing path, not a change to an observed J2 behaviour.
 
 
+## Addendum 4 · terminal record for an enrolled birth without a step lifecycle (round A-5)
+
+- Cause: round C attempt 13 stopped before the first edit because design :34/:67 and the addendum-3
+  note require an `exit` for every enrolled birth while protocol §E's only terminal `exit` is
+  step-scoped (`STEP, target:H of result`) and the holder — the supervisor, not a workload-step
+  subject (design :52–57) — can never produce the result it would have to name.
+- Authoring: `gpt-6.2-astra` through `codex exec --sandbox read-only`, 2026-12-19T19:47:11Z–19:50:15Z,
+  81,614 tokens, from `E/b4-w3-g4-bind-addendum-4-task.md` (the parent's reading confirmed: the
+  self-consumption cycle in the stop text presupposes a step the holder does not have). Final message
+  filed verbatim at the end of this record: 84 lines, 14676 bytes, SHA-256 `b4699450a2ec47dba731d204637112fdae668aa261bdf93fdf374ec16e662326` (after the one
+  parent precision edit required by review SHOULD-1 — a protocol cite :12–14 → :9–11 — and the emptying
+  of whitespace-only lines; the as-authored bytes were
+  `7b4b7cb2e6e93da1e9fbc1869169f19c055d55bf97195e8c9f4085052d595070`, 84 lines, 14,677 bytes).
+- Review r1: `deepseek/deepseek-v4-pro`, thinking high, read-only tools, 2026-12-19T19:52:06Z–19:59:23Z,
+  rubric BR-1 to BR-12 frozen in `E/b4-w3-g4-bind-addendum-4-review-task.md`. **ACCEPTED, MUST 0,
+  SHOULD 1**, all twelve rows TRUE (about 30 anchors opened; J2 `parent.py` `wait_principal`/
+  `reap_terminal`, `reader.c` and `holder.c` ranges, design :245–251). SHOULD-1 applied. Verdict
+  filed verbatim at the end of this record with trailing spaces removed, body SHA-256 `df288df1bd30ac67e4344bbeb76153a4e3a6353274c6aea8c57b8c28828e20d8`.
+- Decision (option d): the reader's `exit` has a **second exact form** for an enrolled birth that owes
+  no workload-step result — common fields at §E:97 in order, then `target:H, outcome, status`, no
+  STEP keys, `target` = `subject` = the §B digest of the registered compact birth object. The form is
+  chosen from **positive registration** (role, schedule, observed history), never from a missing
+  result; a scheduled child's lost `result` stays a coverage failure. The attribution tuple is copied
+  from the registered preparation action (holder: the reader genesis tuple) and, after completed bind,
+  from the verified reader bind original; it grants no action and the append is accounting-only (it
+  cannot reopen admission, complete a one-sided bind or supply a public packet proof). Holder and
+  custody service stay alive through the completed bind; teardown drains children before parents while
+  each actual parent can still inspect and reap; two durability cuts (stop evidence fsynced before the
+  single exit-only continuation; `exit` fsynced after the addendum-3 terminal inspection and raw
+  wait). Options (a) non-row step value, (b) a tenth tag `retire` and (c) a seal attestation are
+  rejected in the filed table; (e)/(f)/(g) were checked by the reviewer and are not compliant.
+- **Change-control item (protocol amendment).** §E gains a second wire form of the existing `exit`
+  tag: no new tag, field or enum value; the step form at §E:108, the nine-tag set and every enum are
+  unchanged. Under the owner's standing "do as recommended" instruction (message
+  `1583876411083460674`, 2026-10-23) the parent filed it after cross-family review ACCEPTED and records
+  it here as an explicit item the owner may veto; a veto stops round C and reverts the note before any
+  build. The owner-facing sentence is §7 of the filed addendum.
+- Consequence: round C keeps its four-file allowlist (modified reader/holder functions and one
+  PROJECTIONS row are listed in the filed §5; no `_Static_assert`). A bounded **round B-2** updates the
+  Python twin `prep_types.py` (two ordered `exit` shapes, `transition` route, tombstone without
+  `awaiting_exit`, the listed rejections and vectors) before round D; the addendum's §5 text is the
+  binding scope for that round. Bind keeps no universal all-births closure test (holder and service are
+  alive at bind; liveness is checked by the §A L4 clause, reviewer BR-10).
+- Filing: the design/protocol texts are inserted verbatim (verified by the inserting program) — protocol
+  (three lines after the addendum-3 note, line 113), design §3 (after the addendum-3 note, line 69);
+  the §4 proposal paragraph is the first paragraph of the filed copy. No accepted sentence changed.
+
+
 ## What acceptance does not change
 
 - The live `reader_required` refusal stays. `custody.py:884` refuses until L1–L9 of design §9 are
@@ -792,3 +840,117 @@ MUST: 0   SHOULD: 1
 SHOULD-1: §2 — the "single consuming `wait4` without the prior nonconsuming `waitid` inspection" variant is not explicitly tabled. It is non-compliant, not a hidden cheaper option: a consuming `wait4` alone drops the frozen A-2 "terminal inspection" step (design:288) and can consume a non-terminal stop state, violating B09/protocol:119 ("Never infer termination from a trapped wait"). Suggest adding a one-line rejected option for completeness; no text change required to the decisions.
 Unverified by reviewer (read-only): SHA-256 digests (addendum pins, the seven-member J2 set `ab96300f…`, protocol/design pins `b78d8152…`/`8f73f128…`) — I confirmed the set-pin text and membership at design:241–247 textually but cannot hash read-only; no build or execution was attempted.
 ADDENDUM_A4_REVIEW_R1_END
+
+# B4 W3 · G4 reader binding · addendum 4 (filed verbatim after review r1; one parent precision edit applied — SHOULD-1 — and whitespace-only lines emptied)
+
+# G4 binding design — addendum 4: terminal record for an enrolled birth without a step lifecycle
+
+Status: proposed (round A-5), awaiting cross-family review
+
+## 1. Gap
+
+“The design needs a ruling on what evidence closes the holder’s own birth at orderly shutdown. Addendum 3 settles who may reap the holder, but the reader still lacks a valid same-holder `result` to name in `exit`.” (`E/b4-w3-g4-impl-c-attempt13-blocked.log:6007–6011`.)
+
+**The parent’s reading is confirmed.** Coverage includes “the holder included,” but the holder’s birth stop is “pending the joined birth.” The holder parents the service. The service parents the F children. The holder writes `consume` against the “exact reader record,” including genesis before the first workload. None of those clauses assigns the holder a workload step. The self-consumption cycle arises only if an implementer invents such a step to satisfy `exit`. The actual conflict is between “Apply the exit cut to each registered birth” and “STEP, target:H of result.” Addendum 3 retained “the existing result target” for both wait scopes. (Design:34,52–57,69,75–79. Protocol:14,84,91,104–108,113. Design record:717–722.)
+
+J2 supplies terminal evidence for a principal without a step. Its driver forks the holder, which enters through `start_principal`. The reader seizes only `r->helper`. For the holder, the driver’s `wait_principal` appends `terminal` against `identity_ref`, then `reap_terminal` appends `reap` against `terminal_ref` with the raw status. There is no holder step result in that path. The traced helper also has an `exit_event`, continuation and owner accounting. These are precedents for the evidence and its ownership, not existing G4 wire records. (J2 `parent.py:6351–6375,7062–7075,7343–7372`, `holder.c:4015–4019,7178–7185`, `reader.c:96–103,2014–2039`, `launcher.c:45–51`.)
+
+## 2. Options evaluated
+
+| Option | J2/protocol primitive reused | Clause satisfied or breached | New surface | Verdict |
+|---|---|---|---|---|
+| (a) Extend `exit` with a non-row STEP value and birth target | Existing `exit` layout and §B birth | Identifies the birth, but §E:99 limits `step` to `row` or a registered §D step. There is no independently scheduled step nonce at holder shutdown (§D:91). | Enum value, nonce convention and target rule | Reject |
+| (b) Add reader tag `retire` with common fields, birth target and terminal disposition | §B:52 and §E:108,113 | Expresses both wait scopes and leaves the step grammar intact | Tenth tag, decoder and dispatch case | Reject. The existing tag already names the observed event. |
+| (c) Let `seal` attest silent closure | `seal.receipt,prefix` | §E:110 identifies a receipt and prefix. Neither identifies the exiting TID, wait owner or status. The LV02 seal also precedes the required live bind (§D:86–87). | An unverifiable assertion unless new evidence is added | Reject |
+| (d) Give `exit` a second exact field list for births without a scheduled step | Existing reader tag, common `subject`, §B birth digest and addendum-3 waits | Satisfies design:67–69 and §E:113 without inventing a STEP or weakening the result check for any scheduled child | One shorter wire form and a scoped replay rule. No new tag, field or enum value. | **Select** |
+
+## 3. Decision
+
+1. **Scope follows the joined birth and its registered work.** The holder requires a birth-targeted `exit` at orderly shutdown. The custody service must stay alive “across LV01, LV02 and the proposed bind” and requires its own record if it exits under coverage. Apply the same rule to a selector/thin client, `before`/`after`/`verify` client, verifier, exec shim, internal child or thread **when its registered birth has no scheduled workload step**. Exec-in-place continues the enrolled identity through its exec link. It does not itself create a second birth or terminal wait. F and scheduled Git step subjects retain result-targeted `exit`. The controller, reader and first helper are explicitly listed as bootstrap principals outside the owned cohort. (Design:34,36–42,52–59,67,222. Protocol:9–11,52,91. Round C task:164–181.)
+
+2. **Classify from positive registration, never from a missing result.** The independent schedule “fixes actual interleaving, child/TID, step nonce and public image.” A lost result for a scheduled child remains a coverage failure even if a terminal wait exists. A row-level observation may have a `result` without creating a child-step exit obligation. The twin returns from its `step == "row"` branch before adding to `awaiting_exit`. (Protocol:80,91,99,107–108. Twin `prep_types.py:685–699,740–747`.)
+
+3. **Keep the holder and service live through the completed bind.** On the successful P1 path the reader observes the holder’s orderly exit stop **after both bind appends, both peer reopens and recorded completion**. At shutdown, drain descendants while their actual parents can still inspect and reap them, including service children before service retirement and the service before orderly holder retirement. Handle interleaved sibling stops as observed. Each TID closes independently when its applicable originals are complete. An early holder death revokes pending rights. An unclassified exit refuses coverage even if its status is zero. (Protocol:87 “same live session,” 121,176 “synthetic bind and final teardown.” Design:53,59,91,129,173,292–293.)
+
+4. **There are two durability cuts.** Fsync the classified exit-stop evidence while the tracee is stopped. Make one exit-only continuation with signal zero and preserve its actual return and errno. Fsync the terminal `exit` **after** the subsequent inspection and raw wait. The reader is both tracer and actual parent of the holder, so it retains the parent pair once. For custody, reopen the holder’s pair. For a joined non-leader, require the tracer’s own terminal inspection and consuming wait for that TID. “The group reap belongs only to the group.” This exit-only continuation spends no workload permission and requires no holder self-ACK. (Design:52–53,69,163,173,292–293. Protocol:108,113,119. Design record:717–722.)
+
+## 4. Insertions
+
+**`scripts/b4/g4/protocol.md`, §E, immediately after the addendum-3 note at line 113**
+
+> **Exit of a birth without a scheduled step (addendum 4).** The reader has a second exact form of `exit`. Emit the common fields at §E:97 in order, followed immediately by `target:H, outcome, status` in that order. Omit both STEP keys. `target` equals `subject`, the §B digest of the independently registered compact birth object without LF. Compare its original, B, actual TID and joined enrollment. The registered role, schedule and observed history must establish that this birth owes no workload-step result. A missing, interrupted or unaccounted scheduled step cannot take this form. For a step exit the §E:108 field list, same-step result target and addendum-3 rule apply in full. Reject mixed forms, a second exit for the birth, or a concurrent outstanding held tuple for that birth.
+>
+> Before bind, copy `action,id,stimulus,stimulus_nonce` from the independently registered preparation action under which the birth was enrolled, using the reader genesis tuple for the holder. At orderly teardown following completed bind, copy those four fields from the verified reader bind original (`verify,LV02,admit-local` and its actual nonce). These fields attribute the observation and grant no action. The birth-targeted line carries `pd:null,allocation:null` as evidence against historical B. Replay retains the authenticated PD and bound phase. This teardown append cannot reopen admission, complete a one-sided bind or supply a public packet proof.
+>
+> Apply §E:113 terminal evidence and §E:108 outcome/status domains to this form. Fsync the classified raw exit-stop wait, event message and permitted inventory before the single zero-signal exit-only continuation. Record the continuation result. Append and fsync `exit` only after the applicable terminal inspection and consuming raw wait agree at the registered scope. Each appended line advances global `seq`, the reader’s sequence for this birth/TID, and the continuing reader cursor once, by its exact LF-inclusive bytes with their digest as the new predecessor. Across bind, global ordering includes the custody append while the reader cursor continues from the reader’s own last append.
+
+**`docs/acceptance/b4/w3/g4-bind-design.md`, §3, after “Exit cut per birth” at line 69**
+
+> At orderly shutdown after completed `campaign.bind`, the reader closes the holder’s joined birth with the birth-targeted §E `exit`. Apply that form also to the service and other enrolled births without a scheduled step when they exit under coverage. Keep each wait owner available through its children’s accounting, or establish actual adoption and reconcile the prior owner’s originals. Preserve sibling stops in observed order and retire each birth on its own completed evidence. Reconcile the owned enrollment inventory before claiming complete teardown. An unclassified exit or missing required original leaves coverage incomplete.
+
+**`docs/acceptance/b4/w3/g4-bind-design-record.md`, new entry after the addendum-3 review ending at line 794**
+
+> Addendum 4 proposes a second exact form of the reader’s `exit` for an enrolled birth without a scheduled step. Its target is the immutable §B birth reference. Both forms use the accepted per-TID or group terminal evidence. A bounded Round B-2 updates the Python twin before Round D. Cross-family review and owner disposition are pending.
+
+## 5. Round C consequence and twin/reducer round
+
+Round C retains its four files, `holder.c`, `reader.c`, `DELTA.md` and `PROJECTIONS.md` under `scripts/b4/g4/native/`. The J2 seven-member set recomputes to `ab96300f…` under design:245–251. (Round C task:65–82,127–133.)
+
+| DELTA disposition | J2 functions and application | Governing clause |
+|---|---|---|
+| Reuse verbatim where applicable | `reader_terminal` for a registered leader pidfd and `reader_reap` for the bound terminal TID. Use the accepted `P_PID` inspection adaptation for a non-leader. | `reader.c:231–242`. Protocol:113. Design record:748. |
+| Modify stop handling and append | `next_stop`, `reader_event`, `wait_record`, `bootstrap_record`, `reader_exit_only` and `drain_exit` use registered births and preserve both durability cuts. Adapt the fixed subject/helper exits in `trace_subject` and `finish_helper` to emit the selected form and actual status. | `reader.c:123–163,171–191,220–228,562–580,1362,1397–1410,1635–1671,1677–1698,2014–2039`. Design:69,292. |
+| Modify owner accounting | `account_terminal` retains inspection and raw reap. `visit_owner_birth` reopens the registered owner original and checks `terminal_ref` and raw status. `reconcile_reader` applies the prior-owner check per registered group. | `holder.c:3302–3399,6806,6851–6899,6929–6943`. Design:173,293. Protocol:257–258. |
+
+**PROJECTIONS.md line**
+`reader | ptrace(GETEVENTMSG, CONT signal 0), waitid, wait4 | joined birth/TID | fsync exit-stop evidence, continue once, inspect and consume terminal wait | step exit targets result; birth exit targets subject | actual parent/adopter pair for group; tracer pair for non-leader | §E exit, P1, O04–O10, L01–L12, B09/B10`
+
+Cite P1 and S12/S13 for the teardown cut (protocol:143–147,176,291–292). `_Static_assert` additions for this change: **none**. The shorter exit uses the existing encoder bound and nine-tag set. Retain the structural maximum for each actual frame as required by protocol:153 and task:242–245.
+
+**Round B-2, before Round D.** Teach `_record` to accept exactly the two ordered `exit` shapes and apply the existing writer and status checks to both. Route the birth form in `transition` after binding validation and independently of `_at_stop`’s active-row requirement. Keep the inspection-only latch. Use `_ingest` for the registered birth comparison, TID and cursor checks. Compare the attribution tuple, schedule and scoped terminal originals independently. Reject a tombstone, a same-birth pending tuple or `awaiting_exit` entry, and any birth owing a scheduled step. On acceptance add one tombstone without consuming an `awaiting_exit` entry or crediting `completed`. Preserve phase, PD, seal, receipt and unrelated pending state. An abnormal or unexpectedly early exit retains its actual disposition and vetoes further admission. (Twin:267–294,306–329,551–552,559–592,673–701,740–759,795–812,830–835.)
+
+**Bind has no universal closure or liveness test.** `_pair` requires “`s.pending is None and not s.awaiting_exit`,” the row evidence at seal, and the matching bind pair and peer reopens. It does not compare all registered births to `tombstones`. Preserve the closed exits owed by completed steps and independently check liveness of principals required to continue, including holder and custody. A tombstone’s absence cannot prove liveness. Complete owned-birth reconciliation belongs at final orderly teardown. B-2 vectors must distinguish a valid post-bind holder exit from a missing step result, duplicate exit, wrong birth or nonce, missing owner wait and attempted completion after a one-sided bind. (Protocol:80,84–87,226. Twin:631–669,685–701.)
+
+## 6. Residual
+
+**Coverage after the last observation.** A birth-targeted exit proves the disposition of one joined birth at the applicable wait scope. It cannot establish a product effect, sibling completion, death time between polls or a terminal event after tracer loss or detach. Preserve the last covered cursor and missing phase. “Veto at detection, no second resume” leaves the poll-to-resume interval open. A surviving native principal records detected loss. Reader death leaves the controller’s Round D loss record. Pre-genesis refusal remains exit 2 with no native journal line and a Round D controller packet. (Design:129,213,298–308. Protocol:89,109,121,237–248. Task:433–452,495–503.)
+
+## 7. Protocol amendment required
+
+“Approve a second exact form of the §E reader `exit` for an enrolled birth without a scheduled workload step, omitting STEP and targeting its immutable §B birth reference, with addendum-3 terminal evidence and accounting-only replay through orderly post-bind teardown.”
+
+```text
+ADDENDUM_A5_STATUS
+HEAD=85eb36e4e52d5d9d321fc66d947ebe03bddbf5d3
+files_written=0
+quotes_checked=71
+reducer_grep_exit=0
+amendments=protocol §E birth-targeted exit form and accounting-only post-bind replay
+ADDENDUM_A5_END
+
+# B4 W3 · G4 reader binding · review r1 verdict on addendum 4 (verbatim, trailing spaces removed)
+
+ADDENDUM_A5_REVIEW_R1
+Decision: ACCEPTED
+MUST: 0   SHOULD: 1
+
+| Row | TRUE/FALSE | Evidence (file:line) | Note |
+|---|---|---|---|
+| BR-1 | TRUE | log:6011 (quote verbatim); protocol:108 (only `exit` = STEP, `target:H of result`); design:69 ("Apply the exit cut to each registered birth"); design:34 ("the holder included"); protocol:113 ("existing result target"); design:52–57 (service child of holder :53, F children of service :55–56); protocol:105 (holder writes `consume`) | Gap real; no accepted clause assigns the holder a workload step or closes a step-less birth. Quote is at the tail of the cited :6007–6011 range (line 6011). |
+| BR-2 | TRUE | design:36–42 ("Bootstrap principals, not owned LV01 or LV02 processes": controller/reader/helper rows); design:54 ("exec-in-place … An arbitrary second shell invocation has no registration"); protocol:52 ("three bootstrap/holder principals") | Decision 1 names mandatory (holder) and conditional births. Substance TRUE; protocol range precision is SHOULD-1. |
+| BR-3 | TRUE | protocol:80 ("already independently obtained originals, birth/source registrations"); protocol:91 ("independently registered schedule fixes … child/TID, step nonce"); addendum §4 ("registered role, schedule and observed history must establish that this birth owes no workload-step result"; "A missing, interrupted or unaccounted scheduled step cannot take this form"); B-2 "Reject … any birth owing a scheduled step" | Positive classification from the schedule (not from a missing result); a scheduled child's lost result cannot launder into the birth form. Twin today requires a `result` (prep_types.py:306–329, 685–699); B-2 adds the schedule comparison. |
+| BR-4 | TRUE | protocol:97 (common fields), :99 (STEP `step,step_nonce` appended, "H references only a named nonsecret original"), :108 (exit step form); protocol:52 (birth ref "hashes the compact birth object **without LF**"); §F (exit absent from packet-proof list); §D:84–87, D14:226 (one-sided bind → no completion); §4 (attribution tuple copied only from registered preparation/bind originals) | Second exact form well-formed; no new tag/field/enum; `target`=subject is a named nonsecret birth original; replay is accounting-only. |
+| BR-5 | TRUE | design:67 ((e) forbidden), :53 + protocol:176 ((g) impossible — final teardown); protocol:109 ((f) loss is for real losses, not orderly exit); twin `_record` :306–329 (two `exit` shapes are a bounded dispatch change) | (b) adds a tenth tag/enum (more surface) and is not materially safer; (d) enforces strict per-shape + mixed-form rejection. No cheaper compliant option omitted. |
+| BR-6 | TRUE | design:53 ("Keep this service alive across LV01, LV02 and the proposed bind"; service child of holder), :173 (wait ownership), :129 (early holder death revokes); protocol:87 ("same live session"), :176 (final teardown), :291–292 (S12/S13); addendum 2 (reader unlinks ACK leaf before exit) | Decision 3 (children before parents; holder exit only after both binds + peer reopens) contradicts no accepted clause. |
+| BR-7 | TRUE | design:292 (A-2), :52 (`clone(CLONE_PARENT\|SIGCHLD)` → reader real parent **and** tracer); protocol:108,113,119,257–258 (B09/B10) | Two durability cuts match A-2/addendum-3; no clause requires a `consume` for an exit-only continuation (`consume` :105 is held-record-scoped). |
+| BR-8 | TRUE | J2 opened: parent.py:6351 (fork_exec), 7062 (reap_terminal), 7343 (wait_principal); reader.c:96–103 (reader_seize→r->helper), 123 (next_stop), 171 (reader_event), 220 (reader_exit_only), 231–242 (reader_terminal/reap), 562 (wait_record), 1362 (trace_subject), 1397–1410, 1635 (bootstrap_record), 1677 (drain_exit), 2014 (finish_helper); holder.c:3302 (account_terminal), 4015 (start_principal), 6806/6851–6899 (visit_owner_birth), 6929 (reconcile_reader), 7178–7185 (main); launcher.c:45–51 (`CLONE_PARENT\|17`); design:245–251 (D3(a) 7-member set, pin `ab96300f…`) | ~30 anchors opened; all resolve except the protocol range flagged in SHOULD-1. |
+| BR-9 | TRUE | protocol:113 and design:69 anchors exist; record end :794 (`ADDENDUM_A4_REVIEW_R1_END`, final line); nine tags, :108 step-form field order, and all enums unchanged | Insertions are text-only amendment notes, presented as "second exact form," not a silent change. |
+| BR-10 | TRUE | task:65–82,127–133 (four allowlist files), :164–181, :242–245, :433–452, :495–503; PROJECTIONS uses only ptrace/waitid/wait4 (all J2-used); "_Static_assert additions: none"; twin `_pair` :631–669 (no all-births closure) | Allowlist and layout consistent; B-2 scope bounded. Liveness is independently checked (protocol:97 "Check actual birth/liveness… on both sides of blocking work", §A L4), not merely asserted; no bind-time all-births check is correct since holder/service are alive at bind. |
+| BR-11 | TRUE | §7 (exact amendment); §6 residual (post-last-observation window, tracer loss/detach, attempt 4/5/9 = task:433,444,495); status `amendments=` matches §7 | Honest and exact. |
+| BR-12 | TRUE | ~84 lines (≤140); seven sections §1–§7; `files_written=0`; `HEAD=85eb36e4e52d5d9d321fc66d947ebe03bddbf5d3`; `reducer_grep_exit=0` | Matches the round-C HEAD string in the blocked log. |
+
+SHOULD-1: Decision 1 parenthetical — "Protocol:12–14" is cited for "the controller, reader and first helper are explicitly listed as bootstrap principals outside the owned cohort". The explicit listing is at protocol :9–11 (Terminal controller :9, Independent reader :10, First helper :11); :12 is the holder row and :14 the coverage note, which support only the "outside the owned cohort" half. Change the cite to protocol :9–11 (or :9–14). Substance is already carried by design :36–42.
+
+Unverified by reviewer (read-only): SHA-256 digests — the seven-member J2 set pin `ab96300f…` (confirmed textually at design:245–251 as the D3(a) set with 7 members, not re-hashed); the addendum's own binding digest; HEAD string equality confirmed textually against the blocked log, not re-hashed or checked against git. No build or execution performed.
+
+ADDENDUM_A5_REVIEW_R1_END

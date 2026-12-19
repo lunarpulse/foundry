@@ -68,6 +68,8 @@ For every downstream birth, record both kernel stops before releasing the child,
 
 **Exit cut per birth (addendum 3).** Apply the exit cut to each registered birth. While the tracee is stopped, durably preserve its actual exit-stop status, event message and permitted inventory. After its one exit-only continuation, complete the applicable §E terminal evidence before retiring that birth. Sibling TIDs retain independent sequences on the continuing reader source.
 
+**Orderly shutdown (addendum 4).** At orderly shutdown after completed `campaign.bind`, the reader closes the holder’s joined birth with the birth-targeted §E `exit`. Apply that form also to the service and other enrolled births without a scheduled step when they exit under coverage. Keep each wait owner available through its children’s accounting, or establish actual adoption and reconcile the prior owner’s originals. Preserve sibling stops in observed order and retire each birth on its own completed evidence. Reconcile the owned enrollment inventory before claiming complete teardown. An unclassified exit or missing required original leaves coverage incomplete.
+
 ## 4. Pre-PD service entry (question 2)
 
 Use the public G4 form `python3 -I scripts/b4/observe.py "$PREP_MANIFEST" "$INDEX" arm LV01 prepare-store`. The custodian selects the private terminal context. G4 drives the clean bootstrap. The proposed internal exec of the born service is `/usr/bin/python3 -I scripts/b4/custody.py service`, without `--packet` or a key-store argument. This spelling requests enrollment only. Invoked by itself it refuses before opening a store. The C:33 G3 commands retain their exact packet forms.
