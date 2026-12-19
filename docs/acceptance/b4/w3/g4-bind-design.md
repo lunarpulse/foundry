@@ -66,6 +66,8 @@ For B-3 the helper's unobserved instruction range runs from the child-side retur
 
 For every downstream birth, record both kernel stops before releasing the child, image/fd inventory at the actual exec and exit on the reader's own stream. A parent PID, gated pipe, later `/proc` snapshot, service callback or clean exec omits the preceding instructions. The first helper exception cannot be silently moved to the holder, service or selector.
 
+**Exit cut per birth (addendum 3).** Apply the exit cut to each registered birth. While the tracee is stopped, durably preserve its actual exit-stop status, event message and permitted inventory. After its one exit-only continuation, complete the applicable §E terminal evidence before retiring that birth. Sibling TIDs retain independent sequences on the continuing reader source.
+
 ## 4. Pre-PD service entry (question 2)
 
 Use the public G4 form `python3 -I scripts/b4/observe.py "$PREP_MANIFEST" "$INDEX" arm LV01 prepare-store`. The custodian selects the private terminal context. G4 drives the clean bootstrap. The proposed internal exec of the born service is `/usr/bin/python3 -I scripts/b4/custody.py service`, without `--packet` or a key-store argument. This spelling requests enrollment only. Invoked by itself it refuses before opening a store. The C:33 G3 commands retain their exact packet forms.
@@ -167,6 +169,8 @@ Use a new existing-only read transaction on the pinned DB at every cut, `mode=ro
 | Host perimeter | 19 December recheck reports scope 1, perf paranoid 4, kptr restrict 1, only uid 1000, interactive sudo, absent `/run/foundry` and `/run/foundry/providers`, no listener on 17723. The 14 December directory identities in readiness are historical. Never probe or use that historical deployment. |
 
 **Note to the private socket row (addendum 2).** The ACK binder owns removal of the filesystem entry it pinned after bind. The connector closes its descriptors. The surviving reader applies the protocol §G identity, closure and absence checks at the §8 S12/S13 pre-exit cut. A bind without a verified pin gives no authority to remove the entry. Reader death before removal leaves cleanup incomplete.
+
+**Wait ownership (addendum 3).** For a waitable group, the reader joins its tracer evidence to the independently retained terminal inspection and raw reap of the actual parent or verified adopter. Reconcile any prior owner pair before adoption. A missing group reap remains missing. For a non-leader `CLONE_THREAD` TID, protocol §E closes coverage on the tracer’s own terminal inspection and raw terminal wait after exit-only continuation. No real-parent reap exists for that TID.
 
 The campaign listener comprises the fixed broker socket path `/run/foundry/providers/broker.sock` and port 17723 for purposes of this exclusion (C:12,17, `readiness.md:25`, `owner-decision.md:16–17`). It is unreachable from preparation. No step starts it. The preparation grammar has no campaign-listener action, address selection, connection or fallback to that path or port. Test the refusal before any campaign operation. The private-socket reading rests on `E/b4-w3-preparatory-authorization.md:23` and `E/b4-w3-g4-bind-authorization.md:30`. J2 is the historical precedent for private IPC. Qualification of this preparation transport awaits the separate fixture.
 

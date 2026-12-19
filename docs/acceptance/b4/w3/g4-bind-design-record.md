@@ -130,6 +130,48 @@ bytes; round B (protocol and types) must carry the corrected citation. Non-block
 Addendum 2 proposes one reader-only syscall departure for S12/S13. Owner approval is required before Round C uses it. DELTA identifies the teardown owner and call site. PROJECTIONS lists amd64 `unlinkat` (263) for the reader, its exact operands and the existing `newfstatat` absence check. Reader death retains the attempt 5 loss-authorship ruling and the attempt 9 public refusal path.
 
 
+## Addendum 3 · terminal evidence for a non-leader tracee thread (round A-4)
+
+- Cause: round C attempt 12 stopped before the first edit because protocol §E's `exit` row requires
+  "actual terminal inspection and independent real-parent raw reap", design :34/:58/:59 enrol every
+  thread as its own TID, and a non-leader `CLONE_THREAD` TID has no real-parent reap while its group
+  continues (`clone(2)`: "nor can the status of such a thread be obtained using wait(2)"). The parent
+  opened an addendum round instead of ruling in the task.
+- Authoring: `gpt-6.2-astra` through `codex exec --sandbox read-only`, 2026-12-19T19:19:14Z–19:22:55Z,
+  106,048 tokens, from `E/b4-w3-g4-bind-addendum-3-task.md`. Final message filed verbatim at the end of
+  this record: 87 lines, 16335 bytes, SHA-256 `295035ea51a263288e0a5340962596cec9c1377c53a189f20b0db06ecb6574f2` (after the one parent precision edit
+  required by review SHOULD-1 — a rejected variant row — and the emptying of whitespace-only lines; the
+  as-authored bytes were `f5a09f824dd7d3f1aa8068389656c06514ee83c933f88cf89476adbf64c754dc`, 86 lines,
+  16,039 bytes).
+- Review r1: `deepseek/deepseek-v4-pro`, thinking high, read-only tools, 2026-12-19T19:25:07Z–19:30:42Z,
+  rubric BR-1 to BR-11 frozen in `E/b4-w3-g4-bind-addendum-3-review-task.md`. **ACCEPTED, MUST 0,
+  SHOULD 1**, all eleven rows TRUE (90+ anchors opened). SHOULD-1 applied (the "one consuming `wait4`
+  with no prior nonconsuming `waitid`" variant is now tabled and rejected on design :288 and B09).
+  Verdict filed verbatim at the end of this record with trailing spaces removed, body SHA-256
+  `f0b963143244c708af66d77330556b20ec43d70adb39963afeb83e25bbb59d0f`.
+- Decision (option c): at `PTRACE_EVENT_EXIT` the reader preserves the exit-stop raw wait and event
+  message, continues once (exit-only, zero signal), then requires its own terminal inspection
+  `waitid(P_PID, tid, WEXITED|WNOWAIT|WNOHANG|__WALL)` and consuming `wait4` for that same TID before
+  appending and fsyncing that birth's `exit`; `outcome`/`status` are decoded at the scope that produced
+  them. The independent real-parent raw reap stays mandatory for every waitable thread group and is
+  recorded against its leader from the actual parent's or verified adopter's own originals. Options
+  (a) stop-only and (b) group-close are rejected on B09/protocol :119 and design :67/:218 (lines as
+  filed in the addendum; after this filing protocol lines ≥112 shift by 2 and design lines ≥68 by 2,
+  ≥170 by 4).
+- **Change-control item (protocol amendment).** The §E `exit` row's evidence rule gains one scoped
+  exception for non-leader TIDs, inserted as the note "Terminal evidence (addendum 3)" below the tag
+  table; the wire shape, tags, fields, enums and native syscall set are unchanged. Under the owner's
+  standing "do as recommended" instruction (message `1583876411083460674`, 2026-10-23) the parent filed
+  it after cross-family review ACCEPTED and records it here as an explicit item the owner may veto; a
+  veto stops round C and reverts the note before any build. The owner-facing sentence is in the filed
+  addendum's §7.
+- Filing: the three design/protocol texts are inserted verbatim (verified by the inserting program) —
+  protocol (after the tag table, line 111), design §3 (after line 67) and design §7 (after the addendum-2
+  note); the §4 proposal paragraph is the first paragraph of the filed copy. No accepted sentence
+  changed. J2 traced no non-leader thread (`reader.c:69,100,171–179,1118–1119`), so the Round C delta
+  is new code on an existing path, not a change to an observed J2 behaviour.
+
+
 ## What acceptance does not change
 
 - The live `reader_required` refusal stays. `custody.py:884` refuses until L1–L9 of design §9 are
@@ -639,3 +681,114 @@ SHOULD-2: addendum §2 "Options evaluated" does not name the two near-alternativ
 
 Unverified by reviewer (read-only): addendum file byte digest vs the reviewed-input SHA-256 pin (no hashing permitted); `git rev-parse HEAD` (not executed — HEAD taken from the pinned round C task and the attempt-10 status block, both `9c090a2a…`); no credential/key file opened.
 ADDENDUM_A3_REVIEW_R1_END
+
+# B4 W3 · G4 reader binding · addendum 3 (filed verbatim after review r1; one parent precision edit applied — SHOULD-1 — and whitespace-only lines emptied)
+
+# G4 binding design — addendum 3: terminal evidence for a non-leader tracee thread
+
+Status: proposed (round A-4), awaiting cross-family review
+
+## 1. Conflict
+
+> “The tracer can observe that TID’s exit, but the kernel supplies no separate real-parent reap for it. The eventual process reap belongs to the thread group and cannot serve as the TID’s original.” — `E/b4-w3-g4-impl-c-attempt12-blocked.log:8055`, final `codex` message.
+
+Protocol §E:108 requires “actual terminal inspection and independent real-parent raw reap.” Design §3:59 requires “A new TID is enrolled before first resume.” Design §9:218 requires “Follow each creation/exec/exit path.” No accepted clause permits a tracer wait to satisfy the real-parent requirement. **A semantic amendment to §E is required.** The existing `exit` line can represent the answer.
+
+The host’s `ptrace(2):114–115` says: “Therefore, "tracee" always means "(one) thread", never "a (possibly multithreaded) process".” The two relevant descriptions say: “The tracee's exit status can be retrieved with PTRACE_GETEVENTMSG.” and “For PTRACE_EVENT_EXIT, this is the tracee's exit status.” (`ptrace(2):543–544,675–677`.)
+
+The waitability attribution matters. `wait(2):81–84` says: “In the remainder of this page, a child whose state has changed and which has not yet been waited upon by one of these system calls is termed waitable.” Its Linux notes say: “However, POSIX prescribes such functionality, and since Linux 2.4 a thread can, and by default will, wait on children of other threads in the same thread group.” (`wait(2):565–567`.) The sentence about the terminating thread itself is in `clone(2):1066–1073`: “When a CLONE_THREAD thread terminates, the thread that created it is not sent a SIGCHLD (or other termination) signal; nor can the status of such a thread be obtained using wait(2).” The group rule follows: “After all of the threads in a thread group terminate the parent process of the thread group is sent a SIGCHLD (or other termination) signal.” (`clone(2):1077–1080`.)
+
+Below, `protocol` is `scripts/b4/g4/protocol.md`, `design` is `docs/acceptance/b4/w3/g4-bind-design.md`, `task` is `E/b4-w3-g4-impl-c-task.md`, and C filenames refer to `scripts/b4/d3a/`. Man-page anchors are decompressed host source lines. The protocol and design pins checked were `b78d8152…` and `8f73f128…`. The seven-member J2 set recomputed by the rule at design:241–247 was `ab96300f…`.
+
+## 2. Options evaluated
+
+| Option | J2 primitive reused | Clause satisfied or breached | New surface | Verdict |
+|---|---|---|---|---|
+| (a) Close the non-leader at its exit stop using the raw stopped wait and event message | `reader_event`, `wait_record` | Preserves the event. Breaches “Never infer termination from a trapped wait” and B09 (protocol:119,255). | Exception to both ownership and terminal inspection | Reject |
+| (a′) As (c) but one consuming `wait4` with no prior nonconsuming `waitid` | `reader_reap` | Preserves per-TID coverage. Drops the frozen terminal-inspection step (design :288) and can consume a non-terminal stop state: B09 (protocol :119, :255). | Same as (c) minus the inspection | Reject |
+| (b) Close all remaining TIDs at group reap | `account_terminal` on the leader | Preserves one process reap. Loses the individual exit required by design:67,218 and the “actual TID” of protocol:52. | Implicit closure of other births | Reject |
+| (c) Keep the exit stop, continue once, then require the tracer’s actual terminal wait for that non-leader | `reader_event`, `reader_exit_only`, nonconsuming `waitid`, consuming `wait4` | Preserves per-TID coverage and B09. Qualifies only the real-parent clause of protocol:108. | One evidence rule, existing wire shape and syscalls | **Select** |
+
+## 3. Decision
+
+1. **Close the registered non-leader on its own terminal notification.** Establish `tid != tgid` from the joined §B birth and observed `CLONE_THREAD` creation (protocol:52, design:59,63). At `PTRACE_EVENT_EXIT`, retain the returned TID, raw stopped `wait4` word, `PTRACE_GETEVENTMSG` word and authorized exit inventory. The raw stopped word identifies the event, including `SIGTRAP`. It cannot supply the exit code. After exit-only continuation, inspect the same tracee with bounded `waitid(P_PID, tid, …, WEXITED|WNOWAIT|WNOHANG|__WALL)`. Require the registered TID and `CLD_EXITED`, `CLD_KILLED` or `CLD_DUMPED`, then consume its terminal `wait4` and retain the returned TID and raw word. Attribute both calls to the tracer. Design:288 says “Zero PID or `CLD_TRAPPED` remains pending.” `ptrace(2):1678–1692` places the event before completed exit. `wait(2):600–606` documents implicit `__WALL` for a ptraced child.
+
+2. **Decode status at the scope that produced it.** For the non-leader, check its event message against the decoded terminal outcome and status. Check terminal `siginfo` against the raw terminal wait, preserving the core bit in the original. For `WIFEXITED`, write `exited` and `WEXITSTATUS` (0–255). For `WIFSIGNALED`, write `signaled` and `WTERMSIG` (1–64). For the leader’s group `exit`, apply those rules to the actual group reap. An earlier leader exit stop can precede the last sibling’s death. Preserve that earlier status separately. “When the tracee calls _exit(2), it reports its death to its tracer. Other threads are not affected.” “When any thread executes exit_group(2), every tracee in its thread group reports its death to its tracer.” “When a (possibly multithreaded) process receives a killing signal (one whose disposition is set to SIG_DFL and whose default action is to kill the process), all threads exit.” Each TID still requires its own observation. A signal-delivery stop alone supplies no terminal status. (`ptrace(2):1137–1152,1167–1174,2853–2868`, `wait(2):171–205`, protocol:108.)
+
+3. **Keep the actual parent’s group wait independently attributable.** For an F child the custody service is the real parent. For a Git child use its observed parent in the verifier subtree. The holder parents the service. The reader itself parents the bootstrap holder (design:52–59). With different owners, the tracer consumes its terminal notification first, allowing the real parent to inspect and reap. The parent retains its own wait-owner birth, child birth, terminal `siginfo`, actual `wait4` return and raw status. The reader independently reopens the registered nonsecret owner original and checks those operands before projecting `outcome,status` into its `exit`. Use J2’s **modified original-reopen path**: `account_terminal` preserves the pair (`holder.c:3302–3399`), and `visit_owner_birth` resolves the reap and its terminal reference (`holder.c:6851–6899`). J2’s barrier write at `holder.c:4303–4315` is no receipt for a descendant’s wait. If the parent supplies no independently reopenable original, the group exit stays unproved. No reading of the parent’s wait buffer is authorized (design:97). Where both roles coincide, retain the early tracer event and the actual parent terminal/reap pair once. “If the tracer and the real parent are the same process, the report is sent only once.” (`ptrace(2):2378–2384`.) Design:161 governs attribution: “Do not assign a real-parent reap to the reader merely because it traced the child.”
+
+4. **Adoption requires an actual change of wait owner.** A living parent’s failure to wait does not transfer ownership. On parent death, establish adoption by the nearest eligible subreaper and reconcile the prior owner’s durable originals under the original deadline. “Only a verified prior pair removes a birth from pending adoption.” If already accounted, do not wait twice. Otherwise the verified adopter inspects and reaps the registered waitable child under its own birth. An unresolved prior wait, `ECHILD`, expiry or missing original cannot complete the group `exit`. Record the missing phase and withhold coverage. The proposed reader subreaper and controller fallback are topology changes from J2 (design:65,209,284,289, protocol:119,256, `wait(2):493–509`).
+
+5. **Fsync the stop evidence before release and the `exit` line after terminal inspection.** Preserve the classified stop original before the single zero-signal `PTRACE_CONT`. For a registered stop ACK, its proof resolves to the just-fsynced `held` line and its per-TID sequence. “Holder fsyncs its one-use marker before any tracer continuation.” Record the actual continuation return/errno. The final `exit` targets the independently recorded **same-subject, same-step result**. Protocol:107 calls it “Native scalar return, distinct from the continuation result.” A missing result, unsuccessful continuation or missing terminal phase leaves an incomplete prefix. Fsync `exit` only after its originals exist. Its append spends one `tid_seq`, one global `seq` and one reader cursor position, adds its exact LF-inclusive length, and sets the reader predecessor to its digest. Retire that birth/TID. Siblings retain their own counters and use the continuing reader cursor. “Per-(writer,birth,TID) sequence advances independently.” (Protocol:54,91,97,105–108,117, design:142,288, `prep_types.py:582–591,685–701`.)
+
+## 4. Insertions
+
+**`scripts/b4/g4/protocol.md`, §E, note to `exit` at :108, after the tag table ending at :111**
+
+> **Terminal evidence (addendum 3).** The independent real-parent raw reap in the `exit` row applies to the waitable thread group and is recorded against its leader. For a joined non-leader `CLONE_THREAD` birth, preserve the tracer’s raw exit-stop wait and event message before exit-only continuation. Require the tracer’s subsequent terminal inspection and consuming raw terminal wait for that same TID before appending and fsyncing its `exit`. Preserve each original under its actual wait owner. Decode `outcome` and `status` from the terminal wait at the applicable scope. The non-leader’s record closes only its registered birth. The group reap belongs only to the group. The existing result target, field order, per-TID sequence and writer cursor apply to both.
+
+**`docs/acceptance/b4/w3/g4-bind-design.md`, §7, note to the wait-ownership row at :161, after the addendum 2 note at :169**
+
+> For a waitable group, the reader joins its tracer evidence to the independently retained terminal inspection and raw reap of the actual parent or verified adopter. Reconcile any prior owner pair before adoption. A missing group reap remains missing. For a non-leader `CLONE_THREAD` TID, protocol §E closes coverage on the tracer’s own terminal inspection and raw terminal wait after exit-only continuation. No real-parent reap exists for that TID.
+
+**`docs/acceptance/b4/w3/g4-bind-design.md`, §3, after the downstream birth/exit paragraph at :67**
+
+> Apply the exit cut to each registered birth. While the tracee is stopped, durably preserve its actual exit-stop status, event message and permitted inventory. After its one exit-only continuation, complete the applicable §E terminal evidence before retiring that birth. Sibling TIDs retain independent sequences on the continuing reader source.
+
+**`docs/acceptance/b4/w3/g4-bind-design-record.md`, new “Addendum 3” entry after addendum 2’s summary at :130**
+
+> Addendum 3 proposes one semantic amendment to protocol §E. A non-leader’s terminal witness is the tracer’s own post-continuation wait for that TID. The independent real-parent raw reap remains mandatory for the waitable group. The §E wire shape and native syscall set are unchanged. Cross-family review and owner disposition are pending.
+
+## 5. Round C consequence
+
+J2 traced **no non-leader thread**. The reader forks and seizes its helper (`reader.c:69,100`), checks the sole creation flags against `(CLONE_PARENT | SIGCHLD)` (`:1118–1119`, `launcher.c:45–51`), and limits accepted event TIDs to helper/child (`reader.c:171–179`). J2 separately serializes `event_msg` and `raw_wait_status` (`:487–510`). Its positive subject and helper paths both require `s.event_msg == 0` (`:1397–1407,2029–2037`). That check is fixture-specific. Design:283 expressly identifies the “single-thread assumption.”
+
+| DELTA disposition | J2 functions and Round C change | Governing rows |
+|---|---|---|
+| Reuse verbatim where applicable | `reader_terminal` (`reader.c:231–234`) for a registered leader pidfd. `reader_reap` (`:236–242`) for the bound consuming `wait4` following terminal classification. For the ptraced non-leader adapt the inspection selector to `P_PID` and actual TID. | Protocol:52,108,119,255; design:288 |
+| Modify stop acquisition and persistence | `next_stop` (`reader.c:123–163`, including :143,149), `reader_event` (`:171–191`), `wait_record` (`:562–580`), `bootstrap_record` (`:1635–1671`). Replace helper/child indexing with registered birth/TID lookup. Preserve both raw words at their actual cuts and retain the per-birth exit-stop reference. | Protocol:97,104,108,117; design:67 |
+| Modify continuation and drain | `reader_exit_only` (`reader.c:220–228`), `subject_resume` (`:717–741,786–791`), `trace_subject` (`:1362,1397–1416`), `drain_exit`/`drain_known` (`:1677–1698,1722–1725,1768–1773,1807–1817`), `finish_helper` (`:2014–2039`). Retain classified-stop, once-only and cutoff checks. Add the non-leader terminal branch. Preserve actual status instead of requiring fixture zero. | Protocol:106–109,119,255; design:288 |
+| Modify ownership and reconciliation | `account_terminal` (`holder.c:3302,3316,3326–3329,3364–3399`), `visit_owner_birth` (`:6806,6851–6899`), `reconcile_reader` (`:6929–6943`). Keep the owner’s terminal/raw pair, reopen it by registered birth and writer, and distinguish a tracer consumption from a parent/adopter reap. `reader.c:20` includes this shared code. | Protocol:108,119,255–256; design:161,289 |
+
+**PROJECTIONS.md line:** `reader | ptrace(GETEVENTMSG, CONT with signal 0), waitid, wait4 | registered birth/TID | persist exit stop, continue once, inspect terminal, consume raw wait | non-leader: tracer original; group: actual parent/adopter original independently reopened | §E exit, B09/B10`. Cite O04–O10 and L01–L12 for binding, sequence, veto and loss (protocol:228–246). `_Static_assert` additions: **none**. The raw originals are evidence behind the existing projection. No field, tag, enum, barrier frame, descriptor role or syscall is added. Retain “one `_Static_assert` per frame type” for existing encoders (task:219–222,304–313, protocol:99,151).
+
+## 6. Residual
+
+**Non-leader terminal evidence.** The post-continuation wait proves the observed TID’s terminal disposition. It supplies no independent parent observation of that TID, no sibling or group completion, and no product-state predicate. A non-leader `execve` can retire its old TID without a terminal wait under that number (`ptrace(2):1216–1228`). Preserve the exec identity transition or refuse unexplained continuity. Never manufacture an `exit` for the old number. J2 does not qualify this path (design:63,218,283, protocol:89,119).
+
+**Loss and missing originals.** Retain the last durable cursor and missing phase. “Veto at detection, no second resume” leaves the poll-to-resume interval in §13. The surviving native principal records detected loss. Reader death leaves the controller’s Round D record. Before genesis, bootstrap refusal exits 2 without a native record and the controller owns the durable P:73 refusal (task:410–428,472–480, design:209,298). Neither a missing parent original nor a tracer stop establishes a successful group exit.
+
+## 7. Protocol amendment required
+
+**Owner decision requested:** “Approve the §4 note to protocol §E:108 permitting a registered non-leader `CLONE_THREAD` TID’s `exit` to close on the tracer’s classified exit stop and subsequent terminal inspection and raw terminal wait, while retaining the independent actual-parent or verified-adopter raw reap for every waitable thread group.”
+
+```text
+ADDENDUM_A4_STATUS
+HEAD=dff8f1d1c0f3b6c4afb7bab0e218f4455a8bebbc
+files_written=0
+quotes_checked=35
+thread_grep_exit=1
+amendments=protocol §E exit-row evidence rule for non-leader CLONE_THREAD TIDs
+ADDENDUM_A4_END
+```
+
+# B4 W3 · G4 reader binding · review r1 verdict on addendum 3 (verbatim, trailing spaces removed)
+
+ADDENDUM_A4_REVIEW_R1
+Decision: ACCEPTED
+MUST: 0   SHOULD: 1
+| Row | TRUE/FALSE | Evidence (file:line) | Note |
+| BR-1 | TRUE | log:8055 (quote verbatim, final codex msg); protocol:108 (`exit` row "independent real-parent raw reap"); design:34,58,59 ("every thread and child", "A new TID is enrolled before first resume"); clone(2):1066–1073 (thread status not obtainable via wait(2)); design:161,288 (no clause lets a tracer wait satisfy the real-parent reap); addenda 1/2 cover root acquisition and unlink only | Conflict real and accurately quoted. |
+| BR-2 | TRUE | §2 options (a)/(b)/(c); protocol:119 "Never infer termination from a trapped wait", :255 B09; ptrace:1678–1692 (tracee still alive at exit stop → GETEVENTMSG/stop-only is premature); reader.c:231–234 (pidfd P_PIDFD; §5 adapts to P_PID+TID) | (a),(b),pidfd all addressed. Single consuming `wait4` without prior nonconsuming `waitid` is not tabled — see SHOULD-1. |
+| BR-3 | TRUE | ptrace:1167–1174 (_exit/exit_group report death to tracer), :1678–1692 (CONT to finish exiting), :2378–2384 (death reported to tracer first); wait:571–573 (Linux options usable in waitid since 4.7), :600–606 (implicit __WALL for ptraced); reader.c:128 (waitid __WALL); design:288 A-2, :161 | waitid(P_PID,tid,WEXITED\|WNOWAIT\|WNOHANG\|__WALL) legal; one continuation honoured; no real-parent reap assigned to reader. |
+| BR-4 | TRUE | protocol:108 (0..255 / 1..64); Decision 2 (WIFEXITED/WIFSIGNALED decode, event message cross-checked not trusted); ptrace:2853–2868 (leader PTRACE_EVENT_EXIT stop before last sibling exits) | Types match; earlier leader status preserved separately. |
+| BR-5 | TRUE | design:52–59 (reader→holder, holder→service, service→F, verifier→Git); holder.c:3302,3316,3326–3329,3364–3399 (account_terminal: waitid inspection + wait4 reap); :6851–6899 (visit_owner_birth: si_code/si_status + terminal_ref + resolve_original reopen) | Genuine original-reopen (terminal inspection, raw reap) pair. |
+| BR-6 | TRUE | design:289 ("Only a verified prior pair removes a birth from pending adoption"); wait:493–509 (zombie adopted by init/nearest subreaper on parent death); Decision 4 | Living parent's non-wait transfers nothing; unresolved prior wait blocks group exit. |
+| BR-7 | TRUE | J2 "traced no non-leader thread": reader.c:69,100,171–179 (TID ∈ {helper,child}), 1118–1119 (clone flags `CLONE_PARENT|SIGCHLD`), launcher.c:45–51 (CLONE_PARENT\|17), reader.c:1397–1407,2029–2037 (event_msg==0). §5 ranges all open at the named functions (reader.c:123–163,171–191,220–242,487–510,562–580,717–741,786–791,1362,1397–1416,1635–1671,1677–1698,1722–1725,1768–1773,1807–1817,2014–2039,20; holder.c:3302,3316,3326–3329,3364–3399,4303–4315,6806,6851–6899,6929–6943) | 90+ anchors opened; all resolve. |
+| BR-8 | TRUE | protocol:111 (bind = last tag-table row); design:161 (wait-ownership row), :169 (addendum-2 note), :67 (downstream birth/exit paragraph); record:130 (addendum-2 closing summary) | Insertions are text-only amendment notes; §E tags/fields/enums/wire unchanged. |
+| BR-9 | TRUE | task §3 (four allowlist files holder.c/reader.c/DELTA.md/PROJECTIONS.md), §6 PROJECTIONS, CR-1/CR-10; §5 "Modify" rows name real J2 functions; ptrace/waitid/wait4 all already used by J2; no new field/tag/enum/frame/_Static_assert | Consistent with allowlist and J2 layout; no mechanism growth. |
+| BR-10 | TRUE | §6 residual: ptrace:1216–1228 (non-leader execve retires old TID); task:410–428 (attempt 4 poll-to-resume, attempt 5 reader-death→controller loss), :472–480 (attempt 9 bootstrap refusal exit 2 / P:73 packet); status block `amendments=` matches §7 | Exactly one evidence rule; real-parent reap retained for every waitable group. |
+| BR-11 | TRUE | 86 lines; seven sections (§1–§7); status block `files_written=0`, `HEAD=dff8f1d1c0f3b6c4afb7bab0e218f4455a8bebbc`, `thread_grep_exit=1` | Form and pins correct. |
+SHOULD-1: §2 — the "single consuming `wait4` without the prior nonconsuming `waitid` inspection" variant is not explicitly tabled. It is non-compliant, not a hidden cheaper option: a consuming `wait4` alone drops the frozen A-2 "terminal inspection" step (design:288) and can consume a non-terminal stop state, violating B09/protocol:119 ("Never infer termination from a trapped wait"). Suggest adding a one-line rejected option for completeness; no text change required to the decisions.
+Unverified by reviewer (read-only): SHA-256 digests (addendum pins, the seven-member J2 set `ab96300f…`, protocol/design pins `b78d8152…`/`8f73f128…`) — I confirmed the set-pin text and membership at design:241–247 textually but cannot hash read-only; no build or execution was attempted.
+ADDENDUM_A4_REVIEW_R1_END
