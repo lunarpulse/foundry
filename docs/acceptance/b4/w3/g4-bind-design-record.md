@@ -86,6 +86,50 @@ bytes; round B (protocol and types) must carry the corrected citation. Non-block
   +2 more after line 73; protocol +2 after line 56, +2 more after line 139. The round C task cites
   the amended lines.
 
+## Addendum 2 · native pathname removal for the pinned ACK leaf (round A-3)
+
+- Cause: round C attempt 10 stopped before the first edit because protocol §G S12–S13 requires the
+  pinned `ipc/ack` leaf to be unlinked at teardown, the J2 native sources contain no unlink
+  primitive (`holder.c:2195` "A stale socket is never unlinked."), and addendum 1's option (d)
+  classifies a new syscall as an approved-departure-required item. The parent opened an addendum
+  round instead of ruling in the task.
+- Authoring: `gpt-6.2-astra` through `codex exec --sandbox read-only`, 18:49:18–18:51:48Z,
+  57,217 tokens, from `E/b4-w3-g4-bind-addendum-2-task.md`. Final message filed verbatim at the end of
+  this record: 80 lines, 12302 bytes, SHA-256 `15804ccc2950f0db0e4c2164075ca3aad4a98f570d101ce2ca97cff424d8d603` (after the two parent precision edits
+  required by review SHOULD-1 and SHOULD-2, the emptying of whitespace-only lines and the removal of
+  trailing spaces on the §1 quote lines; the as-authored bytes were
+  `9606588230e42fcebb47362e29bbe5410c87f175684512dffe53e42722669d1c`, 78 lines, 11,418 bytes).
+- Review r1: `deepseek/deepseek-v4-pro`, thinking high, read-only tools, 2026-12-19T18:53:41Z–2026-12-19T18:59:13Z,
+  rubric BR-1 to BR-11 frozen in `E/b4-w3-g4-bind-addendum-2-review-task.md`. **ACCEPTED, MUST 0,
+  SHOULD 2**, all eleven rows TRUE (60 file:line anchors opened). Verdict filed verbatim at the end of
+  this record with trailing spaces removed, body SHA-256 `88eb269ef1a41b30dcabd2c77718b66d1f8515729fd644b97e0529689534ff6f`.
+- Decision: the reader alone removes the leaf it bound, on success, post-bind refusal and detected loss,
+  after a no-follow `newfstatat` under its retained verified `ipc` fd matches its own post-bind
+  filesystem identity (dev, ino, `S_IFSOCK`, uid 1000, mode 0600); then zero outstanding ACK
+  descriptors and `ENOENT` from a fresh lookup are required before the parent fd closes. A leaf present
+  before bind is refused, never removed. Reader death leaves the leaf in place; the controller authors
+  `loss` with `reason:reader-death`. Options rejected: close only (S13), removal at bind (addendum 1),
+  controller removal after exit (S12 "before exit", S13 "survivor checks"), `unlink()` through the
+  `/proc` magic symlink (equal surface, extra resolution).
+- SHOULD disposition (parent, verified against the files before editing): SHOULD-1 applied (decision 2
+  now says why the comparison must be a fresh no-follow pathname lookup: a retained fd's `fstat`
+  cannot re-establish what `ack` names now). SHOULD-2 applied (two rows added to §2 for the controller
+  after-exit removal and `unlink("/proc/self/fd/<n>/ack")`; `__NR_unlink 87` confirmed at
+  `/usr/include/x86_64-linux-gnu/asm/unistd_64.h:91`).
+- Departure: **one** new syscall, reader-only — amd64 `unlinkat` (263) with `verified_ipc_fd`,
+  literal `ack`, flags 0. Under the owner's standing "do as recommended" instruction
+  (message `1583876411083460674`, 2026-10-23) the parent treats the addendum's approval sentence as
+  approved for round C and records it here as an explicit change-control item the owner may veto;
+  the implementation must list it in DELTA.md and PROJECTIONS.md as an owner departure. The fd 6
+  field-set departure keeps its own gate (protocol §J).
+- Filing: the three §4 texts are inserted verbatim (verified by the inserting program) into protocol v1
+  (after the addendum-1 §G note, line 143) and design v2 (after the §7 table, line 167); the §4
+  supplement to addendum 1 §5 is the first sentence of this section's Departure bullet. No accepted
+  sentence changed.
+
+Addendum 2 proposes one reader-only syscall departure for S12/S13. Owner approval is required before Round C uses it. DELTA identifies the teardown owner and call site. PROJECTIONS lists amd64 `unlinkat` (263) for the reader, its exact operands and the existing `newfstatat` absence check. Reader death retains the attempt 5 loss-authorship ruling and the attempt 9 public refusal path.
+
+
 ## What acceptance does not change
 
 - The live `reader_required` refusal stays. `custody.py:884` refuses until L1–L9 of design §9 are
@@ -487,3 +531,111 @@ SHOULD-2: addendum §3 decision 2 ("The normative boot source is … parent.py:1
 SHOULD-3: addendum §5 ("corresponding §I cuts at protocol:272–284"). S01 is at protocol:271; extend the range to 271–284 so the cited span includes all of S01–S13.
 Unverified by reviewer (read-only): addendum file byte digest vs the reviewed-input pin (hashing not permitted); `git rev-parse HEAD` not executed (HEAD taken from the pinned task input, which the status block matches); no credential/key file opened.
 ADDENDUM_A2_REVIEW_R1_END
+
+# B4 W3 · G4 reader binding · addendum 2 (filed verbatim after review r1; two parent precision edits applied — SHOULD-1 and SHOULD-2 — and whitespace-only lines emptied)
+
+# G4 binding design — addendum 2: native pathname removal for the pinned ACK leaf
+
+Status: proposed (round A-3), awaiting cross-family review
+
+## 1. Conflict
+
+> “J2 closes the socket descriptors, but closing the last descriptor leaves a filesystem socket’s directory entry in place.”
+> “The needed ruling is whether Round C may use `unlinkat(verified_ipc_fd, "ack", 0)` specifically for teardown of the socket whose pin it has rechecked.”
+> — `E/b4-w3-g4-impl-c-attempt10-blocked.log:8022,8024`
+
+Protocol §G:141 requires “Close every descriptor and unlink the pinned private leaf before exit on success, refusal and loss.” Design §7:162 says “Incomplete cleanup precludes a successful result.” The corresponding **Socket teardown** test row is in design **§8:203**. Design §12:284 requires reuse of the transport and applies the §7 teardown controls to it.
+
+**Departure required.** Addendum 1 option (d) says a new syscall “Changes the closed syscall or facility projection” and requires approval for each (`g4-bind-design-record.md:404`). Round C task:90 says “no new syscall” for root acquisition. It grants no teardown authority. Task:241–244 requires a stop when the listed adaptations are insufficient.
+
+## 2. Options evaluated
+
+| Option | J2 primitive reused | Clause satisfied or breached | New surface | Verdict |
+|---|---|---|---|---|
+| Close descriptors only | `close`, e.g. `holder.c:2283,6964–6965` | Can satisfy S12. A remaining entry fails S13, “Pathname present after closure” (protocol:288). | None | Reject |
+| Remove a leaf found at bind, including on a same-boot rerun | Directory-relative lookup, `holder.c:2242–2249` | Breaches addendum 1’s “On the same boot an existing `ack` causes refusal before reuse” (record:412). | Removal of an object this reader never bound | Reject |
+| Round D controller removes the leaf after the reader exits | Python `unlink`, outside the native sources | Breaches S12 “before exit” and S13 “The survivor checks” (protocol:141) on the success and post-bind refusal paths: the reader exits with the leaf present, and a third removal authority appears. | Controller-side removal | Reject |
+| `unlink("/proc/self/fd/<n>/ack")` by the reader | `/proc` magic symlink built as in `address_of`, `holder.c:2217–2220` | Satisfies S12/S13 like `unlinkat`, but amd64 `unlink` (87) is equally absent from J2 and adds a `/proc` magic-symlink resolution; `unlinkat` (263) on the retained dirfd is equal or smaller surface. | One new syscall plus `/proc` resolution | Reject |
+| Reader removes its freshly pinned leaf at teardown | Retained directory fd, `socket_inode`, `close`, `newfstatat` | Satisfies S12/S13 when the reader survives and both checks pass (protocol:141,287–288). | One reader-only `unlinkat` call site | Adopt subject to §7 approval |
+
+## 3. Decision
+
+1. **The reader owns removal.** “For reader/holder ACK, the reader binds after holder birth and the holder connects” (protocol §G:143). On success, refusal after bind, and detected loss with the reader alive, each live principal closes its ACK descriptors. The reader retains its verified `ipc` directory fd and the filesystem pin captured immediately after its own successful bind, including if `listen`, `accept4`, or authentication subsequently fails. A holder death revokes pending rights. The reader latches loss at detection and proceeds to teardown (design:127, protocol:119, Round C task:188–206).
+2. **Check the object immediately before removal.** Use `newfstatat(verified_ipc_fd, "ack", &st, AT_SYMLINK_NOFOLLOW)`. Require `st_dev` and `st_ino` equal to the reader’s saved post-bind **filesystem** identity, type `S_IFSOCK`, uid 1000 and permission bits 0600. J2 obtains this pin from the directory entry in `serve_peer` (`holder.c:2242–2249,2262–2265`). `fstat(listener_fd)` describes the object bound at bind time and cannot re-establish what `ack` names now; only a fresh no-follow pathname lookup can detect a same-uid substitution between bind and teardown, so the comparison must be that lookup. Only on a match may the reader call `unlinkat(verified_ipc_fd, "ack", 0)`. A missing original pin, failed lookup, mismatch or failed removal preserves failure. Close remaining descriptors and leave any unverified entry alone. S01/S02 require the “confined registered leaf,” S05 requires the “pinned socket inode, owner and mode 0600,” and addendum 1 forbids unlinking a substituted object to pass a check (protocol:133,135, record:418).
+3. **Verify both teardown conditions before success.** The surviving reader checks zero outstanding ACK socket descriptors across the endpoints from the scoped fd inventory and actual terminal evidence for a dead peer. After removal it repeats `newfstatat(verified_ipc_fd, "ack", &st, AT_SYMLINK_NOFOLLOW)`. Only `ENOENT` establishes absence. A dangling symlink counts as present. Close the retained parent fd after this check. An open socket descriptor at the pre-exit cut, a present entry, or an indeterminate check withholds success. Later cleanup cannot erase an observed failure. “The survivor checks both zero descriptors and absence by pinned parent” (protocol:141,287–288). J2 already inventories descriptors (`holder.c:3726`), lists and uses `newfstatat` (`holder.c:66,589,2244`), and distinguishes `-ENOENT` from other results (`reader.c:866–876`). The absence check needs no new primitive.
+4. **An existing entry ends admission.** An entry present before bind, including a same-boot crash remnant, stays in place. A failed bind gives the reader no removal authority. Addendum 1 registers “the single basename `ack`” and says “Neither side unlinks a pre-existing or substituted object to make the check pass” (record:410,412,418).
+5. **Reader death leaves no native remover.** If the reader dies before unlink, a bound leaf remains. J2 sets `PTRACE_O_EXITKILL` in `reader_options` and passes it to `PTRACE_SEIZE` (`reader.c:51–53,100`). Attempt 5 assigns L01–L03 to the Round D controller because the equipped holder dies too. Preserve both durable prefixes. From an established session tip the controller writes its own §E `loss` with reason `reader-death`. Before genesis there is no qualifying tip. A holder without a verified writer exits 2 without a write, and the reader writes nothing about a pre-genesis holder refusal. The public refusal is the Round D P:73 `{schema_version,status:"refused",reason}` packet, exit 2, with a closed §C reason. No native cleanup or successful S13 observation is credited on reader death (protocol:103,109,125,233–235, task:202–214,221–238).
+
+## 4. Insertions
+
+**`scripts/b4/g4/protocol.md`, §G, note to S12/S13 at :141, after the existing ACK note at :143**
+
+> For `ipc/ack`, the surviving reader closes the ACK facility on success, refusal after bind and detected loss. Immediately before removal it checks the registered basename without following symlinks under its retained verified `ipc` fd against its own post-bind filesystem device and inode, socket type, uid 1000 and mode 0600. Only a match permits `unlinkat(verified_ipc_fd, "ack", 0)`. Check zero outstanding ACK descriptors and require `ENOENT` from a fresh no-follow `newfstatat` of that basename under the same fd before closing the parent. Preserve any failure. Refuse a pre-existing leaf before reuse. Reader death before removal leaves the entry in place and the controller accounts for the loss.
+
+**`docs/acceptance/b4/w3/g4-bind-design.md`, §7, note to the private socket row at :162, after the table ending at :167**
+
+> The ACK binder owns removal of the filesystem entry it pinned after bind. The connector closes its descriptors. The surviving reader applies the protocol §G identity, closure and absence checks at the §8 S12/S13 pre-exit cut. A bind without a verified pin gives no authority to remove the entry. Reader death before removal leaves cleanup incomplete.
+
+**`docs/acceptance/b4/w3/g4-bind-design-record.md`, supplement to addendum 1 §5 at :438–449, filed after the verbatim review ending at :489**
+
+> Addendum 2 proposes one reader-only syscall departure for S12/S13. Owner approval is required before Round C uses it. DELTA identifies the teardown owner and call site. PROJECTIONS lists amd64 `unlinkat` (263) for the reader, its exact operands and the existing `newfstatat` absence check. Reader death retains the attempt 5 loss-authorship ruling and the attempt 9 public refusal path.
+
+## 5. Round C consequence
+
+| DELTA.md disposition | J2 functions and change | Governing clause |
+|---|---|---|
+| Modified | `holder.c:2242 socket_inode`, `:2254 serve_peer`, `:2273 accept_peer`. In the reader listener path retain the validated post-bind pin independently of listener lifetime. Track every opened listener and accepted fd through partial failures. | Protocol:135,141,143 |
+| Modified | `reader.c:2154 bind_holder`, `:2265 reader_protocol`, `:2612 main`. Carry the parent fd, pin and descriptor ownership to one reader teardown path in `main`. Route success, post-bind refusal and detected loss through it before exit. J2’s early success return is at :2631–2632. | Protocol:141,287–288 |
+| Modified | `holder.c:2288 connect_peer`, `:6460 holder_protocol`, `:6952 holder_teardown`, `:7178 main`. Account for connector closure on success and failure, retain the verified directory fd through its required use, and preserve refusal. Removal belongs exclusively to the reader. | Protocol:141,143, task:149–152,182–183 |
+| Existing primitives | `holder.c:242 fd_open`, `:247 fd_stat`, `reader.c:251 check_dir` establish the parent. `holder.c:2208 address_of` and `:2229 private_socket` supply addressing and transport. Addendum 1 already classifies the address and role changes (record:443–445). | Protocol:133–138,143 |
+
+In DELTA.md’s reader `main` row, cite the approved departure and explicitly supersede J2 `holder.c:2195`, “A stale socket is never unlinked,” **only for teardown of this reader’s freshly bound, rechecked leaf**. The stale-at-bind rule still applies. `grep -Ec` over `__NR_` names and `K[0-9](` call sites for unlink, unlinkat, rename variants and rmdir returned **0, 0, 0**, exit **1**, for `holder.c`, `reader.c`, `launcher.c`. `subject.c` also returned zero. The sole prose match across all four was `holder.c:2195`.
+
+**PROJECTIONS.md, reader syscall row:** `263 | unlinkat | reader.c:main | verified_ipc_fd, literal "ack", flags 0 | post-bind teardown after pin recheck | §G S12/S13 | owner departure`. The amd64 header defines `__NR_unlinkat 263` at `/usr/include/x86_64-linux-gnu/asm/unistd_64.h:267`. List the retained parent fd in the fd projection, the existing `newfstatat` call sites in the syscall projection, and the two independent failure cuts in the refusal map (task:269–279, CR-7:328–329).
+
+Both manifests cite §G S01–S13 (protocol:133–143) and corresponding §I S01–S13 (:276–288), including S09–S11 before facility creation and S12–S13 on every teardown path (record:449). **`_Static_assert` affected: none.** Removal adds no encoded field or frame (protocol §H:149, task:184–187).
+
+## 6. Residual
+
+“Directory and socket pins establish identity at the checked cuts” (record:453, design §13:294). A same-uid actor with directory access can replace `ack` between the final lookup and `unlinkat`. The syscall can then remove the replacement, and a subsequent `ENOENT` cannot identify what was removed. The absence observation also cannot prevent later recreation. Reader death before removal can leave the same-boot fixture unusable for another bind.
+
+## 7. Departures required
+
+**Proposed owner approval sentence**
+
+> I approve adding amd64 syscall 263 solely to the G4 native reader for `unlinkat(verified_ipc_fd, "ack", 0)` at teardown on success, post-bind refusal or detected loss, immediately after a no-follow lookup under that retained verified fd matches the reader’s own post-bind filesystem device and inode, socket type, uid 1000 and mode 0600.
+
+```text
+ADDENDUM_A3_STATUS
+HEAD=9c090a2a1e167b7cb58532bfcaf87e290a43ed4f
+files_written=0
+quotes_checked=24
+unlink_grep_exit=1
+departures=reader-only amd64 unlinkat(263) for pinned ipc/ack teardown, owner approval pending
+ADDENDUM_A3_END
+```
+
+# B4 W3 · G4 reader binding · review r1 verdict on addendum 2 (verbatim)
+
+ADDENDUM_A3_REVIEW_R1
+Decision: ACCEPTED
+MUST: 0   SHOULD: 2
+| Row | TRUE/FALSE | Evidence (file:line) | Note |
+| BR-1 | TRUE | log:8022,8024 (both quotes exact); protocol:141,287–288; design:162,203,284; record:404; grep over the four C sources finds unlink/rename/rmdir only as holder.c:2195 comment | §1 stop accurate; conflict real; the (d) row reads "Approved departure required". |
+| BR-2 | TRUE | addendum §2 table; protocol:141,288 | No compliant cheaper option hidden (see SHOULD-2). |
+| BR-3 | TRUE | holder.c:2242–2249,2263 (socket_inode newfstatat + S_IFSOCK/0600/uid); protocol:133,135 | Pin is the directory-entry stat, matching J2 serve_peer. fstat(listener) would be weaker; choice correct, one-sentence reason imprecise (SHOULD-1). |
+| BR-4 | TRUE | protocol:141,287–288; design:203 | Order (zero-desc check → unlink → ENOENT → close parent) is sound; parent must stay open for both removal and absence check. |
+| BR-5 | TRUE | record:410,412,418 | "Neither side unlinks a pre-existing or substituted object" and "existing ack → refusal" match decision 4; consistent with S13. |
+| BR-6 | TRUE | reader.c:51–53,100; protocol:103,109,119,125,233–235; task:202–214,221–238 | Matches attempt-5 loss-authorship split and attempt-9 pre-genesis refusal ruling. |
+| BR-7 | TRUE | 60 distinct file:line anchors opened across design/protocol/record/task/J2/log/header; all resolve | No dangling cite. |
+| BR-8 | TRUE | protocol:143, design:167, record:489 anchors exist; three insertions add text only | No accepted sentence reworded or contradicted. |
+| BR-9 | TRUE | holder.c:2242,2254,2273,2288,6460,6952,6964–6965,7178; reader.c:2154,2265,2612,2631–2632; /usr/include/x86_64-linux-gnu/asm/unistd_64.h:267 = __NR_unlinkat 263 | No "modified" function needs a mechanism beyond the one approved unlinkat. |
+| BR-10 | TRUE | addendum §5, §6, §7; holder.c:2195 | Exactly one new syscall, reader-only, owner-facing sentence present; no openat2/statx/channel; fd 6 untouched; 2195 superseded only for the reader's fresh leaf. |
+| BR-11 | TRUE | addendum :raw:1–78; status block | 78 ≤ 140; seven sections; files_written=0; HEAD=9c090a2a1e167b7cb58532bfcaf87e290a43ed4f; unlink_grep_exit=1. |
+
+SHOULD-1: addendum §3 decision 2 — "fstat(listener_fd) describes a different object and cannot supply the comparison" is technically imprecise: a bound filesystem socket and its `ack` directory entry name the same inode at bind time, so fstat of the listener describes the same object. The correct reason (which the addendum states correctly in §6) is that a retained fd's `fstat` cannot re-verify the current directory entry and therefore cannot detect a same-uid substitution between bind and teardown. Reword the sentence to say the comparison must be a fresh no-follow pathname lookup because only it re-establishes what `ack` names now. Non-blocking; the chosen mechanism is correct.
+
+SHOULD-2: addendum §2 "Options evaluated" does not name the two near-alternatives the rubric asked about. Neither is a compliant cheaper option, so this is a presentation gap: (a) the Round D controller removing the leaf after reader exit fails S12 "before exit"/S13 "survivor checks" on the success and refusal paths (the reader exits with the leaf present) and adds a third removal authority; (b) `unlink("/proc/self/fd/<n>/ack")` is syscall 87, equally absent from J2 (same one-new-syscall surface) with an added `/proc` magic-symlink resolution, so `unlinkat(263)` on the retained dirfd is equal or better surface. Add these two rows (or a sentence) to §2 so the rejection is explicit.
+
+Unverified by reviewer (read-only): addendum file byte digest vs the reviewed-input SHA-256 pin (no hashing permitted); `git rev-parse HEAD` (not executed — HEAD taken from the pinned round C task and the attempt-10 status block, both `9c090a2a…`); no credential/key file opened.
+ADDENDUM_A3_REVIEW_R1_END

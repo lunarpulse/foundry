@@ -142,6 +142,8 @@ P:9, P:71 and design §7 permit a fresh post-birth filesystem AF_UNIX/SOCK_SEQPA
 
 **Reader/holder ACK cut (addendum 1).** For reader/holder ACK, the reader binds after holder birth and the holder connects. Both enforce S01–S04 at their own address selection. The reader pins the newly bound filesystem socket and checks S05 again before admission. The holder checks S05 against the registered pin before and after connect. Both check the actual sockaddr length, enable S06 before first message, enforce S07 on every received message in both directions, and independently perform S08 on the fresh connection. The service-control leaf has its own registration.
 
+**Leaf removal (addendum 2).** For `ipc/ack`, the surviving reader closes the ACK facility on success, refusal after bind and detected loss. Immediately before removal it checks the registered basename without following symlinks under its retained verified `ipc` fd against its own post-bind filesystem device and inode, socket type, uid 1000 and mode 0600. Only a match permits `unlinkat(verified_ipc_fd, "ack", 0)`. Check zero outstanding ACK descriptors and require `ENOENT` from a fresh no-follow `newfstatat` of that basename under the same fd before closing the parent. Preserve any failure. Refuse a pre-existing leaf before reuse. Reader death before removal leaves the entry in place and the controller accounts for the loss.
+
 P1 requires the full private lifecycle, including both directions of peer/message checks and final teardown. B01, B03 and B04 independently preserve the earlier rights, per-message birth and prefork cases.
 
 ## §H Frame budgets
