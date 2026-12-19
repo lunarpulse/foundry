@@ -268,6 +268,72 @@ Addendum 2 proposes one reader-only syscall departure for S12/S13. Owner approva
 
 > Before Round D, remove successful `confirm-arm` replay and LV02 arm proof generation and acceptance, replace the confirmation-only test with refusal and state-preservation vectors, and retain the addendum-4 exit routes and liveness checks. (record:910)
 
+## Addendum 6 · version-1 campaign manifest grammar (round A-7)
+
+- Cause: round C attempt 16 stopped before the first edit because addendum 1 decision 3 requires the
+  holder to derive the selected entry and its binding fields from the original manifest bytes, while no
+  authorized input fixed which manifest member carries the entry array or how members map to the B
+  fields (protocol §B cites C:38; §2 of the task authorized only W1 :17 and :21; the twin takes indices
+  and bounds from a parser that does not exist in the tree).
+- Authoring: `gpt-6.2-astra` through `codex exec --sandbox read-only`, 2026-12-19T20:45:03Z–20:47:51Z,
+  15 anchors checked, from `E/b4-w3-g4-bind-addendum-6-task.md`. As-authored bytes were
+  `f293ecdf0190c8c6f2c1e84a608a2a7f71504b6b0ad02e5d734016553ecec547`, 137 lines, 17,879 bytes
+  (`E/b4-w3-g4-bind-addendum-6-r1-reviewed.md`, digest-proven by inverse transform).
+- Review r1: `deepseek/deepseek-v4-pro`, thinking high, read-only tools, 2026-12-19T20:49:31Z–20:54:24Z,
+  20 anchors opened, rubric BR-1 to BR-14 frozen in `E/b4-w3-g4-bind-addendum-6-review-task.md`. **WITHHELD, MUST 2,
+  SHOULD 0**; all fourteen rows were substantively TRUE, BR-11 and BR-14 FALSE. MUST-1: four §6 vector
+  rows (unknown member in any of the six object kinds, duplicate key, UTF-8 BOM, entry nested one level
+  deeper). MUST-2: three lines of 408–413 characters against the 400 limit. Both applied by the parent
+  (`~/.hermes/cache/scratch/amend-addendum-6.py`); the amended copy filed below is 144 lines, 18,352 bytes, SHA-256
+  `50962a1937b08ba275623d0002c5cfa9db8aba1a0f829f93a5b222e90b032140`. **Parent ruling on BR-7** (the
+  reviewer found the text supports it and the parent adopts it as the binding reading): the native
+  holder validates the closed member sets of the manifest top level, `campaign` and each direct
+  `campaign.entries[]` element; the other four section objects are envelope-checked (JSON object type,
+  unique keys) and covered by PM. The Python twin's `parse_campaign_manifest_v1` validates every closed
+  set (vectors below). Verdict filed verbatim at the end of this record with trailing spaces removed,
+  body SHA-256 `7e6fd5c42e3b05ddc186fb48cace8c688f788f42720f9673203f1cb66f9ec94a`.
+- Review r2: same reviewer configuration, 2026-12-19T21:02:31Z–21:04:48Z, rubric BR-15 to BR-18 in
+  `E/b4-w3-g4-bind-addendum-6-review-r2-task.md` (MUST remediation only), 8 anchors opened. **ACCEPTED, MUST 0,
+  SHOULD 0**; the diff against the digest-proven r1 copy shows only the four rows and three rewraps.
+  Verdict filed verbatim at the end of this record with trailing spaces removed, body SHA-256 `af72f82c4f23aac504486e25a8986dc8b6da08a8f9010130b6020651e19fd230`.
+- Decision: the version-1 deployment manifest is **five top-level JSON section objects plus
+  `schema_version`**; the indexed preparation entries are `campaign.entries[]` with members `index root
+  db installation_id database_id bind receipt_issuer receipt_source a_e`; the entry octets are the
+  original byte interval from the element's opening brace to just past its matching closing brace; the
+  entry-to-B mapping is the 23-row table in protocol §B; provisioning outside G4 produces the first real
+  PM and G4 only consumes the frozen original; the deployment grammar is not a superset of the fixture
+  grammar (`lane.py` keeps "Never parse a deployment PM here"). The fixture `port` and
+  `allocation_evidence` names stay fixture-only. W1 contract text is unchanged: the grammar is the JSON
+  spelling of C:38–46 inside the G4 protocol.
+- **Change-control item (protocol addition, no amendment of meaning).** Adds the §B block "Version-1
+  campaign manifest" and a B source/comparison table; adds no journal tag, field, enum value, reason,
+  syscall or channel; the refusal reasons `packet_binding` and `reader_coverage_required` are the ones
+  §B :84 already assigns. Under the owner's standing "do as recommended" instruction (message
+  `1583876411083460674`, 2026-10-23) the parent filed it after cross-family review ACCEPTED and records
+  it here as an explicit item the owner may veto; a veto stops round C and reopens the grammar as a new
+  addendum. The owner-facing sentence is §8 of the filed addendum.
+- Consequence: round C keeps its four-file allowlist and implements independent native recovery at the
+  checkpoint boundary through the four PROJECTIONS rows quoted below (bounded read of the registered
+  original, in-memory JSON byte traversal and SHA-256, public operand comparison, complete B); no J2
+  function is copied or modified and no `_Static_assert` is added. A bounded **round B-2** adds
+  `parse_campaign_manifest_v1(raw, selected_index)` to the twin with the eleven vectors of filed §6 and
+  keeps the checkpoint validator verbatim; the filed §6 sentence is the binding scope.
+- Filing: the protocol block (51 lines) is inserted verbatim after :48, before the `manifest_identity`
+  paragraph; the design note verbatim after :77; the §4 record decision paragraph, the Round C
+  PROJECTIONS table and the Round B-2 sentence are quoted below. No accepted sentence changed.
+
+> Round C attempt 16 stopped before editing because Addendum 1 decision 3 required independent entry recovery and the deployment array path and field mapping were unspecified.
+> This read-only A-7 design submits the version-1 grammar and entry-to-B mapping for cross-family review and owner decision. Approval freezes the JSON shape of a W1 artifact without changing the W1 contract text. A veto stops Round C.
+
+> | Projection | Existing primitive and original | Required comparison before transition |
+> |---|---|---|
+> | Registered PM open | Fixed operand and separate checkpoint; component-relative no-follow `openat`, `fstat`, fd mount ID, bounded `read`, `close` | Verify ordered chain and leaf identity against checkpoint; read the complete original within bound and match whole-file PM. |
+> | Entry selection | In-memory JSON byte traversal and SHA-256 of the retained slice | Check version, sections, campaign and entry shapes, all indices and distinct fields; match the unique registered index and original entry digest. |
+> | Public operands | Registered roots, component walk and parsed projection | Match campaign root and E; verify selected R and ancestors, root-relative DB, I, D_ID, BIND, issuer, source and derived `a_e`. |
+> | Complete B | Existing kernel, launch, held-join and writer originals; canonical encoding and SHA-256 | Compare births and pre-append cursor; compare both complete LF-inclusive B originals and `b`. Preserve genesis/consume and the empty ticket baseline. |
+
+> Round B-2 shall add `parse_campaign_manifest_v1(raw, selected_index)` to `scripts/b4/g4/prep_types.py`, derive the checkpoint context and public projection from its result, replace the abbreviated test manifest with a conformant synthetic original, and cover the vectors in §6 while preserving the validator checks at :781–792 verbatim.
+
 
 ## What acceptance does not change
 
@@ -1110,3 +1176,210 @@ SHOULD-1: §2 options table — add an explicit "(h) holder consumes + reader re
 SHOULD-2: §4 insertions — add a one-line anchor note at protocol §F:129 (beside "held row-arm confirmation for LV02 arm") recording the withdrawal, so the packet-production section itself states the refusal. The §D note names §A/§F so the text is not self-contradictory; this is a precision/consistency gap, not a MUST.
 Unverified by reviewer (read-only): `E/b4-w3-g4-impl-c-attempt14-blocked.log` and `E/b4-w3-g4-impl-c-task.md` (Correction record: attempt 4/5/9 rulings) — not present in this checkout; the attempt-9 "pre-genesis refusal, exit 2, no native record" ruling is corroborated in-file at record:807 and :916.
 ADDENDUM_A6_REVIEW_R1_END
+
+# B4 W3 · G4 reader binding · review r1 verdict on addendum 6 (verbatim, trailing spaces removed)
+
+# B4 W3 · G4 reader binding · Addendum 6 (A-7) r1 — cross-family review
+
+BR-1: TRUE — w1-contract.md:38–46; lane.py:175,181; prep_types.py:786; test_g4_protocol.py:38; b4-provision.rs:338–360 — no authorized input fixes the deployment v1 manifest's top-level member set, entry-array location, or entry member names (fixture is explicitly synthetic, the "independent full PM parser" does not exist).
+
+BR-2: TRUE — w1-contract.md:38–46; addendum §2 dec 2, §4 grammar rows 1–6 — `schema_version` plus five top-level section objects satisfies C:38's "closed sections," `cohort_release` is a defensible spelling of "cohort and release," and no line forbids a section being a top-level object.
+
+BR-3: TRUE — w1-contract.md:40–46; addendum §4 grammar table — every C:40–46 inventory item is named (identity 24, admission 26, observation 12, cohort_release 18, campaign 23 incl. the 5 digests/2 commits/build+source hashes); R/DB/BIND correctly relocate to `entries[]` per C:38's "indexed preparation entries," and `campaign_root` is borrowed from lane.py:181, not forbidden.
+
+BR-4: TRUE — record:599; protocol:34; design:77; lane.py:181,195 — `campaign.entries[]` (index, root, db, installation_id, database_id, bind, receipt_issuer, receipt_source, a_e) carries every decision-3 field; `ancestors` is sourced from the kernel walk + checkpointed inventory, and the fixture grammar is untouched.
+
+BR-5: TRUE — protocol:32; prep_types.py:792; test_g4_protocol.py:106; addendum §4 — the `[lo,hi)`-from-`{`-to-after-`}` rule is deterministic, equals `manifest[lo:hi]` the validator hashes, matches the test's `(MANIFEST.index(b'{"index"'), MANIFEST.index(b']'))`, and byte offsets are defined for multibyte UTF-8 and braces inside strings.
+
+BR-6: TRUE — protocol:26–48,56,30,31; addendum §4 B-mapping table — exactly 23 rows for the 23 keys `:26–:48`; sources match :56 (PM, index, root, boot, births, cursor), :30 (`manifest_version`←`schema_version`), :31 (index spelling/uniqueness), and `campaign`←`campaign.id`.
+
+BR-7: TRUE — addendum §3 table, §4 intro, §5, Round C projection "Entry selection" — the text supports the lighter reading: Provisioning validates the typed inventories, the holder "checks their envelopes and structurally traverses PM-only values" and "checks version, sections, campaign and entry shapes," i.e. envelope + PM-cover for the four non-campaign sections, implementable on already-read bytes with no new syscall.
+
+BR-8: TRUE — lane.py:151–200; custody.py:770; addendum §2 dec 3 — `mode` nested under `campaign` with `fixture`/`real`; `observer_argv` passes manifest+index with no range; nothing requires the deployment grammar to be a superset of the fixture grammar, so lane.py's "Never parse a deployment PM here" stays.
+
+BR-9: TRUE — b4-provision.rs:338–360,399–413; addendum §2 dec 5 — `Mapping.entries` is the proposal/acceptance mapping (eligible/terms/grant/request_key/receipt_sha256), `Operands.manifest` is a `Blob`, and G4 only consumes the frozen original.
+
+BR-10: TRUE — protocol:84,135; addendum §5, §6 — `packet_binding` (bad B/entry) and `reader_coverage_required` (missing cursor/original) are the closed reasons already assigned at :84; no new reason/tag/field/enum appears.
+
+BR-11: FALSE — prep_types.py:779–793; addendum §6 — the signature keeps the validator verbatim, but the vector list pins only the top-level closed set (vector 2) and the octet rule, leaving the entry/section closed sets, duplicate-key, BOM, and nested-entry cases unpinned.
+
+BR-12: TRUE — addendum §4 insertions, §7, §2 dec 6 — all insertions target protocol/design/record, not w1-contract.md, and the grammar is a JSON elaboration of C:38–46, so no contract amendment is required.
+
+BR-13: TRUE — record:593–601; addendum §5, §7 + Round C PROJECTIONS — §7 honestly defers Round B-2/C/provisioning and asserts no real PM/checkpoint/workload authorization, and all four projection rows use only primitives authorized by decisions 1–4.
+
+BR-14: FALSE — addendum lines 12, 51, 87; status block — 137 lines and a correct `ADDENDUM_A7` block (quotes_checked=15, files_written=0, HEAD=7a68a7…), but three lines exceed 400 characters (12, 51, 87), violating the form's line-length limit.
+
+MUST: 2   SHOULD: 0
+
+1. (BR-11) §6's vector table has only one closed-set vector ("Unknown top-level member"). Replace it by appending these rows so the per-object closed sets, key uniqueness, BOM and direct-element nesting are pinned:
+   `| Unknown member in a \`campaign\`, \`identity\`, \`admission\`, \`observation\`, \`cohort_release\` or \`campaign.entries[]\` object | \`packet_binding\`, after the otherwise-valid top-level/campaign/entry shapes pass. |`
+   `| Duplicate key inside any object | \`packet_binding\` (member names unique after decoding at every depth). |`
+   `| UTF-8 BOM at byte 0 | \`packet_binding\`. |`
+   `| Entry object nested one level deeper (not a direct element of \`campaign.entries\`) | \`packet_binding\`. |`
+
+2. (BR-14) Rewrap the three over-length lines to ≤400 chars, preserving wording:
+   - Line 12: split the trailing citations to an indented continuation line after "…with no entry-range argument."
+   - Line 51: break into two `>` lines at "…index parsed from the same object. / > Hash original bytes `[lo,hi)`, including both braces…".
+   - Line 87: break into two `>` lines at "…field mapping were unspecified. / > This read-only A-7 design submits…".
+
+Decision: WITHHELD
+
+anchors_opened=20
+
+# B4 W3 · G4 reader binding · addendum 6 (filed verbatim after review r2; the two review-r1 MUST edits applied — four §6 vector rows and three rewrapped lines — and whitespace-only lines emptied)
+
+# B4 W3 · G4 reader binding · Addendum 6 (A-7) · Version-1 campaign manifest and entry-to-B mapping
+
+## 1. Gap confirmed
+
+None of the authorized inputs fixes the deployment manifest’s top-level JSON member set, the path to its preparation entry array, or the names of the entry members needed to recover B independently.
+
+## 2. Decisions
+
+1. Addendum 1 requires the holder to recover B from registered originals. Protocol §B defines the values to compare and the octets to hash. Manifest identity and working-root ancestry require independent opened-object observations in addition to the PM bytes. `docs/acceptance/b4/w3/g4-bind-design-record.md:597–599`, `scripts/b4/g4/protocol.md:26–56`
+2. C:38 requires a fixed schema, and C:40–46 names five mandatory sections. “cohort and release” is one section. Adopt the five JSON objects below, with a single campaign ID and one indexed array at `campaign.entries`. `docs/acceptance/b4/w1-contract.md:38–46`
+3. The deployment grammar need not be a superset of the fixture grammar. The fixture explicitly says “Never parse a deployment PM here.” Keep that rule. Deployment nests `mode` under `campaign`; a real campaign uses `"real"`. Neither the fixture’s scalar top-level `campaign` nor its integer `port` is a deployment operand. `scripts/b4/lane.py:151–200`, `docs/acceptance/b4/w1-contract.md:42`
+4. The twin expects independently enumerated indices and byte bounds. The test actually supplies `(7,)` and finds delimiters in a one-entry sample. No authorized input supplies the independent deployment parser. The observer signature supplies a manifest and index, with no entry-range argument.
+   `scripts/b4/g4/prep_types.py:779–793`, `scripts/b4/tests/test_g4_protocol.py:38,105–107`, `scripts/b4/custody.py:770`
+5. Provisioning owns the first real PM. The Rust `Mapping.entries` belongs to the proposal/acceptance mapping and includes eligibility, grant and receipt data. `Mapping.pm` links that record to the earlier PM; `Operands.manifest` is a separate `Blob`. G4 consumes the frozen original. `crates/foundry/examples/b4-provision.rs:323–360,399–413`, `docs/acceptance/b4/w3/g4-bind-design.md:77,93`
+6. No authorized line conflicts with this grammar. C:38 says “Before LV01 freeze the exact nonsecret R/manifest.json bytes with SHA-256 PM and the following closed sections.” The insertion supplies the JSON spelling for that requirement. Root protections and the listener boundary still apply. `docs/acceptance/b4/w1-contract.md:17,21,38–46`
+
+## 3. Grammar
+
+The protocol insertion in §4 is the filing text. Its tables distinguish three obligations.
+
+| Obligation | Version-1 rule |
+|---|---|
+| Provisioning | Emit all five sections and their required inventories, validate the C:38–46 typed values, and freeze the exact nonsecret file before LV01. Private references remain references. |
+| Holder parsing | Validate the closed member sets, JSON structure and unique keys. Interpret the version, campaign ID, mode, roots and entry projections. Use only the selected entry for operand or path resolution. |
+| PM coverage | Hash every original byte. Consume the remaining section values structurally without using their contents to form B or opening the resources they name. |
+
+## 4. Insertions
+
+**`scripts/b4/g4/protocol.md` — after :48**, before the `manifest_identity` paragraph.
+
+> **Version-1 campaign manifest.** Read the registered original at the pinned campaign root’s `manifest.json`. It is one UTF-8 JSON object. Member names are unique after JSON decoding at every depth. Member order is free. Accept JSON whitespace and either presence or absence of a final LF. Hash the entire opened file as received, including all whitespace. Reject extra JSON values.
+>
+> The table gives exact, case-sensitive direct member sets. Continuation rows extend the same set. Every listed member is required; unknown members refuse. The five section members are objects. C:42–46 supplies the required typed inventories in section order. Provisioning validates those inventories before freeze. The holder checks their envelopes and structurally traverses PM-only values.
+>
+> | Object | Required direct members | Interpretation |
+> |---|---|---|
+> | manifest | `schema_version campaign identity admission observation cohort_release` | `schema_version` is the JSON integer token `1`. `cohort_release` is the single C:46 section. |
+> | `campaign` | `id mode campaign_root evidence_root entries` | `id` is the single campaign ID string, with B type `ID` and spelling `[A-Za-z0-9._-]{1,128}`. `mode` is the string `fixture` or `real`. The two roots are canonical absolute path strings. `entries` is a nonempty array of objects. |
+> | `campaign` continued | `design_commit controller_commit contract_digest register_digest review_digest design_digest amendment_digest build_hashes source_hashes receipt_ids host_id boot_id clock_id artifact_root session_root claim_root` | Remaining C:42 inventory, PM-only for B. Build/source pins cover F, PROVISION and wrapper. The entry array carries the indexed working R, DB and BIND. |
+> | `identity` | `connector s repo_id source_origin organization provider rk generation source_revision instance_revision bootstrap_manifest owner_actor hs_role hs_scopes sid service_revision credential_revision lease service_expiry observed owner_session service_file hs decision_token terms` | C:43 inventory. The indexed I and D_ID reside in the entries. The five private references are paths. |
+> | `admission` | `o life issue k_config k_service k_query k_pack k_select k_task k_produce k_human task_repo qual_pack base_pin tree_pin lock_pin member_pins pack img task_sha snapshot_sha admission_location admission_selector receipt_location receipt_selector approval_revision selection_revision` | C:44 precommitted inventory, PM-only. |
+> | `observation` | `clock_origin build_pin syscall_descriptor_mapping ack_ceilings aggregate_headroom barrier_hash verifier_hash event_schema evidence_allowlist bind_rules handle_rules release_sources` | C:45 precommitted inventory, PM-only. |
+> | `cohort_release` | `from to source_filter repo_filter pack_filter absent_operation_key release_url release_tag release_asset asset staged installed signed_object_refs public_trust_refs index_pins package_pins tool_pins qual_id` | C:46 inventory, PM-only. Its Track-Q-only pins use the C:46 `available` or `unavailable` tagged record. |
+> | `campaign.entries[]` | `index root db installation_id database_id bind receipt_issuer receipt_source a_e` | Exact entry object. `index` is an integer. All eight other values are JSON strings with the types and comparisons below. |
+>
+> `campaign.id` replaces the fixture’s scalar `campaign` because `campaign` names a section. `campaign_root` locates the shared PM; entry `root` selects the row’s working R. `evidence_root` names E. The indexed fields have one authoritative spelling across sections. Campaign is inherited by every entry. Ancestor inventories and their hashes come from independent registrations.
+>
+> `index` is a literal unsigned decimal uint32, `0` or `[1-9][0-9]*`, at most 4294967295. Apply the same spelling to the ASCII CLI selector. Enumerate the entire array before selection succeeds. Require distinct index, R, DB, I, D_ID, BIND and receipt source across entries. Preserve `receipt_issuer` independently; one issuer may serve multiple distinct sources.
+>
+> Use entry `bind` for the complete B string in place of fixture `port`, and `a_e` for the B evidence path in place of fixture `allocation_evidence`. Validate all entry projections as data. Require anchored, allowlisted canonical paths, `db` exactly `root/product.sqlite`, and `a_e` exactly `E/allocations/` followed by the canonical index. E is disjoint from the campaign root and each working root.
+>
+> Parse the original bytes with JSON nesting and string/escape recognition. At each direct element of `campaign.entries`, retain the byte offset `lo` of its opening `{` and `hi` immediately after its matching `}`. Associate that interval with the index parsed from the same object.
+> Hash original bytes `[lo,hi)`, including both braces and all internal whitespace. Exclude array separators and external whitespace.
+>
+> Offsets are byte positions even after multibyte UTF-8. Neither a controller range, delimiter search nor serialization of a decoded object establishes this interval. Match the registered index exactly once. In the table, `e` denotes that selected object. Compare the complete locally formed B to the independently retained reader B, byte for byte including LF.
+>
+> | B key | Source | Holder comparison |
+> |---|---|---|
+> | `schema_version` | B schema constant | Emit integer `1` and compare with reader B. |
+> | `campaign` | `campaign.id` | Compare the literal ID with the independent campaign checkpoint. |
+> | `pm` | Computed over the whole opened PM | SHA-256 must equal the registered digest and reader checkpoint PM. Include any final LF. |
+> | `manifest_identity` | Kernel metadata on the no-follow open and retained chain | Match checkpoint device, inode, mount, uid, permission bits, single link and ordered ancestor pin. Require the registered regular file. |
+> | `manifest_version` | Top-level `schema_version` | Require integer `1`; match the checkpointed manifest version. |
+> | `index` | `e.index` | Match the canonical registered selector after full enumeration and uniqueness checks. |
+> | `entry` | Computed over `e`’s original object octets | Compare SHA-256 of the locally located interval to the independent selected-entry pin. Retain the interval under PM. |
+> | `root` | `e.root` | Compare the canonical working R with the independent registration and the root actually opened. |
+> | `ancestors` | Kernel walk of working R and checkpointed ordered inventory | Compare each no-follow component through R inclusive, and match the hash of the retained inventory bytes. This is the working-root chain. |
+> | `boot` | Kernel boot identity | Match the full ID to the frozen boot component, controller registration and B. |
+> | `controller` | Controller launch/image original, kernel task metadata and retained live handle | Match the complete controller leader birth, including boot, namespace, IDs, start, handle and image. |
+> | `reader` | Controller’s independently pinned reader, launch/image original and live task/handle registration | Match the complete reader leader birth on the same boot. |
+> | `holder` | Reader’s held birth-join original, holder’s own task observations and registered handle/image | Match the complete holder leader birth acquired before first resume. Require three distinct leaders. |
+> | `cursor` | Registered independent reader stream and pre-append checkpoint | Match writer source, zero sequence, byte length and loss, and SHA-256 of empty bytes as predecessor. |
+> | `db` | `e.db` and independent root-relative resolution | Match the registered DB and exactly `R/product.sqlite` under the selected working R. |
+> | `installation_id` | `e.installation_id` | Require B `ID`; compare the selected I to registration. |
+> | `database_id` | `e.database_id` | Require B `ID`; compare the selected D_ID to registration. |
+> | `bind` | `e.bind` | Compare the full registered string as data. Require `127.0.0.1:` and canonical decimal port 1–65535 excluding 17723. |
+> | `receipt_issuer` | `e.receipt_issuer` | Require B `ID`; compare the designated issuing authority to registration. |
+> | `receipt_source` | `e.receipt_source` | Require B `ID`; compare the designated original issuance source to registration. |
+> | `a_e` | `e.a_e`, `campaign.evidence_root`, independent E registration and selected index | Match E to the independent root; derive `E/allocations/<canonical index>` and compare the entire path with the entry and registration. |
+> | `pd` | Preparation-state constant | Emit JSON `null`, including in the historical B retained after binding. |
+> | `allocation` | Original absent claim/allocation | Require absence and emit JSON `null`. The evidence path supplies no allocation. |
+
+**`docs/acceptance/b4/w3/g4-bind-design.md` — after :77.**
+
+> Recover the selected public entry from `campaign.entries` in the registered version-1 PM under protocol §B. The holder independently enumerates indices, locates the selected object’s original byte interval and compares its projection with registration. It verifies manifest identity, root ancestry, births and the initial cursor from their registered originals before acknowledging reader genesis.
+
+**`docs/acceptance/b4/w3/g4-bind-design-record.md` — Addendum 6, decision paragraph.**
+
+> Round C attempt 16 stopped before editing because Addendum 1 decision 3 required independent entry recovery and the deployment array path and field mapping were unspecified.
+> This read-only A-7 design submits the version-1 grammar and entry-to-B mapping for cross-family review and owner decision. Approval freezes the JSON shape of a W1 artifact without changing the W1 contract text. A veto stops Round C.
+
+**Round C PROJECTIONS — at `clean → checkpointed / checkpoint`, protocol :84.**
+
+> | Projection | Existing primitive and original | Required comparison before transition |
+> |---|---|---|
+> | Registered PM open | Fixed operand and separate checkpoint; component-relative no-follow `openat`, `fstat`, fd mount ID, bounded `read`, `close` | Verify ordered chain and leaf identity against checkpoint; read the complete original within bound and match whole-file PM. |
+> | Entry selection | In-memory JSON byte traversal and SHA-256 of the retained slice | Check version, sections, campaign and entry shapes, all indices and distinct fields; match the unique registered index and original entry digest. |
+> | Public operands | Registered roots, component walk and parsed projection | Match campaign root and E; verify selected R and ancestors, root-relative DB, I, D_ID, BIND, issuer, source and derived `a_e`. |
+> | Complete B | Existing kernel, launch, held-join and writer originals; canonical encoding and SHA-256 | Compare births and pre-append cursor; compare both complete LF-inclusive B originals and `b`. Preserve genesis/consume and the empty ticket baseline. |
+
+**Round B-2 — binding scope sentence at the checkpoint context producer, `scripts/b4/g4/prep_types.py:779–793`.**
+
+> Round B-2 shall add `parse_campaign_manifest_v1(raw, selected_index)` to `scripts/b4/g4/prep_types.py`, derive the checkpoint context and public projection from its result, replace the abbreviated test manifest with a conformant synthetic original, and cover the vectors in §6 while preserving the validator checks at :781–792 verbatim.
+
+## 5. Round C consequence
+
+The four projection rows use the bounded reads, no-follow identity walk, original comparisons and digest operations already authorized by `docs/acceptance/b4/w3/g4-bind-design-record.md:593–601`. JSON traversal and interval selection operate on bytes already read. No new syscall, channel, tag or `_Static_assert` is required.
+
+A missing independent checkpoint yields `reader_coverage_required`. A malformed PM, changed identity or bytes, invalid selection, or mismatched manifest operand yields `packet_binding`. Refuse in `clean` before a permit or workload. Preserve the existing checkpoint transition and durable ordering. `scripts/b4/g4/protocol.md:58,84`, `docs/acceptance/b4/w3/g4-bind-design.md:77,93`
+
+## 6. Round B-2 scope
+
+The parser takes original `bytes` and the validated uint32 selector. Return manifest version, campaign ID, mode, campaign root, evidence root, the selected typed entry, `indices` as a tuple in array order, and `entry_bounds` as `(lo, hi)` into those same bytes. The caller passes the original `manifest`, `indices` and `entry_bounds` to the unchanged validator. Keep the fixture parser independent.
+
+| Vector | Expected result |
+|---|---|
+| Conformant multi-entry PM, selected entry second | Recover its fields, all indices in source order and exact byte bounds. Include a multibyte character before the entry and a brace inside a JSON string to exercise byte counting and nesting. |
+| Unknown top-level member | `packet_binding`, including when all required members are present. |
+| Duplicate index | `packet_binding`, including a duplicate among unselected entries. |
+| Selected index absent | `packet_binding` after full enumeration. |
+| Wrong version | `packet_binding`; also reject `true` and `1.0` in place of integer `1`. |
+| Whitespace immediately before and after the entry’s closing brace | Include the interior whitespace in `entry`; exclude the following whitespace before the comma or `]`. Check against independently specified expected octets. |
+| Same complete document with and without final LF | Accept each against its own checkpoint. The two PM hashes differ, the selected entry hash agrees, and substituting either original under the other pin refuses. |
+| Unknown member in a `campaign`, `identity`, `admission`, `observation`, `cohort_release` or `campaign.entries[]` object | `packet_binding`, after the otherwise-valid top-level/campaign/entry shapes pass. |
+| Duplicate key inside any object | `packet_binding` (member names unique after decoding at every depth). |
+| UTF-8 BOM at byte 0 | `packet_binding`. |
+| Entry object nested one level deeper (not a direct element of `campaign.entries`) | `packet_binding`. |
+
+## 7. Residual
+
+Cross-family review and owner disposition are pending. Round B-2 must implement and verify the twin and vectors. Round C must implement and verify independent native recovery at the checkpoint boundary. Provisioning outside G4 must emit and validate the first real PM, including the PM-only W1 inventories. This design establishes no real PM, checkpoint, conformance result or workload authorization.
+
+No amendment to W1 contract text is required. The frozen inputs were compared at 15 authorized source anchors, counting each requested line or contiguous range once.
+
+## 8. Owner sentence
+
+I approve or veto freezing the version-1 manifest shape, exact entry-octet rule and entry-to-B mapping under the existing W1 contract, with the B wire schema, refusal vocabulary and measurement procedure unchanged.
+
+# B4 W3 · G4 reader binding · review r2 verdict on addendum 6 (verbatim, trailing spaces removed)
+
+# B4 W3 · G4 reader binding · Addendum 6 (A-7) r2 — MUST remediation review
+
+BR-15: TRUE — amended §6 lines 124–127 carry the four r1-required rows verbatim (grep confirms exact text), each ending `packet_binding`, placed immediately after the final-LF vector (line 123) and before `## 7. Residual`; every row keeps the `| Vector | Expected result |` shape, so the table stays well-formed.
+
+BR-16: TRUE — `grep '.{401,}'` over the amended file returns no match; the same pattern over the r1 copy matches exactly lines 12, 51, 87 (the three MUST-2 lines). Decision-4 citations moved to a 3-space-indented continuation line (the r1-prescribed "indented continuation line"); the protocol pair split at "…index parsed from the same object." / "> Hash original bytes…"; the record paragraph split at "…field mapping were unspecified." / "> This read-only A-7 design submits…". Wording identical at all three; only the break (plus the prescribed indent) differs.
+
+BR-17: TRUE — the only edits are the four BR-15 rows and the three BR-16 splits: the r1 copy contains none of the four new row strings (grep empty), and its three over-length lines are exactly 12/51/87. Net +7 lines (137→144) = 4 rows + 3 splits, consistent with no other line added, removed or altered. The binding file records `f293ecdf0190c8c6f2c1e84a608a2a7f71504b6b0ad02e5d734016553ecec547` (r1) and `50962a1937b08ba275623d0002c5cfa9db8aba1a0f829f93a5b222e90b032140` (amended), matching the stated values (parent digest-proven; I have no hashing tool to recompute).
+
+BR-18: TRUE — the grammar text already states "Member names are unique after JSON decoding at every depth", "unknown members refuse", and "At each direct element of `campaign.entries`"; BOM rejection follows from "It is one UTF-8 JSON object" + "Parse the original bytes" + "Reject extra JSON values", and direct-element nesting from the `campaign.entries` direct-element rule. The four vectors pin existing requirements and add no new rule. `parse_campaign_manifest_v1` is not yet defined (it is the Round B-2 addition); the scope sentence keeps the validator at `prep_types.py:781–792` verbatim, and I confirmed that range is exactly the checkpoint validator (indices uniqueness/type, `_sha(manifest)==b["pm"]`, `entry_bounds` tuple/range, `_sha(manifest[lo:hi])==b["entry"]`).
+
+MUST: 0   SHOULD: 0
+
+Decision: ACCEPTED
+
+anchors_opened=8

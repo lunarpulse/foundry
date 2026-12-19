@@ -47,6 +47,58 @@ Notation: H is a nonzero lowercase 64-hex SHA-256 string. Hash the exact named o
 | pd | JSON null | Preparation phase, including historical B after the bind |
 | allocation | JSON null | Original absent claim/allocation, never the evidence directory or index |
 
+**Version-1 campaign manifest.** Read the registered original at the pinned campaign root’s `manifest.json`. It is one UTF-8 JSON object. Member names are unique after JSON decoding at every depth. Member order is free. Accept JSON whitespace and either presence or absence of a final LF. Hash the entire opened file as received, including all whitespace. Reject extra JSON values.
+
+The table gives exact, case-sensitive direct member sets. Continuation rows extend the same set. Every listed member is required; unknown members refuse. The five section members are objects. C:42–46 supplies the required typed inventories in section order. Provisioning validates those inventories before freeze. The holder checks their envelopes and structurally traverses PM-only values.
+
+| Object | Required direct members | Interpretation |
+|---|---|---|
+| manifest | `schema_version campaign identity admission observation cohort_release` | `schema_version` is the JSON integer token `1`. `cohort_release` is the single C:46 section. |
+| `campaign` | `id mode campaign_root evidence_root entries` | `id` is the single campaign ID string, with B type `ID` and spelling `[A-Za-z0-9._-]{1,128}`. `mode` is the string `fixture` or `real`. The two roots are canonical absolute path strings. `entries` is a nonempty array of objects. |
+| `campaign` continued | `design_commit controller_commit contract_digest register_digest review_digest design_digest amendment_digest build_hashes source_hashes receipt_ids host_id boot_id clock_id artifact_root session_root claim_root` | Remaining C:42 inventory, PM-only for B. Build/source pins cover F, PROVISION and wrapper. The entry array carries the indexed working R, DB and BIND. |
+| `identity` | `connector s repo_id source_origin organization provider rk generation source_revision instance_revision bootstrap_manifest owner_actor hs_role hs_scopes sid service_revision credential_revision lease service_expiry observed owner_session service_file hs decision_token terms` | C:43 inventory. The indexed I and D_ID reside in the entries. The five private references are paths. |
+| `admission` | `o life issue k_config k_service k_query k_pack k_select k_task k_produce k_human task_repo qual_pack base_pin tree_pin lock_pin member_pins pack img task_sha snapshot_sha admission_location admission_selector receipt_location receipt_selector approval_revision selection_revision` | C:44 precommitted inventory, PM-only. |
+| `observation` | `clock_origin build_pin syscall_descriptor_mapping ack_ceilings aggregate_headroom barrier_hash verifier_hash event_schema evidence_allowlist bind_rules handle_rules release_sources` | C:45 precommitted inventory, PM-only. |
+| `cohort_release` | `from to source_filter repo_filter pack_filter absent_operation_key release_url release_tag release_asset asset staged installed signed_object_refs public_trust_refs index_pins package_pins tool_pins qual_id` | C:46 inventory, PM-only. Its Track-Q-only pins use the C:46 `available` or `unavailable` tagged record. |
+| `campaign.entries[]` | `index root db installation_id database_id bind receipt_issuer receipt_source a_e` | Exact entry object. `index` is an integer. All eight other values are JSON strings with the types and comparisons below. |
+
+`campaign.id` replaces the fixture’s scalar `campaign` because `campaign` names a section. `campaign_root` locates the shared PM; entry `root` selects the row’s working R. `evidence_root` names E. The indexed fields have one authoritative spelling across sections. Campaign is inherited by every entry. Ancestor inventories and their hashes come from independent registrations.
+
+`index` is a literal unsigned decimal uint32, `0` or `[1-9][0-9]*`, at most 4294967295. Apply the same spelling to the ASCII CLI selector. Enumerate the entire array before selection succeeds. Require distinct index, R, DB, I, D_ID, BIND and receipt source across entries. Preserve `receipt_issuer` independently; one issuer may serve multiple distinct sources.
+
+Use entry `bind` for the complete B string in place of fixture `port`, and `a_e` for the B evidence path in place of fixture `allocation_evidence`. Validate all entry projections as data. Require anchored, allowlisted canonical paths, `db` exactly `root/product.sqlite`, and `a_e` exactly `E/allocations/` followed by the canonical index. E is disjoint from the campaign root and each working root.
+
+Parse the original bytes with JSON nesting and string/escape recognition. At each direct element of `campaign.entries`, retain the byte offset `lo` of its opening `{` and `hi` immediately after its matching `}`. Associate that interval with the index parsed from the same object.
+Hash original bytes `[lo,hi)`, including both braces and all internal whitespace. Exclude array separators and external whitespace.
+
+Offsets are byte positions even after multibyte UTF-8. Neither a controller range, delimiter search nor serialization of a decoded object establishes this interval. Match the registered index exactly once. In the table, `e` denotes that selected object. Compare the complete locally formed B to the independently retained reader B, byte for byte including LF.
+
+| B key | Source | Holder comparison |
+|---|---|---|
+| `schema_version` | B schema constant | Emit integer `1` and compare with reader B. |
+| `campaign` | `campaign.id` | Compare the literal ID with the independent campaign checkpoint. |
+| `pm` | Computed over the whole opened PM | SHA-256 must equal the registered digest and reader checkpoint PM. Include any final LF. |
+| `manifest_identity` | Kernel metadata on the no-follow open and retained chain | Match checkpoint device, inode, mount, uid, permission bits, single link and ordered ancestor pin. Require the registered regular file. |
+| `manifest_version` | Top-level `schema_version` | Require integer `1`; match the checkpointed manifest version. |
+| `index` | `e.index` | Match the canonical registered selector after full enumeration and uniqueness checks. |
+| `entry` | Computed over `e`’s original object octets | Compare SHA-256 of the locally located interval to the independent selected-entry pin. Retain the interval under PM. |
+| `root` | `e.root` | Compare the canonical working R with the independent registration and the root actually opened. |
+| `ancestors` | Kernel walk of working R and checkpointed ordered inventory | Compare each no-follow component through R inclusive, and match the hash of the retained inventory bytes. This is the working-root chain. |
+| `boot` | Kernel boot identity | Match the full ID to the frozen boot component, controller registration and B. |
+| `controller` | Controller launch/image original, kernel task metadata and retained live handle | Match the complete controller leader birth, including boot, namespace, IDs, start, handle and image. |
+| `reader` | Controller’s independently pinned reader, launch/image original and live task/handle registration | Match the complete reader leader birth on the same boot. |
+| `holder` | Reader’s held birth-join original, holder’s own task observations and registered handle/image | Match the complete holder leader birth acquired before first resume. Require three distinct leaders. |
+| `cursor` | Registered independent reader stream and pre-append checkpoint | Match writer source, zero sequence, byte length and loss, and SHA-256 of empty bytes as predecessor. |
+| `db` | `e.db` and independent root-relative resolution | Match the registered DB and exactly `R/product.sqlite` under the selected working R. |
+| `installation_id` | `e.installation_id` | Require B `ID`; compare the selected I to registration. |
+| `database_id` | `e.database_id` | Require B `ID`; compare the selected D_ID to registration. |
+| `bind` | `e.bind` | Compare the full registered string as data. Require `127.0.0.1:` and canonical decimal port 1–65535 excluding 17723. |
+| `receipt_issuer` | `e.receipt_issuer` | Require B `ID`; compare the designated issuing authority to registration. |
+| `receipt_source` | `e.receipt_source` | Require B `ID`; compare the designated original issuance source to registration. |
+| `a_e` | `e.a_e`, `campaign.evidence_root`, independent E registration and selected index | Match E to the independent root; derive `E/allocations/<canonical index>` and compare the entire path with the entry and registration. |
+| `pd` | Preparation-state constant | Emit JSON `null`, including in the historical B retained after binding. |
+| `allocation` | Original absent claim/allocation | Require absence and emit JSON `null`. The evidence path supplies no allocation. |
+
 `manifest_identity` has `dev:U, ino:U+, mount:U+, uid:U, mode:0..07777, nlink:1, ancestors:H`. Mode is a JSON decimal integer containing the permission bits. Registered no-follow inventories retain each component's device, inode, mount, ownership and mode from trusted root to leaf in order. An ancestor pin hashes the independently retained original inventory bytes. A byte pin alone cannot observe a symlink replacement. Compare the original manifest identity, public entry projection, canonical root and each ancestor against independent opened identities.
 
 A birth has `boot:BOOT, pidns:U+, tgid:PID, tid:PID, start:U+, handle:H, image:H`. Sources are the kernel boot/namespace, PID/thread-group and actual TID, /proc start ticks, reference to the retained live-handle registration, and digest of the pinned executable at exec. A birth reference hashes the compact birth object **without LF**. The three bootstrap/holder principals represented in B are distinct process leaders and share the boot. Later children and threads join at their actual stops. Never predict a PID or backfill a birth.
