@@ -138,6 +138,8 @@ Before each request, sample, ACK and release, match the independently registered
 
 **L02 (addendum 9).** The holder’s ACK-peer wake applies only while the holder is alive and observes closure. Reader death can end the equipped holder before that observation. The surviving controller accounts for L02 and authors `reader-death` from the established session tip. A live holder’s peer-closure evidence alone cannot distinguish reader death at L02 from scheduled exit.
 
+**Seal cut (addendum 10).** After the final `after` consume return, a live holder may receive the registered §E seal notice on the ACK peer. It independently verifies and durably consumes the seal, then waits again. Observed closure and expiry retain their terminal outcomes. Only the surviving controller attributes `reader-death`.
+
 ## 6. G4 actions for LV01 and LV02 (question 4)
 
 Use the P:73 public CLI and one success packet, compact JSON plus exactly one LF, exit 0: `{schema_version,action,id,stimulus,pm,index,stimulus_nonce,seq,proof}`. `proof` is SHA-256 of the exact named fsynced reader record **including** LF. The public packet refers to the complete private binding. It is never the stop ACK. Failure gives `{schema_version,status:"refused",reason}`, exit 2.
