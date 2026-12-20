@@ -625,6 +625,25 @@ Addendum 2 proposes one reader-only syscall departure for S12/S13. Owner approva
 > holder-source discontinuity. Author one §E controller loss only on verified absence. Record
 > actual coverage, suffix and terminal evidence or missing phases in either case, applying the
 > existing seal-cut target rule.
+> Round D shall register the independently authorized Python scoped source, its birth, read-only
+> source and cut under B and the pinned R/DB/I/D_ID. Obtain fresh evidence at `before`, `after`
+> and the scoped query cuts used by `verify-store` and `seal-admission`. Record required initial
+> absence without creation. For an existing DB, open with `mode=ro`, set `query_only`, run the
+> allowlisted projections in one fresh transaction, end it and close the connection. After close,
+> persist the independently reopenable scoped-source original with the observed operands and
+> outcome, source position, action, row, verb, PM/index, stimulus nonce, cut and SHA-256 of the
+> cut’s public receipt exactly as produced, including LF. The coordinator reopens the registered
+> original, compares the receipt bytes and binding, and establishes closure before releasing the
+> next registered writer. `verify` consumes the sealed evidence. On unavailable source or
+> unestablished closure, preserve the command result and observed effects, refuse the dependent
+> predicate with `reader_coverage_required` and withhold dependent progression. The native stop
+> ACK follows its existing kernel checks.
+>
+> Round B-2 shall add a focused pure `verify-store` replay with a valid receipt, complete stop
+> evidence and an independently supplied scoped observation, then remove only that observation.
+> Require `reader_coverage_required`, the checkpointed phase and preservation of the used nonce
+> and observed prefix. Keep the scoped input separate from `ctx["receipt"]` and leave the
+> checkpoint validator unchanged.
 
 ## Addendum 9 · L02 reader death after durable consume (round A-10)
 
@@ -743,6 +762,18 @@ Both recovery replacements amend meaning. The first defines when the seal itself
 **Decision.** The intact reader authors the §E loss when its registered reopen verifies the holder gap. After native shutdown the controller independently verifies the discontinuity and reconciles the reader’s settled registered originals. It authors on its own source only on verified absence of a qualified reader loss for that discontinuity.
 
 **Change control.** This conditions addendum 12’s controller append in the overlapping case. Its own-source veto, preservation, shutdown, physical sequencing and seal-cut qualification rules continue to apply. Owner veto stops Round C and reopens this ruling.
+
+## Addendum 15 · Ownership of the existing-only SQLite read (round A-16)
+
+**Cause.** Round C attempt 26 stopped before its first edit because it read the SQLite transaction at design `:176` as a prerequisite of the reader’s stop ACK at `:164`. `b4-w3-g4-impl-c-attempt26-blocked.log:10392–10409`.
+
+**Authoring.** Read-only design against chain 70, `acc7a64a767a376168ba3cc9b2aaa134edc7fe6e`.
+
+**Review.** Cross-family review pending at authoring. The parent records its disposition at filing.
+
+**Decision.** At a native held stop the reader completes its `observe_held` procfs sample before appending `held`. At a product-state cut the independently authorized Round D scoped source obtains and closes the existing-only SQLite read. The coordinator verifies its registered original before releasing the next writer. Missing scoped coverage blocks the dependent product-state predicate.
+
+**Change control.** This clarifies design §6 and preserves addendum 8’s stop ordering, the native projection and the checkpoint validator. Owner veto stops Round C and reopens transaction ownership.
 
 ## What acceptance does not change
 
@@ -3338,3 +3369,156 @@ Approval freezes one qualified reader loss or, on independent verification of ga
 # B4 W3 · G4 reader binding · addendum 14 filing note (parent)
 
 Addendum 14 (round A-15) was filed at chain 69 after cross-family review r1 ACCEPTED (BR-1–BR-10 TRUE, MUST 0, SHOULD 0, anchors_opened=76) by `deepseek/deepseek-v4-pro` (omp read,grep,glob, thinking high), 2026-12-20T13:47:19Z–13:55:54Z (`E/b4-w3-g4-bind-addendum-14-review-r1.log`, SHA-256 `40ed5a9b9e1a130bd36d333297c571903a25ed9fa29b63eeb1d6509732d269eb`), on the applied text `E/b4-w3-g4-bind-addendum-14.md` (130 lines, SHA-256 `687ecd1d5e02ce72e689b13b14d0cc79ced0990bea46f30c108d04526338e8bc`). That text differs from the author's final message (`E/b4-w3-g4-bind-addendum-14-raw.md`, 120 lines, SHA-256 `d337b50fdc2360b23eac628a3e739db88bc55db1a0816959ea6053d6caf53025`, authored read-only by `codex gpt-6.2-astra`, 30,652 tokens, quotes_checked=45, files_written=0, `E/b4-w3-g4-bind-addendum-14.log`) only as `E/b4-w3-g4-bind-addendum-14.diff` (45 lines, SHA-256 `1b599c5bf953d2c574ed1110b23f318174614e53e3a77825140f32dfc4b853c1`) records: ten prose lines over the 400-character limit (403–437 characters, raw `:12,:32,:34,:36,:38,:51,:102,:110,:112,:116`) were each folded at whitespace into two lines with every token unchanged, and options-table row (ii) (raw `:19`, 402 characters) was replaced by the author's own minimal revision r2 (399 characters; the only change is the deleted word “at”; authored read-only by `codex gpt-6.2-astra`, 9,130 tokens, `E/b4-w3-g4-bind-addendum-14-r2.log`, task `E/b4-w3-g4-bind-addendum-14-r2-task.md`). Token check: every whitespace-delimited token of the raw text is present in the applied text except the deleted “at”; the only added token is the one “> ” blockquote continuation marker of a folded block-quoted line. The parent applied the reviewed text: the record section was inserted after the addendum 13 section (after `:729` at HEAD `9ffcb9a9`) with the “> ” insertion markers removed, verbatim, its “review pending” line included, this note being the disposition it announces; the addendum 12 §4 controller paragraph (`:2869`) is preserved and its annotation follows it in the same blockquote (98-column wrap of the addendum's §5 annotation, tokens unchanged); the Round D scope sentence was inserted after the addendum 13 receipt sentence at `:622` (5 lines, 98-column wrap of the addendum's §5 line, tokens unchanged); `g4-bind-design.md` gains the annotation paragraph after its `:145` (filed copy preserved, one blank line between, 352 → 354 lines); `protocol.md` is unchanged as the addendum directs (clarification, no insertion). The Round C task edits (the reader projection row after `:393` and the five replacements at `:228–231`, `:394`, `:398–400`, `:406–409`, `:583–588`) are applied at chain 70 with the task re-pin. Line numbers at HEAD `9ffcb9a9` are cited as such; after this filing every record line from `:623` shifts by 5, from `:730` by 17 and from `:2870` by 24; the copies filed below shift accordingly.
+
+# B4 W3 · G4 reader binding · review r1 verdict on addendum 15 (verbatim, trailing spaces removed)
+
+# B4 W3 · G4 reader binding · addendum 15 (round A-16) · cross-family review r1
+
+BR-1: TRUE — diff (8 hunks), log :1648–1759 & :1840–1875, -15-raw.md, -15.md, attempt26 log :10392–10409 — reviewed file equals the log's two copies modulo the diff's whitespace-only folds; 115≤180 lines, only :19–:20 (exempt table rows) exceed 400 chars, grep shows no tab/trailing whitespace, status block `quotes_checked=78`/`files_written=0`/HEAD `acc7a64a…`; §1 quotation matches blocked log :10392–10396 and :10398–10409.
+
+BR-2: TRUE — holder.c:594–600,634–637,657–661,839–850,2996; reader.c:583–593,944–950,962–966,995–1027; design :41,:149,:170–176,:178,:182,:188; protocol :147,:160–162; parent.py:43–47; task :17–22,:123,:356 — `reader.c:997` calls `observe_held` in `CLOSE_ENTRY`; `observe_held` is the stat/status+syscall+fd/fdinfo open-read-close procfs sample; `read_live_slot` only at OPEN_RETURN(:949)/SLEEP(:963); design `:176` closes §6 after the `:170–174` table and before `:178`; `held`/`consume`/`resume` carry only the kernel tuple; no authorized input makes SQLite an ACK operand — the gap is real.
+
+BR-3: TRUE — design :41,:164,:173,:176,:188; protocol :130,:139,:143,:147; task :123; addendum §2 table — each option's "clause satisfied or breached" cites the right sentences; (i)/(ii)/(iv) rejections follow; (iii) adds no key/syscall/reason/channel/tag/field/enum/`_Static_assert` (`reader_coverage_required` already exists at protocol :130, task :123) and leaves checkpoint vectors/validator unchanged.
+
+BR-4: TRUE — design :164,:173–176,:188; protocol :130,:139–140,:143,:194–200; record :500–505; task :441–445 — native stop kept; SQLite read assigned to the Round D scoped source; the Round D paragraph (mode=ro/query_only/one fresh tx/close/reopenable original + receipt SHA-256) matches `:176` (no immutable=1/raw copy/secret-column) and `:130` receipt proof; "no outstanding stop" is at `:195` inside the cited `:194–200`; absent-baseline "without creation" matches `:143`.
+
+BR-5: TRUE — design :156–158,:176; protocol :134,:139–140,:143,:147; task :123,:445 — close-before-writer is consistent; `reader_coverage_required` is an existing reason; "verify cannot reconstruct a missing earlier observation" follows `:134`/`:143` (and design `:158` "cannot … manufacture a before sample").
+
+BR-6: TRUE — design :164,:173,:176; record :499–505; addendum §10 — clarification is justified (accepted text already names both observations, their sources and per-release ordering); §10 is one sentence covering exactly the two frozen boundaries plus what is preserved.
+
+BR-7: TRUE — record :623–627,:628,:735–745,:746,:747; design :164,:176; protocol :139,:143,:147; reader.c:995–1008 — record section after :745/:746 before :747; design annotations after :164/:176; protocol note after :143; Round D/B-2 paragraphs after :623–627 before blank :628; :995–1008 correctly spans `observe_held`(:997)+checks(:999–1006); :139/:147 need no extra insertion (the note applies to both).
+
+BR-8: TRUE — prep_types.py:448–459,631–670; test_g4_protocol.py:100–107,154–169,554–559,627–636; record :562–565 — neither `_pair` nor `check_reply` consumes a scoped observation (only `ctx["receipt"]`/originals); the §5 replay is representable with the existing harness; consistent with addendum 8 B-2; keeps existing cases.
+
+BR-9: TRUE — attempt26 log :10398–10409; addendum §9–§10 — no G4 image executed (no build/executed_images); §10 is one owner sentence; author (`codex gpt-6.2-astra`) and reviewer (`deepseek`) are different families; nothing depends on the author model.
+
+BR-10: TRUE — record :423–628,:594–598,:735–745; protocol :194–200; addendum §4–§5 — all six filing artifacts are present and unambiguous; no contradiction with addenda 8/10/13/14 (`ctx["receipt"]` exclusivity, seal notice, stop ordering, cursor-gap authorship all preserved).
+
+MUST: 0   SHOULD: 1
+
+1. SHOULD — §9 Residual cites `` `protocol.md:134,404–406` ``; the `:404–406` is outside both the author task §2 (protocol `:134,:139,:143,:145,:147,:160–162`) and this review's authorized ranges (protocol `:130–135,:139–140,:143–147,:153–162,:194–205`). The claim ("first live exercise … belongs to a later qualified round") is already supported by the authorized `:134` ("Only the later live integration can establish origin, actual fsync, cross-reopen, liveness or timing"). Replace `` `protocol.md:134,404–406` `` with `` `protocol.md:134` `` (or have the parent verify :404–406 against the frozen inputs at filing).
+
+Decision: ACCEPTED
+anchors_opened=52
+
+# B4 W3 · G4 reader binding · Addendum 15 (round A-16) · Ownership of the existing-only SQLite read at each cut · as filed (E/b4-w3-g4-bind-addendum-15.md)
+
+# Addendum 15 · Ownership of the existing-only SQLite read at each cut (round A-16)
+
+## 1. Gap confirmed
+
+The wording leaves the transaction owner ambiguous. The pinned sources resolve it. At a held stop, `:164`’s “short read transaction” is the reader’s `observe_held` procfs sample, completed when its descriptor reads and closes succeed. No inspected clause makes SQLite evidence an operand of stop `held`, `consume` or `resume`, or a precondition of the stop ACK.
+
+1. **Held sample confirmed.** At `CLOSE_ENTRY`, `reader.c:997` calls `observe_held`. It samples task stat/status and syscall number/arg0, reads the held slot through `fd` and `fdinfo`, and closes both directory descriptors. The holder calls it independently at `holder.c:2996`. The syscall reader is `proc_pair_bytes`, called by `proc_pair`. `holder.c:594–600,634–637,657–661,839–850`.
+   The reader checks the slot, number, argument, TID and timing before `held_entry` and carries the sample into the held record. `read_live_slot` serves the open-return and sleep cuts. Neither J2 native source nor `parent.py` mentions SQLite. `reader.c:583–593,944–950,962–966,995–1027`. The stop wording also appears at `b4-w3-g4-bind-design-v2.md:138`.
+2. **Second source confirmed.** The SQLite sentence closes §6, after the LV01/LV02 evidence table. LV01 requires a separate scoped source/service query. §7 distinguishes measured procfs access from the SQLite access the owner/custodian must designate. `g4-bind-design.md:149,170–176,178,182,188`.
+3. **Verification operands confirmed.** LV01 needs the existing-only reopen, scoped source and observed store predicates. `before` captures the baseline ahead of the stimulus, `after` links reopened state, and `verify` consumes retained evidence. A process exit cannot establish product state. The reducer receives independently obtained inputs. `protocol.md:134,139,143`.
+4. **Stop ordering confirmed.** Registration, one pending stop, the held tuple, durable consumption and the tracer’s actual continuation govern release. The reader has scoped observation access and no input store or custody journal writer. J2 opens the holder run directory and resolves its registered original there. `protocol.md:147,160–162`, `g4-bind-design.md:41`, `reader.c:2149,2158`.
+5. **Build boundary confirmed.** The 15 flags include `-static`, `-ffreestanding`, `-nostdlib` and `-Wl,-e,_start`. They supply no SQLite engine. Round C admits the native projection, freezes the flags and approves no launch stub. `parent.py:43–47`, `holder.c:39`, `b4-w3-g4-impl-c-task.md:17–22,123,356`.
+6. **Round C assignments confirmed.** The exact §E fields and independently registered outstanding tuple govern the ACK. The holder-original reopen at `:431` concerns a holder-source gap. The Round D clauses at `:446–450,624–629` assign independent gap verification and reconciliation. The authority for the SQLite observation is design §6. `b4-w3-g4-impl-c-task.md:393–396,431,446–453,624–629`.
+
+## 2. Options evaluated
+
+| Option | J2 or Round D primitive reused | Clause satisfied or breached | New surface | Verdict |
+|---|---|---|---|---|
+| (i) Native reader runs SQLite | J2 supplies procfs reads and file hashing only | Requires product DB access beyond `g4-bind-design.md:41` and a build outside `b4-w3-g4-impl-c-task.md:17–22,123,356` | Static SQLite archive and link input such as `-lsqlite3`, or vendored engine source, plus freestanding runtime/VFS, pinned DB and side-file access, page-read and locking syscall projections | Reject |
+| (ii) Handoff before ACK | Reuse the registered-original reopen pattern | Inserts a prerequisite before addendum 8 row 1. `protocol.md:147,160–162` and `g4-bind-design-record.md:500–505` specify no DB predicate there | Hypothetical `scoped-close` row, registered scoped writer and reader reopen, deadline at the pending stop cutoff, coverage refusal on missing original and deadline refusal on expiry | Reject |
+| (iii) Scoped source reads at product-state cuts | J2 `observe_held` for stops. Round D Python existing-only SQLite read and §C receipt comparison for row evidence | Satisfies `g4-bind-design.md:164,173,176` and `protocol.md:130,139,143,147` | Registered Round D observation and coordinator ordering. Existing native records and transport suffice | Adopt |
+| (iv) Defer all per-cut reads to qualification | Round E integration checks | Leaves Round D without the baseline, reopened state or scoped operands required by `protocol.md:139,143` and `g4-bind-design.md:176` | A later observation would have to stand in for an earlier cut | Reject. Qualification exercises the wired path |
+
+## 3. Decisions
+
+1. **Keep the native stop sequence.** Reader samples and closes, fsyncs `held` and sends the private ACK. Holder verifies and fsyncs `consume`. Reader authenticates the return, reopens `consume`, parks at `pre_release`, rechecks after release and records the tracer’s actual result. `g4-bind-design.md:164`, `g4-bind-design-record.md:500–505`.
+2. **Assign the SQLite read to the independently authorized scoped source registered by Round D.** Its original supplies the allowlisted product-state observations. The holder’s separate seal-cut reopen still compares the registered store or task receipt. The seal notice occurs with no outstanding stop. `g4-bind-design.md:173–176,188`, `protocol.md:139–140,194–200`,
+   `b4-w3-g4-impl-c-task.md:441–445`.
+3. **Assign close-before-writer to the row coordinator.** Complete and retain the scoped cut before releasing the next registered writer. Preserve actual command results and observed effects on failure. Missing required source evidence blocks the dependent predicate with `reader_coverage_required` and preserves the predecessor phase. `g4-bind-design.md:156–158,176`, `protocol.md:139–140,143,147`.
+4. **Classify the ruling as a clarification.** The accepted text already requires both observations, identifies their sources and orders each relative to its own release. This ruling identifies the responsible principal and reopenable evidence at each boundary. Addendum 8’s six stop transitions remain intact. `g4-bind-design.md:164,173,176`, `g4-bind-design-record.md:499–505`.
+
+## 4. Transaction owner and ordering
+
+The coordinator distinguishes absence from failure to inspect. At LV01 `before`, the required observation is absence of the DB **and** side paths. Creating a DB to run a query would destroy that baseline. At verification, the scoped query must already be retained for its registered cut. `verify` cannot reconstruct a missing earlier observation. `g4-bind-design.md:156–158,173,176`,
+`protocol.md:134,139,143`.
+
+**Binding Round D paragraph — clarification**
+
+Round D shall register the independently authorized Python scoped source, its birth, read-only source and cut under B and the pinned R/DB/I/D_ID. Obtain fresh evidence at `before`, `after` and the scoped query cuts used by `verify-store` and `seal-admission`. Record required initial absence without creation. For an existing DB, open with `mode=ro`, set `query_only`, run the allowlisted projections
+in one fresh transaction, end it and close the connection. After close, persist the independently reopenable scoped-source original with the observed operands and outcome, source position, action, row, verb, PM/index, stimulus nonce, cut and SHA-256 of the cut’s public receipt exactly as produced, including LF. The coordinator reopens the registered original, compares the receipt bytes and
+binding, and establishes closure before releasing the next registered writer. `verify` consumes the sealed evidence. On unavailable source or unestablished closure, preserve the command result and observed effects, refuse the dependent predicate with `reader_coverage_required` and withhold dependent progression. The native stop ACK follows its existing kernel checks.
+
+## 5. Insertions
+
+**`g4-bind-design-record.md` after `:745` and blank `:746`, before `:747`**
+
+> ## Addendum 15 · Ownership of the existing-only SQLite read (round A-16)
+>
+> **Cause.** Round C attempt 26 stopped before its first edit because it read the SQLite transaction at design `:176` as a prerequisite of the reader’s stop ACK at `:164`. `b4-w3-g4-impl-c-attempt26-blocked.log:10392–10409`.
+>
+> **Authoring.** Read-only design against chain 70, `acc7a64a767a376168ba3cc9b2aaa134edc7fe6e`.
+>
+> **Review.** Cross-family review pending at authoring. The parent records its disposition at filing.
+>
+> **Decision.** At a native held stop the reader completes its `observe_held` procfs sample before appending `held`. At a product-state cut the independently authorized Round D scoped source obtains and closes the existing-only SQLite read. The coordinator verifies its registered original before releasing the next writer. Missing scoped coverage blocks the dependent product-state predicate.
+>
+> **Change control.** This clarifies design §6 and preserves addendum 8’s stop ordering, the native projection and the checkpoint validator. Owner veto stops Round C and reopens transaction ownership.
+
+**`g4-bind-design.md` after `:164` — clarification**
+
+> At the native held stop, “closes its short read transaction” means completion of the reader’s own stopped-task procfs sample. J2 `observe_held` reads task, syscall and slot metadata and closes the opened `fdinfo` and `fd` directories before the reader appends `held`. The SQLite observation belongs to the row-evidence cut below. `holder.c:839–850`, `reader.c:995–1008`.
+
+**`g4-bind-design.md` after `:176` — clarification**
+
+> The independently authorized scoped source registered by Round D owns this existing-only read. At the initially absent LV01 baseline it observes the pinned DB and side paths without creation. For a query it completes the transaction and closes the connection before retaining the cut original. The coordinator verifies that original before the next registered writer proceeds.
+
+**`protocol.md` after `:143` — clarification applicable to `:139` and `:147`**
+
+> For each required product-state cut, obtain the scoped observation under the row registration and retain its independently reopenable original after closure. `verify-store` consumes the sealed query evidence and original store receipt. Missing scoped evidence preserves the command result and blocks the dependent predicate with `reader_coverage_required`. The §E stop ACK uses its registered
+> kernel tuple.
+
+**`g4-bind-design-record.md` after `:623–627`, before blank `:628` — append these two binding scope paragraphs to the existing quotation**
+
+> Round D shall register the independently authorized Python scoped source, its birth, read-only source and cut under B and the pinned R/DB/I/D_ID. Obtain fresh evidence at `before`, `after` and the scoped query cuts used by `verify-store` and `seal-admission`. Record required initial absence without creation. For an existing DB, open with `mode=ro`, set `query_only`, run the allowlisted
+> projections in one fresh transaction, end it and close the connection. After close, persist the independently reopenable scoped-source original with the observed operands and outcome, source position, action, row, verb, PM/index, stimulus nonce, cut and SHA-256 of the cut’s public receipt exactly as produced, including LF. The coordinator reopens the registered original, compares the receipt
+> bytes and binding, and establishes closure before releasing the next registered writer. `verify` consumes the sealed evidence. On unavailable source or unestablished closure, preserve the command result and observed effects, refuse the dependent predicate with `reader_coverage_required` and withhold dependent progression. The native stop ACK follows its existing kernel checks.
+>
+> Round B-2 shall add a focused pure `verify-store` replay with a valid receipt, complete stop evidence and an independently supplied scoped observation, then remove only that observation. Require `reader_coverage_required`, the checkpointed phase and preservation of the used nonce and observed prefix. Keep the scoped input separate from `ctx["receipt"]` and leave the checkpoint validator
+> unchanged.
+
+**`b4-w3-g4-impl-c-task.md` §4 reporting instruction — add to `PROJECTIONS.md` and `DELTA.md`**
+
+> The design `:164` held-stop sample is J2 `observe_held` (`holder.c:839–850`, called at `reader.c:997`). Its procfs reads and closes precede the `held` append and stop ACK. Round D owns the independent existing-only SQLite transaction at the product-state cut. The four-file Round C projection uses the frozen `BUILD_FLAGS` and introduces no SQLite primitive, library, link flag or handoff.
+
+## 6. Round C consequence
+
+No §4 table row needs replacement. Record the statement above alongside the §E stop projection. Keep the exact ACK, holder reopen, release checks and refusal paths. Introduce no native key, syscall, reason, channel, tag, field, enum or `_Static_assert`. `b4-w3-g4-impl-c-task.md:123,356,393–396,431,451–453`.
+
+## 7. Round D scope
+
+The binding paragraph in §4 governs implementation. At LV01 verification, retain both the scoped observation and the actual verified store receipt. At LV02, retain the scoped observations and the original task receipt. A source-authored boolean or receipt digest alone cannot establish what the query observed or when its connection closed. `protocol.md:130,134,139–140`,
+`g4-bind-design-record.md:594–598`.
+
+## 8. Round B-2 scope
+
+The reducer does **not** consume the scoped query result today. `_pair` checks row and step coverage, hashes `ctx["receipt"]`, matches the holder’s target and checks consumption timing. `check_reply` correlates B, action, nonce and receipt digest. Neither consumes a separately registered scoped observation. `prep_types.py:448–459,636–670`.
+
+The positive replay supplies synthetic receipt bytes. The receipt-mismatch test changes those bytes, and the registry test counts case IDs. None exercises loss of the scoped observation while the receipt remains valid. Add the §5 replay and the verify-only input check it requires. Its positive control must advance once. Live origin, close and timing remain qualification questions.
+`test_g4_protocol.py:100–107,154–169,554–559,627–636`.
+
+## 9. Residual
+
+No G4 image has been executed. Attempt 26 produced no edits or builds. Function dispositions, frame maxima, fd/syscall projections and both builds remain unverified. The owner/custodian has yet to designate scoped read access. Round D wires the source. Its first live exercise, including independent reopen, actual closure and writer ordering, belongs to a later qualified round.
+`b4-w3-g4-impl-c-attempt26-blocked.log:10398–10409`, `g4-bind-design.md:188`, `protocol.md:134,404–406`.
+
+## 10. Owner sentence
+
+Approve or veto freezing the reader’s procfs close before the stop ACK and the registered scoped source’s SQLite close before the coordinator releases the next writer, preserving the native stop protocol, frozen build and checkpoint validator.
+
+```text
+ADDENDUM_A16_START
+HEAD=acc7a64a767a376168ba3cc9b2aaa134edc7fe6e
+quotes_checked=78
+files_written=0
+ADDENDUM_A16_END
+
+# B4 W3 · G4 reader binding · addendum 15 filing note (parent)
+
+Addendum 15 (round A-16) was filed at chain 71 after cross-family review r1 ACCEPTED (BR-1–BR-10 TRUE, MUST 0, SHOULD 1, anchors_opened=52) by `deepseek/deepseek-v4-pro` (omp read,grep,glob, thinking high), 2026-12-20T15:29:52Z–15:41:28Z (`E/b4-w3-g4-bind-addendum-15-review-r1.log`, SHA-256 `19b69585cc020bba58f4797b74a5171852d5ed85183a69e4833316c395ae3077`), on the applied text `E/b4-w3-g4-bind-addendum-15.md` (115 lines, SHA-256 `c631793071cb555c535a89e456b595d85419d12efc7b82b084f01aa773d4b88c`). That text differs from the author's final message (`E/b4-w3-g4-bind-addendum-15-raw.md`, 109 lines, SHA-256 `50943a98c2fe84b28f7cba23247882bec29eff56452eab94e3c587c7d66474f3`, authored read-only by `codex gpt-6.2-astra`, attempt 6, 59,786 tokens, quotes_checked=78, files_written=0, `E/b4-w3-g4-bind-addendum-15.log`) only as `E/b4-w3-g4-bind-addendum-15.diff` (44 lines, 8 hunks, SHA-256 `c40e27fd221db9f867746374a5ed41c47bafc45458f0ba412d2b622820c6bd99`) records: nine prose lines over the 400-character limit (401–438 characters; raw lines `27,33,38,67,71,72,75,87,93`) were folded at whitespace into seventeen lines with every token unchanged; the two options-table rows over 400 characters (raw `:19`, 402; `:20`, 412) are the author's and are exempt. Token check: the only tokens added are the two “> ” blockquote continuation markers of folded block-quoted lines. Attempts 1–5 of the authoring task stopped under the first-contradiction rule on parent-reading citation errors corrected in the task (`E/b4-w3-g4-bind-addendum-15-task.md:36–69`); they authored nothing. SHOULD-1 disposition: the reviewer could not open `protocol.md:404–406` (outside its authorized ranges); the parent opened them — the Round C/D/E bullets of §J, `:406` ending “Native or timed qualification requires its own later authorization.” — and confirms the §9 sentence they support; no text change. The parent applied the reviewed text: the record section was inserted after the addendum 14 section (after `:746` at HEAD `acc7a64a`) with the “> ” insertion markers removed, verbatim, its “review pending” line included, this note being the disposition it announces; the Round D paragraph and the Round B-2 paragraph were appended to the addendum 13 quotation after `:627` (19 lines, 98-column wrap of the addendum's §5 blockquote, tokens unchanged, one “>” separator line, before the blank `:628`); `g4-bind-design.md` gains the two clarification paragraphs after its `:164` and `:176` (filed paragraphs preserved, one blank line between each, 354 → 358 lines); `protocol.md` gains the clarification note after its `:143` as one paragraph (408 → 410 lines; it names `:139` and `:147` and changes neither). The Round C task edit (the PROJECTIONS/DELTA statement) is applied at chain 72 with the task re-pin. Line numbers at HEAD `acc7a64a` are cited as such; after this filing every record line from `:628` shifts by 19 and from `:747` by 31; every design line from `:165` shifts by 2 and from `:177` by 4; every protocol line from `:144` shifts by 2; the copies filed below shift accordingly.
