@@ -420,6 +420,150 @@ Addendum 2 proposes one reader-only syscall departure for S12/S13. Owner approva
 > launcher digest stays in the reader's immutable join original and is never a B member. Form B and write genesis
 > only after the exec stop; a failed or absent exec stop is a setup exit with no B and no genesis.
 
+## Addendum 8 · Reader barrier after durable consume (round A-9)
+
+- Cause: round C attempt 19 (`codex gpt-6.2-astra`, 2026-12-20T05:05:31Z–05:10:48Z, 143,926 tokens, files 0) stopped
+  before its first edit because the zero-descriptor holder has no authorized §H barrier pipe at the cut after its
+  durable `consume` and before the reader's `resume`: J2 parks both principals at `pre_release`, the holder writes
+  its operand frame to `BR_OUT` and reads one release byte from `BR_IN` (`holder.c:6668–6692`, `:4308`, `:4374`),
+  addendum 1 removed slots 6 and 10–13 and granted the holder no barrier pipe (record `:777`; design `:41`, `:52`),
+  and §H/§S07 admit only a dedicated single-writer pipe without rights (`protocol.md:215`, `:201`). Verbatim:
+  `E/b4-w3-g4-impl-c-attempt19-blocked.log:7537–7541`.
+- Authoring: `codex gpt-6.2-astra` read-only (`--sandbox read-only`, reasoning high), from
+  `E/b4-w3-g4-bind-addendum-8-task.md` (SHA-256 `e07abd6550a2502c0ec6243dafc4705932d2d3e973a3d6306dbbf266e373df3e`,
+  182 lines). Attempts 1 and 2 stopped on two parent-cited anchors that were wrong (design `:46` for the holder row,
+  which is `:52`; record `:638–668` labelled addendum-1 decisions, which is the design-v1 gap rulings — withdrawn)
+  before any ruling; the task was corrected and the range withdrawn
+  (`E/b4-w3-g4-bind-addendum-8-attempt1-anchor.log`, `…-attempt2-anchor.log`). Attempt 3,
+  2026-12-20T05:24:39Z–05:27:21Z, 36,518 tokens, 40 quotes checked. As-authored bytes were 110 lines,
+  `53b7a0731f78760eac3dd967f686084f19eaec9470b5c55084b9aa674de682fb` (`E/b4-w3-g4-bind-addendum-8-raw.md`); the
+  parent re-wrapped twelve lines of 401–457 characters to the 400 limit (whitespace only) into the 148-line r1 draft
+  `19fcefdfe18dd55801d27ef834916fb7a8d2eef2a2af08336a9249e36bac1a1d` (`E/b4-w3-g4-bind-addendum-8.md`).
+- Review r1: `deepseek/deepseek-v4-pro`, thinking high, read-only tools, 2026-12-20T05:30:02Z–05:36:07Z, 49 anchors
+  opened, rubric BR-1 to BR-11 frozen in `E/b4-w3-g4-bind-addendum-8-review-task.md`. **WITHHELD — MUST 1, SHOULD
+  0**; ten rows TRUE, BR-3 FALSE: the holder→reader post-fsync reference had no registered form (no delimiter, size
+  bound or field list; `protocol.md:177–179` registers only the reader→holder stop ACK). Verdict filed verbatim at
+  the end of this record with trailing spaces removed (0 lines), body SHA-256
+  `1dc2ff2ce50a632b8b6b65b802b24cec295ccc70f571c096353116d2216eee75`.
+- Revision r2: authored read-only by `codex gpt-6.2-astra`, 2026-12-20T05:41:28Z–05:43:27Z, 40,930 tokens, 27 quotes
+  checked, from `E/b4-w3-g4-bind-addendum-8-r2-task.md` (SHA-256
+  `c56f99a3389d48f8ad8ab5f8dc21914dcaa0586a14a627ea10a5f96a5dd35777`). It registers the **consume return** as the
+  protocol's first holder→reader `ipc/ack` message: one compact authenticated UTF-8 JSON datagram **without LF**, at
+  most **4,096 bytes**, exact key order
+  `schema_version,campaign,pm,pd,index,boot,subject_pid,subject_start,tid,stimulus_nonce,seq,proof,consume_ns,consumption`,
+  types `1, ID, H, null, X, BOOT, PID, U+, PID, H, U+, H, U+, H`, with `proof` = `H(held)`, `seq` the held sequence,
+  `consume_ns` = `consume.consumed_ns` and `consumption` = `H(consume)` over the complete LF-inclusive line; S06–S08
+  at the ACK cut; no rights. Refusals: `packet_binding` (malformed, oversized, truncated or wrongly bound, including
+  a mismatch with the reopened original), `reader_coverage_required` (missing original), `deadline` (expiry). The
+  parent applied the author's six replacement groups (the §E insertion, §3 rows 2–3, the design-`:152` replacement
+  and the record change-control bullet; the role note unchanged) to the r1 draft
+  (`E/b4-w3-g4-bind-addendum-8-r2.diff`, four hunks) into the 158-line, 19,550-byte filed copy `{ADD_SHA}`
+  (`E/b4-w3-g4-bind-addendum-8-r2.md`). J2 precedent: the holder already emits `consumed`, publishes a receipt and
+  transmits on the ACK connection (`holder.c:3141–3144`, bounded `send_bound` `:2431–2454`).
+- Review r2: same reviewer configuration, 2026-12-20T05:45:45Z–05:50:31Z, rubric RR-1 to RR-8 in
+  `E/b4-w3-g4-bind-addendum-8-review-r2-task.md`, 40 anchors opened. **ACCEPTED — MUST 0, SHOULD 0**; RR-1 confirmed
+  the exact application, RR-2 the registered form, RR-6 that r1 MUST-1 is closed, RR-7 the four meaning amendments.
+  Verdict filed verbatim at the end of this record with trailing spaces removed (0 lines), body SHA-256
+  `97c6ebea3834af5bc7bcd22c9cfebc07b17885d59f91a26fc8cee1e142a70d6d`.
+- Decision: at the durable-consume → reader-resume cut the reader is the sole `pre_release` writer on its existing
+  dedicated controller pipe and the controller releases only the reader; after a successful fsync of its one-use
+  `consume` the holder sends the registered consume return on `ipc/ack` (an ordering signal, never the proof) and
+  then waits on the ACK peer under the registered deadline, holding no barrier pipe and reading no release byte; the
+  reader derives `resume.consumption` solely from its independent reopen of the holder's LF-terminated `consume`
+  line, parks only after a verified return and original, and after release rechecks the pending stop, liveness,
+  tracer, lease, deadline and loss veto before attempting continuation once; loss wins over release. L02/L05/L08/L11
+  keep the originals named in the table quoted below.
+- **Change-control item (meaning amendment).** Amends §H's writer, trigger and operands at this cut (protocol note
+  after `:215`), the consume→resume return transport and independent-reopen requirement (protocol note after `:179`;
+  design `:152`), registers the first holder→reader ACK message form under the §H ACK budget, and replaces J2's
+  holder release with the holder's peer-only wait (design note after `:63`). The existing reference send and the
+  descriptor inventories are clarifications. Adds one registered message form; no new journal member, tag, field,
+  enum value, refusal reason, syscall or channel. Under the owner's standing “do as recommended” instruction
+  (message `1583876411083460674`, 2026-10-23) the parent filed it after cross-family review ACCEPTED and records it
+  here as an explicit item the owner may veto; a veto stops round C and reopens the barrier ownership as a new
+  addendum. The owner-facing sentence is §8 of the filed addendum.
+- Consequence: round C keeps its four-file allowlist and implements the cut through the six projection rows of §5 in
+  the filed addendum, using only the J2 primitives they name (`consume_ack` `holder.c:6668–6674`; deadline `ppoll`
+  `:4231–4254`; peer event `:4255–4261`; source lookup and `resolve_original` `:6653–6663`; release check and reader
+  park `reader.c:743–752`; one-write encoder `holder.c:4303–4312`, `:4345–4368`); refusals stay `packet_binding`,
+  `reader_coverage_required` and the deadline refusal; no new syscall, channel, tag, reason or `_Static_assert`. A
+  bounded **round B-2** adds the replay vectors of §6 with the scope sentence quoted below; the checkpoint
+  validator, schemas, existing vectors and tests stay unchanged.
+- Filing: the protocol §H note is inserted after `:215` and the “Consume → resume” note after `:179`; the design
+  `:152` sentence is replaced in place and the role note inserted after `:63`; the §4 record decision is this
+  section. No other accepted sentence changed. In the verbatim copy filed below the record's Review bullet is
+  updated at filing to the actual outcome (one line); every other line is the reviewed r2 text.
+
+> Consume→resume order (§3 of the filed addendum):
+
+> |---|---|
+> | 1 | The reader retains one independently observed stopped TID, fsyncs `held` and sends the compact stop ACK. |
+> | 2 | The holder verifies the ACK and its registered operands, appends and fsyncs one `consume`, sends the §E consume return and enters the peer wait. |
+> | 3 | The reader authenticates the §E consume return, matches it to the outstanding stop, independently reopens and verifies the holder line, compares its time and digest with the return, and checks the live holder. |
+> | 4 | The reader writes one `pre_release` frame. Its operands identify the exact reader `held` line and independently reopened holder `consume` line. These resolve to B, challenge, subject, cursor and time bounds. The inventory is the reader’s. |
+> | 5 | The controller validates the complete frame and its writer before issuing the existing release byte to the reader. After its final checks, the tracer attempts continuation once and records actual return and errno in `resume`, with `target = H(held)` and `consumption = H(reopened consume)`. |
+> | 6 | Following successful continuation, `result` names the actual `resume` and records the observed native scalar return. Terminal inspection and raw reap retain their existing ownership. |
+
+> Loss cuts and surviving evidence (§3):
+
+> |---|---|
+> | L02 · reader death | The reader’s durable `held` prefix and the holder’s fsynced `consume` survive. The holder detects ACK-peer loss, accounts for the registered reader handle and closes gates. The controller retains a reader frame only if actually received and accounts for any remaining ACK leaf. |
+> | L05 · holder death | The reader retains `held`, reopens the holder’s committed `consume`, and observes death through the registered holder handle. It revokes the pending right. Preserve whether the post-fsync return and barrier were actually observed. A readable line alone cannot qualify the timing of the death against fsync. |
+> | L08 · actual lease break | The reader and holder retain their respective `held` and `consume` originals. The surviving detector records the actual lease event and disarms siblings. Preserve the reader’s reopen and controller frame to the extent each completed. |
+> | L11 · tracer loss | The same two originals survive. Record the observed tracer change, last covered stop and unknown suffix. A parked frame cannot establish continued tracer ownership or the TID’s state after loss. |
+
+> **Durable-consume barrier (addendum 8).** At the durable-consume → reader-resume cut the reader is the sole
+> `pre_release` writer on its existing dedicated controller pipe. After the authenticated post-fsync return and
+> independent consume check, write one frame identifying the outstanding `held` and reopened `consume` originals,
+> with the reader’s inventory, while the workload TID is still stopped. The controller admits only a complete frame
+> and releases only the reader. Apply the existing capacity, size, one-write, cutoff and partial-frame rules. The
+> holder acquires no barrier pipe. `ipc/ack` carries neither a barrier frame nor descriptor rights.
+
+> **Consume → resume (addendum 8).** After successful fsync of its one-use `consume`, the holder sends the **consume
+> return**, the first registered holder→reader message on `ipc/ack`. Send one compact authenticated UTF-8 JSON
+> datagram **without LF**, at most **4,096 bytes**, on the established connection. Apply S06–S08 as specified at the
+> ACK cut. Pass no rights. The exact key order is
+> `schema_version,campaign,pm,pd,index,boot,subject_pid,subject_start,tid,stimulus_nonce,seq,proof,consume_ns,consumption`.
+> Types in this order are `1, ID, H, null, X, BOOT, PID, U+, PID, H, U+, H, U+, H`. All fields through `proof` equal
+> their namesakes in the outstanding stop ACK. Thus `seq` is the held sequence and `proof` is `H(held)`.
+> `consume_ns` equals the holder line’s `consumed_ns`. `consumption` is `H(consume)`. Both digests cover the
+> complete named line including LF. The reader authenticates the return and checks its canonical bytes and stop
+> fields against the outstanding tuple. Receipt signals completion of the holder’s fsync. For proof, independently
+> reopen the complete LF-terminated `consume` at the continuing cursor of the registered read-only holder journal.
+> Verify the holder identity and live handle, B, `target` equal to the outstanding `held` proof, and the matching
+> challenge. Check `consumed_ns` against the held interval and `consume_ns` against that verified time. Hash the
+> reopened bytes and compare the digest with `consumption`. Refuse a malformed, oversized, truncated or wrongly
+> bound return with `packet_binding`, including a mismatch with the reopened original. A missing original refuses
+> with `reader_coverage_required`. Expiry refuses with `deadline`. Only a verified return and original permit the
+> reader to park at `pre_release`. After controller release, recheck the exact pending stop, holder liveness,
+> tracer, lease, deadline and loss veto. Only then attempt continuation once. Record the actual attempt with
+> `resume.consumption` equal to the independently computed digest. Peer loss or expiry initiates shutdown and cannot
+> release a stop. Reopen the complete LF-terminated holder line from the registered read-only journal source at the
+> continuing cursor. Verify holder identity, B, `target` equal to the outstanding reader `held` proof, matching
+> challenge and `consumed_ns` within the held interval before expiry. Compare the independently computed line digest
+> with the return and require the registered holder handle to be live. Park the reader at `pre_release`. After
+> controller release, recheck the exact pending stop, holder liveness, tracer, lease, deadline and loss veto. Only
+> then attempt continuation once. Record the actual attempt with `consumption` equal to the independently computed
+> digest. Peer loss or expiry initiates shutdown and cannot release a stop.
+
+> Holder independently verifies the held tuple, prior proof, nonce, live births, B, continuing cursor and deadline,
+> durably consumes it once, and sends the §E consume return on the authenticated ACK connection after fsync
+> succeeds. The reader independently reopens and verifies the holder original before writing its `pre_release`
+> barrier and derives `resume.consumption` from those reopened bytes. durably consumes it once, and sends the
+> consumption reference back on the authenticated ACK connection after fsync succeeds. The reader independently
+> reopens and verifies the holder original before writing its `pre_release` barrier and derives `resume.consumption`
+> from those reopened bytes.
+
+> **Note to the reader and Supervisor/holder rows (addendum 8).** The reader owns the controller barrier at
+> `pre_release`. After fsync and the authenticated reference return, the holder waits on the ACK peer under the
+> registered deadline. It holds no barrier pipe and reads no release byte. Reader loss wakes the holder for
+> teardown. Holder loss vetoes reader continuation.
+
+> Round B-2 shall add focused replay tests in `scripts/b4/tests/test_g4_protocol.py` for resume without an ingested
+> consume (`Reason.COVERAGE`), separate wrong consume target and challenge cases (`Reason.BINDING`), and consume
+> after the held deadline (deadline refusal), asserting that each refusal leaves the stop unadvanced. Keep the
+> checkpoint validator, schemas, existing vectors and existing tests unchanged.
+
 
 ## What acceptance does not change
 
@@ -1736,3 +1880,223 @@ MUST: 0   SHOULD: 0
 
 Decision: ACCEPTED
 anchors_opened=36
+
+# B4 W3 · G4 reader binding · review r1 verdict on addendum 8 (verbatim, trailing spaces removed)
+
+# B4 W3 · G4 reader binding · addendum 8 (round A-9) · cross-family review r1
+
+BR-1: TRUE — protocol.md:134,147,159-165,179-181,300,303,306,309; design:152,201; record:66-71,777; holder.c:3698-3706,3980,4227-4262,4303-4312,4345-4376,6668-6687; reader.c:743-758; impl-c-task:206-207,306,351,439-444; attempt19:7537-7541 — every §1 confirmation is accurate and no frozen input fixes the §H writer/pipe/trigger at this cut for a holder with no barrier pipe.
+
+BR-2: TRUE — protocol.md:201,215; design:41,52,173; record:777; reader.c:743-754 — addendum 1 removed the holder's slots 6/10-13 (record:777) and its inventory grants no barrier pipe (design:52) while the reader holds the barrier (design:41), and S07 forbids passing pipe ends, so the reader-only ownership is forced.
+
+BR-3: FALSE — protocol.md:177-181,201-208,215; design:152 — the fsync reasoning is correct and the ordering signal is necessary (design:152 already mandates the send; no journal-poll is registered), but the holder→reader reference has no registered form: protocol.md:177-179 defines only the reader→holder stop ACK, and the addendum's "compact reference" fixes neither delimiter, size bound nor field list, introducing a message the protocol does not define.
+
+BR-4: TRUE — protocol.md:134,147,160-162,179; design:41,52; prep_types.py:723-735; reader.c:2149,2158-2160 — the listed comparisons match the reducer's target/consumption link, and the reader does hold a read-only holder source (design:41 "scoped read-only observation sources" implemented as `x->peer_dir = run_directory("holder")` + `find_row`/`read_checkpoint`).
+
+BR-5: TRUE — holder.c:4231-4261,6675-6687; design:152; protocol.md:207,209 — polling the ACK peer under the registered deadline, no release-byte read, peer-loss wake, controller-only reader release and tracer-only continuation are all supported, and the "later traffic follows its own registration" phrasing does not conflict with the ACK cut or leaf removal.
+
+BR-6: TRUE — protocol.md:165,181,300,303,306,309; design:201; reader.c:728-734; parent.py:1500-1515 — each loss row names the surviving originals and detector correctly, the `live_holder`/`release_issued` guards plus the driver's release check enforce loss-over-release, and "a readable line cannot date holder death against fsync" is honest (deferring to live integration per protocol.md:134).
+
+BR-7: TRUE — protocol.md:179,215; design:63,152; record:1672-1738 — each amendment is correctly classified (meaning: §H writer/trigger, return transport + independent reopen, peer-only wait; clarified: the send literal and inventories), every original requirement is retained, none conflicts with addenda 1/2/7-r3, and the change-control item names all meaning amendments.
+
+BR-8: TRUE — holder.c:6668-6674,4231-4254,4255-4261,6653-6663,4303-4312,4345-4368; reader.c:728-734,743-766 — every projection row cites an existing J2 primitive that does what the row says, and refusals stay `packet_binding`/`reader_coverage_required`/deadline with no new syscall/channel/tag/reason/`_Static_assert`.
+
+BR-9: TRUE — prep_types.py:280-281,595-597,677,723-737; test_g4_protocol.py:123-147,516-537,638-653 — `:677` refuses resume without consumption, `:723-735` links `resume.consumption` to the retained tip, `_consume` already enforces target/challenge (BINDING) and deadline (DEADLINE), so the proposed vectors use existing reasons and change no validator/schema/vector.
+
+BR-10: TRUE — raw vs reviewed compared token-for-token — the reviewed file is the raw with the twelve over-400 lines re-wrapped (whitespace only), 148 lines ≤400 chars, status block `ADDENDUM_A9_START/END` with `quotes_checked=40`, `files_written=0`, HEAD `2fca4a1e…` unchanged, §7 residual is accurate.
+
+BR-11: TRUE — author `codex gpt-6.2-astra` and reviewer `deepseek/deepseek-v4-pro` are different model families and no addendum text depends on the author model.
+
+MUST: 1   SHOULD: 0
+
+MUST-1 — BR-3, the holder→reader return on `ipc/ack` is an unregistered message. `protocol.md:177-179` defines only the reader→holder stop ACK ("one compact authenticated reader→holder datagram without LF"); the ACK cut (`:207`) and §H (`:215` "ACK … at most 4,096 bytes with their specified delimiters") never register a holder→reader datagram's delimiter, size bound or field list. The addendum's insertion "After successful fsync of its one-use `consume`, the holder returns its `H` as a compact reference on the established `ipc/ack` connection, with the existing per-message credentials and no rights." therefore introduces a message the protocol does not define, and the reader is told to "authenticate the return" against no registered form. Replace that sentence with one that registers the form, e.g.: "After successful fsync of its one-use `consume`, the holder returns its `H` as one compact authenticated holder→reader datagram **without LF**, at most **4,096 bytes**, carrying `schema_version:1` and the consume digest `H`, S07 credentials in both directions, and no rights, on the established `ipc/ack` connection; this is the protocol's first holder→reader `ipc/ack` message and its form is registered here alongside the reader→holder stop ACK (`protocol.md:177–179`)."
+
+Decision: WITHHELD
+
+anchors_opened=49
+
+# B4 W3 · G4 reader binding · addendum 8 (filed verbatim after review r2 ACCEPTED; the reviewed r2 copy `f197f05e061775ea325e6c6e85becbfb082e661c3e2171697389de4565cbc4ee` with the record's Review bullet updated at filing — line 109; filed copy SHA-256 `1290bcdaa9570055a02df93155a22ae42afeef804b0a1a6c8cd978055ef89bde`)
+
+# B4 W3 · G4 reader binding · Addendum 8 (round A-9) · The §H barrier between durable consume and reader resume
+
+## 1. Gap confirmed
+
+1. J2 parks **both** principals at `pre_release`. The holder consumes the ACK, sets `consume_durable_ref`, `consume_ref` and `response_ref`, retains the deadline, disables peer polling at this particular cut, and parks. After the driver releases it, it accounts for the reader’s terminal state. `scripts/b4/d3a/holder.c:3704–3705,6668–6687`.
+2. The holder writes the operands in one LF-terminated frame on `BR_OUT`, calls `await_release`, then reads one byte
+   from `BR_IN`. Slots 10–13 are the two barrier pairs. The general wait detects peer loss as `EPIPE` when peer
+   polling is enabled. The reader already has its own park after its release check and before its final tuple check.
+   `holder.c:3980,4227–4262,4303–4312,4345–4376`; `reader.c:743–758`.
+3. Addendum 1 removes the holder’s dependency on slots 6 and 10–13. It specifies independent root acquisition and holder connect on `ipc/ack`. The holder starts with zero descriptors and its role inventory grants no barrier pipe. The reader inventory includes a barrier and scoped read-only sources. `g4-bind-design-record.md:66–71,777`; `g4-bind-design.md:41,52,61–63,173`.
+4. §H requires a dedicated, capacity-checked pipe and one writer. B06–B08 cover torn, over-cap and positive short writes. S07 requires credentials and rejects unexpected rights in both directions. `scripts/b4/g4/protocol.md:201,207,215,316–318`.
+5. §D requires independently obtained originals. The holder’s `consume` precedes actual continuation. The reader’s `resume` names the marker, `result` names the actual resume, and a survivor writes `loss`. All four specified losses fall between durable consume and resume. `protocol.md:134,147,160–165,179–181,300,303,306,309`.
+6. The design requires the holder to send the consumption reference back, reserves continuation to the tracer, and distinguishes three loss cuts. Round C was given the consume, dropped slots and frame budgets. Attempt 19 correctly identified the missing decision. `g4-bind-design.md:152,201`; `E/b4-w3-g4-impl-c-task.md:206–207,306,351,439–444`; `E/b4-w3-g4-impl-c-attempt19-blocked.log:7537–7541`.
+
+No frozen input fixes the G4 writer, its pipe, and the event that permits its barrier write at this cut once the holder has no barrier pipe, or specifies the holder’s corresponding wait.
+
+## 2. Decisions
+
+1. **The reader owns `pre_release`.** Adopt the requested ruling. The reader is the sole writer on its existing controller barrier pipe. The controller releases that reader park. The holder acquires no pipe, passes no rights and sends no barrier frame on `ipc/ack`. `g4-bind-design.md:41,52,173`; `g4-bind-design-record.md:777`; `protocol.md:201,215`; `reader.c:743–754`.
+2. **Keep the return already required by the design.** After successful fsync, the holder sends the consume digest
+   on the existing authenticated ACK connection. Receipt supplies the ordering signal. A complete line can be
+   readable before the writer’s fsync returns, so seeing it alone cannot establish this cut. The returned digest has
+   no standing as an original or as authority to resume. `g4-bind-design.md:152`; `protocol.md:134,179,201–208`.
+3. **Derive `resume.consumption` solely from the independent reopen.** Resolve the next holder original at the
+   registered source and continuing cursor. Check writer and birth, identical B, exact outstanding `held` digest and
+   challenge, and the registered time bounds. Hash the complete line including LF and compare with the return.
+   Require a live holder and an unexpired minimum deadline. `protocol.md:134,147,160–162,179`;
+   `prep_types.py:723–735`.
+4. **The holder waits as a peer, never as the barrier owner.** After its return send it monitors the ACK peer and
+   registered deadline using J2’s bounded `ppoll` logic. Nobody sends the holder a release byte. Only the controller
+   may release the reader park, and only the reader may continue the TID. Expected later protocol traffic follows
+   its own registration. Peer closure or expiry grants no right. `holder.c:4227–4261,6675–6687`;
+   `g4-bind-design.md:152`.
+5. **Loss wins over release.** Reader death wakes the surviving holder for teardown. Holder death revokes the
+   pending right even with a fully verified consume. On release, the reader rechecks the holder handle, exact
+   stopped tuple, tracer, lease, deadline and loss veto immediately before continuation. A controller byte cannot
+   override a failed check. `reader.c:728–734,743–766`; `parent.py:1500–1515`; `protocol.md:147,179–181`.
+
+## 3. Consume→resume barrier
+
+| Order | Required observation or transition |
+|---|---|
+| 1 | The reader retains one independently observed stopped TID, fsyncs `held` and sends the compact stop ACK. |
+| 2 | The holder verifies the ACK and its registered operands, appends and fsyncs one `consume`, sends the §E consume return and enters the peer wait. |
+| 3 | The reader authenticates the §E consume return, matches it to the outstanding stop, independently reopens and verifies the holder line, compares its time and digest with the return, and checks the live holder. |
+| 4 | The reader writes one `pre_release` frame. Its operands identify the exact reader `held` line and independently reopened holder `consume` line. These resolve to B, challenge, subject, cursor and time bounds. The inventory is the reader’s. |
+| 5 | The controller validates the complete frame and its writer before issuing the existing release byte to the reader. After its final checks, the tracer attempts continuation once and records actual return and errno in `resume`, with `target = H(held)` and `consumption = H(reopened consume)`. |
+| 6 | Following successful continuation, `result` names the actual `resume` and records the observed native scalar return. Terminal inspection and raw reap retain their existing ownership. |
+
+On the admitted path the workload TID stays stopped from `held` through the controller release until actual tracer continuation. A frame proves arrival at the park. It proves neither continuation nor a native return. `protocol.md:147,160–165,215`; `g4-bind-design.md:181`; `parent.py:312–317,919–923,1500–1515`.
+
+| Cut | Originals and surviving evidence before resume |
+|---|---|
+| L02 · reader death | The reader’s durable `held` prefix and the holder’s fsynced `consume` survive. The holder detects ACK-peer loss, accounts for the registered reader handle and closes gates. The controller retains a reader frame only if actually received and accounts for any remaining ACK leaf. |
+| L05 · holder death | The reader retains `held`, reopens the holder’s committed `consume`, and observes death through the registered holder handle. It revokes the pending right. Preserve whether the post-fsync return and barrier were actually observed. A readable line alone cannot qualify the timing of the death against fsync. |
+| L08 · actual lease break | The reader and holder retain their respective `held` and `consume` originals. The surviving detector records the actual lease event and disarms siblings. Preserve the reader’s reopen and controller frame to the extent each completed. |
+| L11 · tracer loss | The same two originals survive. Record the observed tracer change, last covered stop and unknown suffix. A parked frame cannot establish continued tracer ownership or the TID’s state after loss. |
+
+At each cut the right is spent. There is no authorized `resume` or `result` for that stop. Compare actual
+continuation, return and shutdown evidence. The surviving writer records the last complete tip, affected source
+cursor, unknown boundary, detection time, pending `held`, loss count and reason. Preserve observed terminal evidence
+or its absence. `protocol.md:165,181,209,300,303,306,309`; `g4-bind-design.md:201`.
+
+## 4. Insertions
+
+`scripts/b4/g4/protocol.md`, after `:215`. Extend “A barrier frame is at most **16,384 bytes including LF**, with a single writer on a dedicated capacity-checked pipe and one write.” Meaning amendment assigning this cut to one principal and defining its trigger.
+
+> **Durable-consume barrier (addendum 8).** At the durable-consume → reader-resume cut the reader is the sole
+> `pre_release` writer on its existing dedicated controller pipe. After the authenticated post-fsync return and
+> independent consume check, write one frame identifying the outstanding `held` and reopened `consume` originals,
+> with the reader’s inventory, while the workload TID is still stopped.
+> The controller admits only a complete frame and releases only the reader. Apply the existing capacity, size, one-write, cutoff and partial-frame rules. The holder acquires no barrier pipe. `ipc/ack` carries neither a barrier frame nor descriptor rights.
+
+`scripts/b4/g4/protocol.md`, after `:179`. Extend “Holder fsyncs its one-use marker before any tracer continuation.” This anchor places the ordering signal with ACK verification and immediately before loss handling. Meaning amendment fixing the return transport, independent reopen and release conditions.
+
+> **Consume → resume (addendum 8).** After successful fsync of its one-use `consume`, the holder sends the **consume return**, the first registered holder→reader message on `ipc/ack`. Send one compact authenticated UTF-8 JSON datagram **without LF**, at most **4,096 bytes**, on the established connection. Apply S06–S08 as specified at the ACK cut. Pass no rights.
+> The exact key order is `schema_version,campaign,pm,pd,index,boot,subject_pid,subject_start,tid,stimulus_nonce,seq,proof,consume_ns,consumption`.
+> Types in this order are `1, ID, H, null, X, BOOT, PID, U+, PID, H, U+, H, U+, H`. All fields through `proof` equal their namesakes in the outstanding stop ACK. Thus `seq` is the held sequence and `proof` is `H(held)`. `consume_ns` equals the holder line’s `consumed_ns`. `consumption` is `H(consume)`. Both digests cover the complete named line including LF.
+> The reader authenticates the return and checks its canonical bytes and stop fields against the outstanding tuple. Receipt signals completion of the holder’s fsync. For proof, independently reopen the complete LF-terminated `consume` at the continuing cursor of the registered read-only holder journal.
+> Verify the holder identity and live handle, B, `target` equal to the outstanding `held` proof, and the matching challenge. Check `consumed_ns` against the held interval and `consume_ns` against that verified time. Hash the reopened bytes and compare the digest with `consumption`.
+> Refuse a malformed, oversized, truncated or wrongly bound return with `packet_binding`, including a mismatch with the reopened original. A missing original refuses with `reader_coverage_required`. Expiry refuses with `deadline`. Only a verified return and original permit the reader to park at `pre_release`.
+> After controller release, recheck the exact pending stop, holder liveness, tracer, lease, deadline and loss veto. Only then attempt continuation once. Record the actual attempt with `resume.consumption` equal to the independently computed digest. Peer loss or expiry initiates shutdown and cannot release a stop.
+> Reopen the complete LF-terminated holder line from the registered read-only journal source at the continuing cursor. Verify holder identity, B, `target` equal to the outstanding reader `held` proof, matching challenge and `consumed_ns` within the held interval before expiry. Compare the independently computed line digest with the return and require the registered holder handle to be live.
+> Park the reader at `pre_release`. After controller release, recheck the exact pending stop, holder liveness, tracer, lease, deadline and loss veto. Only then attempt continuation once. Record the actual attempt with `consumption` equal to the independently computed digest. Peer loss or expiry initiates shutdown and cannot release a stop.
+
+`docs/acceptance/b4/w3/g4-bind-design.md:152`. Replace only “Holder independently verifies the held tuple, prior
+proof, nonce, live births, B, continuing cursor and deadline, durably consumes it once, and sends the consumption
+reference back.” The send remains literal. Its evidentiary role is clarified. The newly mandatory return path and
+independent reopen are part of the consume→resume meaning amendment.
+
+> Holder independently verifies the held tuple, prior proof, nonce, live births, B, continuing cursor and deadline,
+> durably consumes it once, and sends the §E consume return on the authenticated ACK connection after fsync
+> succeeds. The reader independently reopens and verifies the holder original before writing its `pre_release`
+> barrier and derives `resume.consumption` from those reopened bytes.
+> durably consumes it once, and sends the consumption reference back on the authenticated ACK connection after fsync
+> succeeds. The reader independently reopens and verifies the holder original before writing its `pre_release`
+> barrier and derives `resume.consumption` from those reopened bytes.
+
+`docs/acceptance/b4/w3/g4-bind-design.md`, after `:63`. The existing note ends “The reader forms B and genesis only after the exec stop; setup/exec failure exits with no B and no genesis.” Append a separate role note. The descriptor inventory is a clarification. The peer-only wait is a meaning amendment replacing J2’s holder release.
+
+> **Note to the reader and Supervisor/holder rows (addendum 8).** The reader owns the controller barrier at `pre_release`. After fsync and the authenticated reference return, the holder waits on the ACK peer under the registered deadline. It holds no barrier pipe and reads no release byte. Reader loss wakes the holder for teardown. Holder loss vetoes reader continuation.
+
+`docs/acceptance/b4/w3/g4-bind-design-record.md`, new section after Addendum 7 and its revisions. Filing precedent at `:369–388,1672–1689`.
+
+> ## Addendum 8 · Reader barrier after durable consume (round A-9)
+>
+> - Cause. Round C attempt 19 stopped before its first edit because the zero-descriptor holder has no authorized barrier pipe at the durable-consume cut.
+> - Authoring. Read-only design round A-9 at `2fca4a1e2a1f29ef0ee86d03e2e48fe35775e1c3`. The parent files the addendum after review.
+> - Review. Cross-family review r1 (`deepseek-v4-pro`) WITHHELD — MUST 1: the holder→reader return had no registered form. Revision r2 registered the consume return; review r2 ACCEPTED — MUST 0, SHOULD 0. Filed below.
+> - Decision. The holder sends its existing consumption reference after fsync and waits on the ACK peer. The reader independently verifies the original, owns the controller barrier and alone attempts continuation after release and final checks.
+> - Change control. The §H writer, trigger and operands, the consume→resume return transport and independent-reopen requirement at protocol §E and design §152, and the holder’s peer-only wait are meaning amendments.
+> Registering the holder→reader consume return in §E under the §H ACK budget is also a meaning amendment. It fixes the delimiter, size bound, ordered fields, types and refusal checks. The existing reference send and descriptor inventories are clarified. An owner veto stops Round C and reopens the decision.
+
+## 5. Round C consequence
+
+| Role and step | Existing primitive or original | Required projection |
+|---|---|---|
+| Holder · durable consume | J2 `consume_ack` and durable/response references, `holder.c:6668–6674` | Verify the registered ACK, fsync once, then send the consume reference with credentials on the connected ACK fd. An unsuccessful fsync cannot trigger the reader park. |
+| Holder · wait | J2 deadline calculation and `ppoll`, `holder.c:4231–4254` | Project the ACK peer and remaining deadline. Omit `BR_IN`, `BR_OUT`, the holder frame write and the holder release read. Recompute remaining time after interruption. |
+| Holder · loss wake | J2 peer event and detection clock, `holder.c:4255–4261` | Observe peer loss, preserve detection and terminal evidence under G4 wait ownership, close gates and tear down. Deadline expiry also vetoes continuation. |
+| Reader · reopen and verify | J2 registered source lookup and `resolve_original`, `holder.c:6653–6663`, applied to the holder journal | After the return, resolve the expected complete original and perform §2’s comparisons. Missing original → `reader_coverage_required`. Wrong binding, target, challenge or digest → `packet_binding`. Apply the existing deadline refusal on expiry. |
+| Reader · barrier | J2 release check and reader park, `reader.c:743–752`; one-write encoder, `holder.c:4303–4312,4345–4368` | Project the two proof operands and reader fd inventory. Bound the actual encoder including LF before admission. A short write or incomplete frame leaves the stop unreleased. |
+| Reader · resume | J2 pending-stop guard and final tuple, `reader.c:728–734,753–766`; `protocol.md:147,162–164` | Consume the controller release, recheck at the call boundary, attempt once, record actual return/errno, then account separately for result and exit. |
+
+Round C projects existing descriptors, syscalls and encoder maxima per `E/b4-w3-g4-impl-c-task.md:306,351,439–444`. No new syscall, channel, tag, reason or `_Static_assert` is required. The addendum 7 initial-stop and exec-stop rules remain in force. `g4-bind-design-record.md:1674–1689`.
+
+## 6. Round B-2 scope
+
+Yes. `prep_types.py:677` refuses resume without prior consumption. `:723–731` validates the consume against the
+pending original and retains its ingested tip. `:734` checks consumption and one-use state. **Line 735** compares
+the resume’s two digests with the pending held bytes and retained consume tip. This establishes the link in replay.
+Actual fsync, reopen and liveness remain live obligations. `protocol.md:134`.
+
+> Round B-2 shall add focused replay tests in `scripts/b4/tests/test_g4_protocol.py` for resume without an ingested
+> consume (`Reason.COVERAGE`), separate wrong consume target and challenge cases (`Reason.BINDING`), and consume
+> after the held deadline (deadline refusal), asserting that each refusal leaves the stop unadvanced. Keep the
+> checkpoint validator, schemas, existing vectors and existing tests unchanged.
+
+The positive replay already uses `consumption=h(consume)`. The loss tests cover latching and surviving-writer evidence. Exercise the absent-original case from the pre-consume state, and each malformed consume from a valid held state. `prep_types.py:280–281,677,726–735`; `test_g4_protocol.py:123–147,516–537,638–653`.
+
+## 7. Residual
+
+No G4 image has been executed. The actual consume/resume race is first observed in a later qualified round. Review
+and filing remain pending. Replay cannot establish successful holder fsync, authenticated return ordering,
+independent source access, pipe capacity, peer wake, or liveness at the actual continuation. Loss evidence extends
+only through its observed cursor. `protocol.md:134,181,215`; `g4-bind-design.md:201,236,297`.
+
+## 8. Owner sentence
+
+Approval freezes the holder’s post-fsync reference return and peer wait, the reader’s independent consume proof and sole `pre_release` barrier, and the tracer’s final release checks, preserving Addenda 1 and 7, existing descriptor grants, journal schemas, refusal vocabulary, syscalls and channels.
+
+```text
+ADDENDUM_A9_START
+HEAD=2fca4a1e2a1f29ef0ee86d03e2e48fe35775e1c3
+quotes_checked=40
+files_written=0
+ADDENDUM_A9_END
+```
+
+# B4 W3 · G4 reader binding · review r2 verdict on addendum 8 (verbatim, trailing spaces removed)
+
+# B4 W3 · G4 reader binding · addendum 8 (round A-9) · cross-family review r2
+
+RR-1: TRUE — r2.md, r2.diff, r2.log:1184-1201,1205-1229, r2-pre-hashes.txt, r2-reviewed-input.txt — the r2 file equals the r1 file (SHA-256 `19fcefdf…`) with exactly the author's six replacement groups applied as the four diff hunks (E insertion +6, §3 rows 2–3 ±0, design-:152 +3, record CC +1 → 148+10=158 lines), grep finds no line >400 chars and no trailing whitespace, and the log's AUTHOR_STATUS shows `files_written=0`, `quotes_checked=27`, HEAD `2fca4a1e…`.
+
+RR-2: TRUE — protocol.md:20,22,161–162,177–179,200–202,207,215; prep_types.py:473–478 — the return is one UTF-8 JSON datagram without LF ≤4,096 bytes under §H:215, its 14 keys/types mirror the stop ACK's namesakes (subject_pid PID, subject_start U+, tid PID, stimulus_nonce H, seq U+, proof H with `proof=_sha(held_raw)`), `consume_ns` copies `consume.consumed_ns`, `consumption=H(consume)` over the LF-terminated line, S06–S08 apply at the ACK cut, no rights, and no binding field is missing or mistyped.
+
+RR-3: TRUE — prep_types.py:12–18,677,723–737 — the three refusals reuse the existing Reason vocabulary (`BINDING`=`packet_binding` for malformed/oversized/truncated/wrongly-bound, `COVERAGE`=`reader_coverage_required` for a missing original per :677, `DEADLINE`=`deadline` for expiry) with no new reason, tag, channel or syscall.
+
+RR-4: TRUE — r2.md §3 rows 2–3, §4 role note, record Authoring/Review/Decision/Change-control bullets; design.md:152,61–63 — rows 2–3 and design:152 now name the §E consume return, the Decision bullet ("sends its existing consumption reference after fsync") stays true because Change control records the form registration as a separate meaning amendment while the send literal is clarified, the Review bullet needs only the parent's filing-time update, and the role note's/§8's "reference return" wording now denotes the registered return without contradicting it.
+
+RR-5: TRUE — holder.c:3141–3144,2431–2454,6668–6669,4303–4312,4345–4368; reader.c:1387 — the holder emits `consumed`, publishes a receipt and transmits on the ACK connection through the bounded 4,096-byte `send_bound` after `consume_ack`, the reader sends the ACK at :1387, and the §5 projection rows use these primitives plus the one named encoder, implying no new `_Static_assert`, encoder or channel.
+
+RR-6: TRUE — protocol.md:177–179,215; r2.md §4 — every datagram/frame the addendum requires is either pre-existing (stop ACK, §H `pre_release` barrier) or registered by this addendum (the §E consume return key order/types/size/delimiter/refusals; the §H durable-consume barrier note), closing r1 MUST-1.
+
+RR-7: TRUE — r2.md record Change control; design.md:152; protocol.md:215 — the four meaning amendments (§H writer/trigger/operands, return transport + independent reopen, registration of the form, holder peer-only wait) are each real, and the two clarifications (existing reference send, descriptor inventories) are not amendments.
+
+RR-8: TRUE — r2.md §7–8; r2.log AUTHOR_STATUS — §7 residual holds (no image executed; the return's actual ordering against fsync is deferred to a later qualified round), author `codex gpt-6.2-astra` and reviewer `deepseek/deepseek-v4-pro` are different model families, and the text does not depend on the author model.
+
+MUST: 0   SHOULD: 0
+
+Decision: ACCEPTED
+anchors_opened=40
