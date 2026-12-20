@@ -494,7 +494,7 @@ Addendum 2 proposes one reader-only syscall departure for S12/S13. Owner approva
   section. No other accepted sentence changed. In the verbatim copy filed below the record's Review bullet is
   updated at filing to the actual outcome (one line); every other line is the reviewed r2 text.
 
-> Consume→resume order (§3 of the filed addendum):
+> Consume→resume order (§3 of the filed addendum; columns: Order | Required observation or transition):
 
 > |---|---|
 > | 1 | The reader retains one independently observed stopped TID, fsyncs `held` and sends the compact stop ACK. |
@@ -504,7 +504,7 @@ Addendum 2 proposes one reader-only syscall departure for S12/S13. Owner approva
 > | 5 | The controller validates the complete frame and its writer before issuing the existing release byte to the reader. After its final checks, the tracer attempts continuation once and records actual return and errno in `resume`, with `target = H(held)` and `consumption = H(reopened consume)`. |
 > | 6 | Following successful continuation, `result` names the actual `resume` and records the observed native scalar return. Terminal inspection and raw reap retain their existing ownership. |
 
-> Loss cuts and surviving evidence (§3):
+> Loss cuts and surviving evidence (§3; columns: Cut | Originals and surviving evidence before resume):
 
 > |---|---|
 > | L02 · reader death | The reader’s durable `held` prefix and the holder’s fsynced `consume` survive. The holder detects ACK-peer loss, accounts for the registered reader handle and closes gates. The controller retains a reader frame only if actually received and accounts for any remaining ACK leaf. |
