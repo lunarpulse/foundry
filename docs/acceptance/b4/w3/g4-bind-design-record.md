@@ -644,6 +644,18 @@ Addendum 2 proposes one reader-only syscall departure for S12/S13. Owner approva
 > Require `reader_coverage_required`, the checkpointed phase and preservation of the used nonce
 > and observed prefix. Keep the scoped input separate from `ctx["receipt"]` and leave the
 > checkpoint validator unchanged.
+> Before release, Round D shall independently register each held stop’s subject/TID, edge, phase,
+> syscall, `fd_slot`, `fd_identity` and `metadata`, including their null values. The reader shall
+> select its sample from that registration and compare its own wait/event, pinned-task and
+> applicable operand observations while the stop is pending. A mismatch, missing required
+> observation or failed close shall refuse the stop and withhold its ACK and release. On
+> agreement, append the exact registered operands, fsync `held` and follow the existing
+> consume-and-resume sequence.
+>
+> Add one positive canonical `held` vector for `tree.birth`, phase `birth`, with `syscall`,
+> `fd_identity`, `fd_slot` and `metadata` all null. Decode and re-encode it byte for byte,
+> including LF, and use the existing `check_ack` with a matching compact ACK and independently
+> supplied expected held row. Preserve the checkpoint validator.
 
 ## Addendum 9 · L02 reader death after durable consume (round A-10)
 
@@ -774,6 +786,18 @@ Both recovery replacements amend meaning. The first defines when the seal itself
 **Decision.** At a native held stop the reader completes its `observe_held` procfs sample before appending `held`. At a product-state cut the independently authorized Round D scoped source obtains and closes the existing-only SQLite read. The coordinator verifies its registered original before releasing the next writer. Missing scoped coverage blocks the dependent product-state predicate.
 
 **Change control.** This clarifies design §6 and preserves addendum 8’s stop ordering, the native projection and the checkpoint validator. Owner veto stops Round C and reopens transaction ownership.
+
+## Addendum 16 · Procfs observations at a registered held stop (round A-17)
+
+**Cause.** Round C attempt 27 stopped before its first edit because addendum 15’s full `observe_held` sample takes a numbered slot, while §E admits a descriptor-free `tree.birth` held row. `b4-w3-g4-impl-c-attempt27-blocked.log:7057–7061`.
+
+**Authoring.** Read-only design against chain 72, `bce8d35286d6bc22e1583307651d60de6275a8ca`.
+
+**Review.** Cross-family review pending at authoring. The parent records its disposition at filing.
+
+**Decision.** The reader checks the wait/event and pinned task at every held stop. The independently registered phase selects the syscall read, and the independently registered slot selects the descriptor read. All applicable reads and closes precede the `held` append, fsync and ACK. The full J2 `observe_held` form applies at the registered close-entry cut.
+
+**Change control.** This clarifies addendum 15’s first decision sentence and design §6. It preserves §E null semantics, addendum 8’s stop ordering, the checkpoint validator and product-state observation ownership. Owner veto stops Round C and reopens held-sample selection.
 
 ## What acceptance does not change
 
@@ -3522,3 +3546,157 @@ ADDENDUM_A16_END
 # B4 W3 · G4 reader binding · addendum 15 filing note (parent)
 
 Addendum 15 (round A-16) was filed at chain 71 after cross-family review r1 ACCEPTED (BR-1–BR-10 TRUE, MUST 0, SHOULD 1, anchors_opened=52) by `deepseek/deepseek-v4-pro` (omp read,grep,glob, thinking high), 2026-12-20T15:29:52Z–15:41:28Z (`E/b4-w3-g4-bind-addendum-15-review-r1.log`, SHA-256 `19b69585cc020bba58f4797b74a5171852d5ed85183a69e4833316c395ae3077`), on the applied text `E/b4-w3-g4-bind-addendum-15.md` (115 lines, SHA-256 `c631793071cb555c535a89e456b595d85419d12efc7b82b084f01aa773d4b88c`). That text differs from the author's final message (`E/b4-w3-g4-bind-addendum-15-raw.md`, 109 lines, SHA-256 `50943a98c2fe84b28f7cba23247882bec29eff56452eab94e3c587c7d66474f3`, authored read-only by `codex gpt-6.2-astra`, attempt 6, 59,786 tokens, quotes_checked=78, files_written=0, `E/b4-w3-g4-bind-addendum-15.log`) only as `E/b4-w3-g4-bind-addendum-15.diff` (44 lines, 8 hunks, SHA-256 `c40e27fd221db9f867746374a5ed41c47bafc45458f0ba412d2b622820c6bd99`) records: nine prose lines over the 400-character limit (401–438 characters; raw lines `27,33,38,67,71,72,75,87,93`) were folded at whitespace into seventeen lines with every token unchanged; the two options-table rows over 400 characters (raw `:19`, 402; `:20`, 412) are the author's and are exempt. Token check: the only tokens added are the two “> ” blockquote continuation markers of folded block-quoted lines. Attempts 1–5 of the authoring task stopped under the first-contradiction rule on parent-reading citation errors corrected in the task (`E/b4-w3-g4-bind-addendum-15-task.md:36–69`); they authored nothing. SHOULD-1 disposition: the reviewer could not open `protocol.md:404–406` (outside its authorized ranges); the parent opened them — the Round C/D/E bullets of §J, `:406` ending “Native or timed qualification requires its own later authorization.” — and confirms the §9 sentence they support; no text change. The parent applied the reviewed text: the record section was inserted after the addendum 14 section (after `:746` at HEAD `acc7a64a`) with the “> ” insertion markers removed, verbatim, its “review pending” line included, this note being the disposition it announces; the Round D paragraph and the Round B-2 paragraph were appended to the addendum 13 quotation after `:627` (19 lines, 98-column wrap of the addendum's §5 blockquote, tokens unchanged, one “>” separator line, before the blank `:628`); `g4-bind-design.md` gains the two clarification paragraphs after its `:164` and `:176` (filed paragraphs preserved, one blank line between each, 354 → 358 lines); `protocol.md` gains the clarification note after its `:143` as one paragraph (408 → 410 lines; it names `:139` and `:147` and changes neither). The Round C task edit (the PROJECTIONS/DELTA statement) is applied at chain 72 with the task re-pin. Line numbers at HEAD `acc7a64a` are cited as such; after this filing every record line from `:628` shifts by 19 and from `:747` by 31; every design line from `:165` shifts by 2 and from `:177` by 4; every protocol line from `:144` shifts by 2; the copies filed below shift accordingly.
+
+# B4 W3 · G4 reader binding · review r1 verdict on addendum 16 (verbatim, trailing spaces removed)
+
+# Addendum 16 (round A-17) cross-family review r1
+
+BR-1: TRUE — `-16.md`/`-16-raw.md`/`-16.diff`, `-16.log:1296–1410,1411–1523`, blocked log `:7057–7074` — the reviewed file equals the log's two identical copies except the four whitespace-only folds (diff hunks `9c9,10`, `11c12,13`, `28c30,31`, `86c89,90`); 117 lines ≤180, no tab/trailing-whitespace (grep clean), folded prose ≤400 chars, exempt table rows `:21,22,38`; status block shows `quotes_checked=60`, `files_written=0`, HEAD `bce8d352…`; §1 quotation matches blocked log 7057–7061 and 7063–7074 verbatim.
+
+BR-2: TRUE — `protocol.md:157,162,188`, `design.md:162`, `prep_types.py:238–253,259–261,278–279,301–303,314–318`, `reader.c:948–949,583–593`, `holder.c:242,657–661,671–680,839–850,2996`, `reader.c:997` — STOP makes syscall null outside entry/exit, held permits null `fd_slot`+`metadata` (`:162`), `_stop_check`/`_record` admit the four-null birth row, `reader.c:948` takes `l->slot` from the observed open return and `:949` reads via `read_live_slot`, `observe_held` has exactly two call sites (`reader.c:997 l->slot`, `holder.c:2996 reg->slot.number`; grep confirms), `slot_in_dirs` renders `(unsigned)0` as `"0"`; no authorized input requires a slot/syscall operand at a registered null-operand stop.
+
+BR-3: TRUE — §2 table, decisions 1–4, §5 insertions — (i) breaches `design.md:41,311` (fd-zero assumption) and attributes an unregistered fd/syscall pair; (ii) loses the held tuple/challenge/consume target required by `protocol.md:138,149,157,161–163`; (iii) names no pre-exec descriptor, contradicting the null-operand purpose of `:157,162,188`; (iv) reuses only existing primitives and the §E row, checkpoint vectors and validator are unchanged (held schema at `:162` "needs no edit").
+
+BR-4: TRUE — §4 table, `protocol.md:157,162,188`, `holder.c:594,657,839`, `reader.c:583,997`, `design.md:71` — birth = wait/event + `sample_task`, four nulls, no `proc_pair`/descriptor dirs; exec slot 6 = `read_live_slot` pattern (`slot_in_dirs(...,6,false,...)`), `proc_pair` skipped, slot is part of the actual-exec fd inventory (`:71`); close-entry = full `observe_held` against registered `__NR_close`/arg0; holder's operand rule follows from `reg->slot.number` at `:2996` with no J2 edit; "missing observation cannot turn a registered value into null" is consistent with `:149`/`:162`.
+
+BR-5: TRUE — decision 3, `protocol.md:149,162–163`, `design.md:164`, `addendum-15.md:24–30` — append/fsync held → ACK, holder verify/fsync consume, reader reopens holder original → `pre_release` → resume, result and exit distinct; matches addendum 15 decision 1 exactly.
+
+BR-6: TRUE — `record:774–776`, `design.md:166`, `prep_types.py:301–320`, §10 — addendum 15's first sentence was written for the descriptor-bearing cut (`:166` cites `holder.c:839–850`, `reader.c:995–1008`) and the reducer already admits the null row, so scoping is a clarification not a wire amendment; §10 is one sentence covering exactly the frozen selector boundary and what is preserved.
+
+BR-7: TRUE — `record:766–778`, `design.md:162–166`, `protocol.md:162,188`, `record:628–647`, `task:311–315,478–483` — record section anchors after `:776` before blank `:777`/heading `:778`; design annotation after `:166`; protocol note after `:188` with the `:162`-needs-no-edit claim correct (nullable fields already present); Round D (`:628–640`) and Round B-2 (`:642–646`) append before blank `:647` without contradicting addendum 15's filed paragraphs; PROJECTIONS/DELTA scopes task `:478–483` and the `:311–315` observe_held ruling correctly.
+
+BR-8: TRUE — `test_g4_protocol.py:123–145,252–263,451–511,598–611`, `prep_types.py:463–478` — existing accepted held vector/golden bytes use `cli.before`, phase `entry`, syscall 3, null descriptor fields; `check_ack` reconstructs the ACK from STOP fields and its final `held_raw == encode("held", expected)` already binds `fd_slot`/`metadata`, so no change; the added positive vector coexists with all existing cases.
+
+BR-9: TRUE — §9, §10, status block, `-16.log:1–2` — no G4 image executed and attempt 27 built nothing; §10 is one owner sentence; author `codex gpt-6.2-astra` vs reviewer `deepseek/deepseek-v4-pro` are different families; nothing hinges on the author model.
+
+BR-10: TRUE — §5 insertions (record section, design annotation, protocol note, Round D and B-2 paragraphs, PROJECTIONS/DELTA statement) are complete and unambiguous; none contradicts addendum 8 (`record:423–646`), addendum 3 (exit row), addendum 13/14 (`:594–627`) or addendum 15 (`:766–776,3404–3520`).
+
+MUST: 0   SHOULD: 0
+
+Decision: ACCEPTED
+
+anchors_opened=52
+
+# B4 W3 · G4 reader binding · Addendum 16 (round A-17) · Procfs observations at a registered held stop · as filed (E/b4-w3-g4-bind-addendum-16.md)
+
+# B4 W3 · G4 reader binding · Addendum 16 (round A-17) · Procfs observations at a registered held stop
+
+## 1. Gap confirmed
+
+**No authorized clause independently requires a non-null `fd_slot`, a syscall operand or a subject `fd`-directory read where those operands are registered null, and `prep_types.py:301–318` admits the four-null `tree.birth` held row with otherwise valid fields.** The ambiguity comes from applying addendum 15’s full `CLOSE_ENTRY` sample to every stop.
+
+1. **Wire.** `STOP` contains `edge,phase,syscall,fd_identity`. Phase `birth` requires `syscall:null`. The identity may be null, and `held` permits `fd_slot` and `metadata` to be null together. `tree.birth` is an applicable edge. `protocol.md:157,162,188`, `g4-bind-design.md:162`.
+2. **Reducer.** The decoders admit null identity, metadata, syscall and slot. `_stop_check` ties syscall presence to entry/exit. `_record` pairs slot and metadata and checks `dev,ino` when metadata is present. The four-null example uses an otherwise admissible action and step. `prep_types.py:238–262,276–279,297–320`.
+3. **Prior decision.** Addendum 15 states the sample generically, but its cited reader call is inside `CLOSE_ENTRY`. One correction to the parent reading matters for registration ownership. The subject opens the descriptor. The reader learns `l->slot` from the observed open return and opens the procfs directories to inspect that slot. `b4-w3-g4-bind-addendum-15.md:55–57`,
+   `reader.c:583–593,944–950,995–1008`.
+4. **J2 primitive.** On success `observe_held` calls `sample_task`, then `proc_pair`, opens `fd` and `fdinfo`, calls `slot_in_dirs` on the supplied number and checks both closes. Its two callers supply `l->slot` and, independently, `reg->slot.number`. Passing 0 selects the decimal name `0`. `holder.c:242,657–661,671–680,839–850,2996`, `reader.c:997`, `g4-bind-design-record.md:3412–3413`.
+5. **Birth evidence.** The initial wait has a pinned handle and `initial_task`. `pre_task` and `post_task` belong to distinct exec observations, with an inventory at actual exec. `stop_json` serializes observed stop evidence. “Task-only” describes the descriptor-free birth **procfs sample**, not the whole birth proof. `reader.c:1043,1170,1221,1263–1265`, `g4-bind-design.md:32,71`,
+   `protocol.md:138`.
+6. **Order.** The reader samples and closes before appending and fsyncing `held`, then sends the ACK. Release requires the registration, the exact held tuple, one pending stop and durable consumption. No later observation can supply the missing original at release. `g4-bind-design.md:164,166`, `protocol.md:149,161–163`.
+
+## 2. Options evaluated
+
+| Option | J2 or Round D primitive reused | Clause satisfied or breached | New surface | Verdict |
+|---|---|---|---|---|
+| (i) Pass 0 to `observe_held` at birth | Full J2 close-entry sample | Inspects the subject’s fd 0 outside the registered `fd_slot:null` cut. Attributes an unrelated descriptor and syscall pair to birth, or refuses a valid stop. `g4-bind-design.md:41,311`, `protocol.md:157,162` | Implicit fd-zero selection | Reject |
+| (ii) Put birth in genesis or a later row | Genesis at `prep.arm` or a later reader append | Loses the independently held `tree.birth` tuple, its challenge and the target for consumption before resume. Genesis cannot stand for either required birth half. `protocol.md:138,149,157,161–163`, `g4-bind-design.md:71,164` | Replacement release proof | Reject. The addendum 8/9 sequence cannot operate at birth. |
+| (iii) Register a mandatory slot at birth | Round D per-stop registration and J2 slot lookup | Would require naming a particular pre-exec child descriptor, its identity and metadata. No such descriptor is designated. Null operands represent cuts with no applicable syscall or selected slot, including birth. `protocol.md:157,162,188` | New descriptor obligation in §E | Reject as a meaning amendment |
+| (iv) Select observations from registration | Wait/event evidence, `sample_task`, conditional `proc_pair` and registered-slot lookup | Preserves the exact stopped tuple, closes and durable release order. `protocol.md:149,157,162,188`, `g4-bind-design.md:164,166` | Existing native primitives and fields | Adopt as a clarification |
+
+## 3. Decisions
+
+1. **Registration fixes the sample.** Check the observed wait/event and pinned task at every held stop. Read syscall number and argument zero for entry/exit. Inspect a numbered slot only for a registered `fd_slot` with matching identity and metadata. Failure to obtain a required observation or close refuses the stop. `protocol.md:149,157,162,188`, `holder.c:594–630,634–661,839–850`.
+2. **Keep `observe_held` at the fcntl close-entry cut.** The reader checks the syscall number, argument zero, slot, TID and timing. The holder independently samples its registered slot. The holder applies the same operand rule to its independent check and retains its live-birth, original, cursor and deadline checks. `reader.c:995–1008`, `holder.c:2988–3002`, `g4-bind-design.md:164`.
+3. **Keep the release boundary.** Append and fsync `held` before ACK. The holder verifies and fsyncs `consume`. The reader verifies the authenticated return against the reopened holder original, writes `pre_release` and rechecks before tracer resume. Resume, subsequent result and exit remain distinct. `protocol.md:149,162–163`, `g4-bind-design.md:164`, `b4-w3-g4-bind-addendum-15.md:24–30`.
+4. **Classify as clarification.** The registered row already expresses operand absence. This scopes the first sentence of addendum 15 to the inputs its cited J2 primitive accepts. The wire, checkpoint validator, stop ordering and Round D ownership of the product-state SQLite read retain their accepted meanings. `g4-bind-design-record.md:774–776`, `prep_types.py:301–320`,
+   `b4-w3-g4-impl-c-task.md:311–325`.
+
+## 4. Tuple-selected sample
+
+| Registered stop | Required independent observations | Close before `held` |
+|---|---|---|
+| `tree.birth`, phase `birth`, four null operands | Check wait/event, birth identity and pinned handle. Call `sample_task`. Emit null `syscall`, `fd_identity`, `fd_slot` and `metadata`. Skip `proc_pair` and both subject descriptor directories. | Complete and close the task procfs reads. Retain the pinned live handle. |
+| `tree.exec`, phase `birth`, syscall null, slot 6 with identity and metadata | Check the exec event and `sample_task`. Use the `read_live_slot` pattern on subject slot 6, including `slot_in_dirs(...,6,false,...)`. Verify the registered identity and metadata. Skip `proc_pair`. The selected slot is one part of the actual-exec inventory. | Close the task reads and both `fdinfo` and `fd` directories. |
+| fcntl close-entry, phase `entry`, registered `close` and slot | Check the syscall-entry stop. Use `observe_held` in full. Compare `__NR_close` and argument zero with the registered syscall and slot, and compare the independently observed descriptor with the registration. | Check the task and syscall read closes and both directory closes inside the sample. |
+
+The short procfs leaf reads check `close` before returning. `slot_in_dirs` supplies target stat and selected fdinfo fields. The reader must verify every required registered field through its authorized sources before emitting it. A missing observation cannot turn a registered value into null. `holder.c:439–465,671–691,839–850`, `reader.c:583–593`, `protocol.md:162,188`.
+
+**Binding Round D paragraph — clarification.** File with the Round D per-stop registration and release instructions.
+
+> Before release, Round D shall independently register each held stop’s subject/TID, edge, phase, syscall, `fd_slot`, `fd_identity` and `metadata`, including their null values. The reader shall select its sample from that registration and compare its own wait/event, pinned-task and applicable operand observations while the stop is pending.
+> A mismatch, missing required observation or failed close shall refuse the stop and withhold its ACK and release. On agreement, append the exact registered operands, fsync `held` and follow the existing consume-and-resume sequence.
+
+## 5. Insertions
+
+**`g4-bind-design-record.md` after `:776`, before blank `:777` and the heading at `:778` — clarification**
+
+> ## Addendum 16 · Procfs observations at a registered held stop (round A-17)
+>
+> **Cause.** Round C attempt 27 stopped before its first edit because addendum 15’s full `observe_held` sample takes a numbered slot, while §E admits a descriptor-free `tree.birth` held row. `b4-w3-g4-impl-c-attempt27-blocked.log:7057–7061`.
+>
+> **Authoring.** Read-only design against chain 72, `bce8d35286d6bc22e1583307651d60de6275a8ca`.
+>
+> **Review.** Cross-family review pending at authoring. The parent records its disposition at filing.
+>
+> **Decision.** The reader checks the wait/event and pinned task at every held stop. The independently registered phase selects the syscall read, and the independently registered slot selects the descriptor read. All applicable reads and closes precede the `held` append, fsync and ACK. The full J2 `observe_held` form applies at the registered close-entry cut.
+>
+> **Change control.** This clarifies addendum 15’s first decision sentence and design §6. It preserves §E null semantics, addendum 8’s stop ordering, the checkpoint validator and product-state observation ownership. Owner veto stops Round C and reopens held-sample selection.
+
+**`g4-bind-design.md` after `:166` — clarification**
+
+> The full `observe_held` sample above applies to the descriptor-bearing syscall cut. At every native held stop, check the wait/event and sample the pinned task. Read the syscall pair for a registered entry or exit. Open `fd` and `fdinfo` and inspect the registered number when `fd_slot` and its metadata are present. Complete all applicable reads and closes before appending `held`.
+> At descriptor-free `tree.birth`, retain the registered null operands. At a birth-phase `tree.exec` with a registered slot, inspect that slot with the syscall operand null. The actual-exec image/fd inventory remains required.
+
+**`protocol.md` after `:188` — clarification.** The held schema at `:162` already carries the nullable fields and needs no edit.
+
+> At a native held stop, the independent registration selects the observations. Check wait/event and task at every stop, the syscall pair for entry/exit, and the numbered descriptor when slot and metadata are present. Preserve registered nulls in `held`. Complete the selected observations and closes before append, fsync and ACK.
+
+**Round D task, per-stop registration and release instructions — binding clarification**
+
+> Before release, Round D shall independently register each held stop’s subject/TID, edge, phase, syscall, `fd_slot`, `fd_identity` and `metadata`, including their null values. The reader shall select its sample from that registration and compare its own wait/event, pinned-task and applicable operand observations while the stop is pending.
+> A mismatch, missing required observation or failed close shall refuse the stop and withhold its ACK and release. On agreement, append the exact registered operands, fsync `held` and follow the existing consume-and-resume sequence.
+
+**Round B-2 task, positive §E held-vector coverage — binding clarification**
+
+> Add one positive canonical `held` vector for `tree.birth`, phase `birth`, with `syscall`, `fd_identity`, `fd_slot` and `metadata` all null. Decode and re-encode it byte for byte, including LF, and use the existing `check_ack` with a matching compact ACK and independently supplied expected held row. Preserve the checkpoint validator.
+
+**`b4-w3-g4-impl-c-task.md` §4, scope the statement at `:478–483` and its ruling at `:311–315` — binding clarification for `PROJECTIONS.md` and `DELTA.md`**
+
+> Record the registered cut and the J2 primitives it uses. Descriptor-free `tree.birth` uses wait/event and `sample_task`. Birth-phase `tree.exec` with a slot adds the `read_live_slot` pattern with `fd_open`, `slot_in_dirs` and both directory closes. The fcntl close-entry cut uses full `observe_held`, including `proc_pair`. The holder independently checks the applicable registered operands.
+> Record the closes before `held`, the registered nulls and the fsync before ACK. Keep the frozen build flags and Round D’s independent SQLite ownership. No §4 table row needs replacement.
+
+## 6. Round C consequence
+
+The four-file projection composes the existing primitives as specified in §4. No new native key, syscall, reason, channel, tag, field, enum or `_Static_assert` enters the projection. Subject slot 6 in the exec example is a registered observation in the tracee’s descriptor table. The §J fd 6 responsibility remains Python-side. `b4-w3-g4-impl-c-task.md:300–326,478–483`,
+`b4-w3-g4-impl-c-attempt27-blocked.log:7070`.
+
+## 7. Round D scope
+
+The binding paragraph in §4 governs the first exercise of per-stop registration. Registration precedes the release decision and remains independent of the reader’s observation. Each comparison concerns the one pending stop. The holder’s durable consumption must target that exact reader original. `protocol.md:149,162–163`, `g4-bind-design.md:164`.
+
+## 8. Round B-2 scope
+
+Add the single positive vector in §5. The existing accepted held vector and golden bytes use `cli.before`, phase `entry`, syscall 3 and null descriptor fields. The replay also uses syscall 3, and the LV02 arm test inherits it. None covers the four-null birth row. `test_g4_protocol.py:123–145,252–263,451–499,501–511,598–611`.
+
+`check_ack` needs no change. It decodes the held original, checks binding and live birth, reconstructs the compact ACK with the exact `STOP` fields and hashes the full original. Its final comparison binds the entire expected held row, including `fd_slot` and `metadata`. `prep_types.py:463–478`.
+
+## 9. Residual
+
+No G4 image has been executed. Attempt 27 produced no edit or build. Native implementation, J2 function dispositions, closed fd/syscall projections, frame bounds and both builds remain unverified. Round D first exercises per-stop registration. Live wait/event provenance, closure and release timing, and the complete image/fd inventory at actual exec remain later qualification questions.
+A successful slot-6 comparison alone cannot establish that inventory. `b4-w3-g4-impl-c-attempt27-blocked.log:7063–7074`, `g4-bind-design.md:32,71`.
+
+## 10. Owner sentence
+
+Approve or veto freezing the independently registered phase and slot as the selectors for the reader’s held-stop observations, with every required read and close completed before `held`, preserving §E null semantics, the consume-and-resume order, SQLite ownership, the native build boundary and the checkpoint validator.
+
+```text
+ADDENDUM_A17_START
+HEAD=bce8d35286d6bc22e1583307651d60de6275a8ca
+quotes_checked=60
+files_written=0
+ADDENDUM_A17_END
+```
+
+# B4 W3 · G4 reader binding · addendum 16 filing note (parent)
+
+Addendum 16 (round A-17) was filed at chain 73 after cross-family review r1 ACCEPTED (BR-1–BR-10 TRUE, MUST 0, SHOULD 0, anchors_opened=52) by `deepseek/deepseek-v4-pro` (omp read,grep,glob, thinking high), 2026-12-20T17:01:58Z–17:06:19Z (`E/b4-w3-g4-bind-addendum-16-review-r1.log`, SHA-256 `d517212337ccc9fe404e94e4dcf2a749b4128d94efb59ba1c163ff8706c7a706`), on the applied text `E/b4-w3-g4-bind-addendum-16.md` (117 lines, SHA-256 `76259dc509b4b7a5674944be4fdd607c3964d5abf903e89e8aca17fde4e2e02e`). That text differs from the author's final message (`E/b4-w3-g4-bind-addendum-16-raw.md`, 113 lines, SHA-256 `14d193e2defcd8bf50560466ff2dc0bfbee27bc397ae057ace0be6b1a7fba968`, authored read-only by `codex gpt-6.2-astra`, attempt 2, 42,458 tokens, quotes_checked=60, files_written=0, `E/b4-w3-g4-bind-addendum-16.log`) only as `E/b4-w3-g4-bind-addendum-16.diff` (20 lines, 4 hunks, SHA-256 `7cc1b6f0ed12b6363e89f53f6d38f81b7f1a07f7847d59e41fef3f01571cf107`) records: four prose lines over the 400-character limit (411, 402, 408, 416 characters; raw lines `9,11,28,86`) were folded at whitespace into eight lines with every token unchanged; the three options/sample-table rows over 400 characters (raw `:21`, 408; `:22`, 402; `:38`, 402) are the author's and are exempt. Token check: the raw and applied token multisets are identical. Attempt 1 of the authoring task stopped under the first-contradiction rule on a parent-reading error — the task called `reader.c:997` the only call site of `observe_held` while the filed addendum 15 names the holder's independent call at `holder.c:2996`; the task was corrected (`E/b4-w3-g4-bind-addendum-16-task.md`, 218 lines) and attempt 1 authored nothing. The author also corrected one parent-reading bullet in §1 item 3: the subject opens the descriptor and the reader learns `l->slot` from the observed open return; the parent confirmed `reader.c:948–949` and `read_live_slot` at `:583–593` after authoring. The parent applied the reviewed text: the record section was inserted after the addendum 15 section (after the blank `:777` at HEAD `bce8d352`) with the “> ” insertion markers removed, verbatim, its “review pending” line included, this note being the disposition it announces; the Round D paragraph and the Round B-2 paragraph were appended to the addendum 15 quotation after `:646` (12 lines, 98-column wrap of the addendum's §5 blockquote, tokens unchanged, one “>” separator line, before the blank `:647`); `g4-bind-design.md` gains the two clarification paragraphs after its `:166` (filed paragraphs preserved, one blank line between each, 358 → 362 lines); `protocol.md` gains the clarification note after its `:188` as one paragraph (410 → 412 lines; the held schema at `:162` is unchanged). The Round C task edit (the PROJECTIONS/DELTA statement scoping task `:478–483` and `:311–315`) is applied with the task re-pin. Line numbers at HEAD `bce8d352` are cited as such; after this filing every record line from `:647` shifts by 12 and from `:778` by 24; every design line from `:167` shifts by 4; every protocol line from `:189` shifts by 2; the copies filed below shift accordingly.
