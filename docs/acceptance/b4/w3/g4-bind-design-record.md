@@ -2100,3 +2100,7 @@ MUST: 0   SHOULD: 0
 
 Decision: ACCEPTED
 anchors_opened=40
+
+# B4 W3 · G4 reader binding · addendum 8 filing correction (parent)
+
+Parent filing correction (2026-12-20, chain 55). The author's revision r2 replaced two of the four r1 lines of the design-`:152` replacement block and added five, so the reviewed r2 copy (`E/b4-w3-g4-bind-addendum-8-r2.md:91–97`, verbatim below at the filed copy's §4) carries three leftover r1 lines after the four replacement lines: "durably consumes it once, and sends the consumption reference back on the authenticated ACK connection after fsync succeeds. The reader independently reopens and verifies the holder original before writing its `pre_release` barrier and derives `resume.consumption` from those reopened bytes." The parent's first filing (chain 53) joined all seven lines into design `:154`, duplicating the sentence; review r2 (RR-1, RR-4) did not open the filed design line. Corrected: design `:154` now carries only the author's four replacement lines (`…-r2.md:91–94`, the sentence ending "derives `resume.consumption` from those reopened bytes.") and nothing of the r1 wording. The verbatim copy below is unchanged, as reviewed. No other line of the protocol, design or this record changed; the Addendum 8 section's Filing bullet stands.
