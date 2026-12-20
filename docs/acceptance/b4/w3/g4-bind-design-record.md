@@ -507,7 +507,7 @@ Addendum 2 proposes one reader-only syscall departure for S12/S13. Owner approva
 > Loss cuts and surviving evidence (§3; columns: Cut | Originals and surviving evidence before resume):
 
 > |---|---|
-> | L02 · reader death | The reader’s durable `held` prefix and the holder’s fsynced `consume` survive. The holder detects ACK-peer loss, accounts for the registered reader handle and closes gates. The controller retains a reader frame only if actually received and accounts for any remaining ACK leaf. |
+> | L02 · reader death | The reader’s durable `held` prefix and the holder’s fsynced `consume` survive. The Round D controller closes gates, uses registered handles, accounts for any remaining ACK leaf and writes its own `reader-death` loss. It admits a reader barrier frame only if actually received complete and valid. No holder wake, handle accounting or gate closure is required or credited at L02. |
 > | L05 · holder death | The reader retains `held`, reopens the holder’s committed `consume`, and observes death through the registered holder handle. It revokes the pending right. Preserve whether the post-fsync return and barrier were actually observed. A readable line alone cannot qualify the timing of the death against fsync. |
 > | L08 · actual lease break | The reader and holder retain their respective `held` and `consume` originals. The surviving detector records the actual lease event and disarms siblings. Preserve the reader’s reopen and controller frame to the extent each completed. |
 > | L11 · tracer loss | The same two originals survive. Record the observed tracer change, last covered stop and unknown suffix. A parked frame cannot establish continued tracer ownership or the TID’s state after loss. |
@@ -563,6 +563,35 @@ Addendum 2 proposes one reader-only syscall departure for S12/S13. Owner approva
 > consume (`Reason.COVERAGE`), separate wrong consume target and challenge cases (`Reason.BINDING`), and consume
 > after the held deadline (deadline refusal), asserting that each refusal leaves the stop unadvanced. Keep the
 > checkpoint validator, schemas, existing vectors and existing tests unchanged.
+
+## Addendum 9 · L02 reader death after durable consume (round A-10)
+
+**Cause.** Round C attempt 20 stopped before its first edit. Addendum 8 required holder action after reader death although `PTRACE_O_EXITKILL` ends the equipped holder. Attempt 5 assigned L02 to the controller. `b4-w3-g4-impl-c-attempt20-blocked.log:7531–7547`; `b4-w3-g4-impl-c-task.md:398–410`.
+
+**Authoring.** Read-only design ruling against HEAD `8261dfac5a74a2f3d4264b97a5dc435dd2a6016d`. **Review.** Cross-family review r1: `deepseek/deepseek-v4-pro` (omp read,grep,glob, thinking high), 2026-12-20T07:05:04Z–07:11:05Z, rubric BR-1 to BR-10 in `E/b4-w3-g4-bind-addendum-9-review-task.md`, 46 anchors opened, all ten rows TRUE. **ACCEPTED — MUST 0, SHOULD 0**. Verdict filed verbatim at the end of this record (trailing spaces removed, 0 lines), body SHA-256 `377d0024f0ee977ad50e486a406a15d1a5b583afb723b5bd9aa6aad4beea9140`.
+
+**Decision.** A live holder records an observed ACK-peer closure or deadline expiry as terminal evidence and exits. The Round D controller accounts for L02 from both durable originals, its registered handles and its actual frame receipt. It alone writes the L02 `loss`. Round C owes durable-prefix discipline at reader death.
+
+**Change-control item.** Supersede addendum 8 §3 “L02 · reader death” and §5 “Holder · loss wake.” Both replacements amend meaning. The first transfers required detection and gate accounting to the survivor. The second makes the holder duty conditional on an actual live wake and fixes its evidence type. An owner veto stops Round C and reopens this ruling.
+
+**Superseded §3 row** (`b4-w3-g4-bind-addendum-8-r2.md:54`; record `:510,1973`)
+
+| L02 · reader death | The reader’s durable `held` prefix and the holder’s fsynced `consume` survive. The holder detects ACK-peer loss, accounts for the registered reader handle and closes gates. The controller retains a reader frame only if actually received and accounts for any remaining ACK leaf. |
+
+**Replacement §3 row**
+
+| L02 · reader death | The reader’s durable `held` prefix and the holder’s fsynced `consume` survive. The Round D
+controller closes gates, uses registered handles, accounts for any remaining ACK leaf and writes its own
+`reader-death` loss. It admits a reader barrier frame only if actually received complete and valid. No holder
+wake, handle accounting or gate closure is required or credited at L02. |
+
+**Superseded §5 row** (`b4-w3-g4-bind-addendum-8-r2.md:120`; record `:2039`)
+
+| Holder · loss wake | J2 peer event and detection clock, `holder.c:4255–4261` | Observe peer loss, preserve detection and terminal evidence under G4 wait ownership, close gates and tear down. Deadline expiry also vetoes continuation. |
+
+**Replacement §5 row**
+
+| Holder · loss wake | J2 peer event and detection clock, `holder.c:4255–4261` | On closure actually observed while alive, preserve terminal evidence within G4 wait ownership, close local gates and exit. On expiry, preserve the deadline refusal, veto continuation and exit with local gates closed. Neither wake produces a §E loss row or releases a stop. |
 
 
 ## What acceptance does not change
@@ -2104,3 +2133,39 @@ anchors_opened=40
 # B4 W3 · G4 reader binding · addendum 8 filing correction (parent)
 
 Parent filing correction (2026-12-20, chain 55). The author's revision r2 replaced two of the four r1 lines of the design-`:152` replacement block and added five, so the reviewed r2 copy (`E/b4-w3-g4-bind-addendum-8-r2.md:91–97`, verbatim below at the filed copy's §4) carries three leftover r1 lines after the four replacement lines: "durably consumes it once, and sends the consumption reference back on the authenticated ACK connection after fsync succeeds. The reader independently reopens and verifies the holder original before writing its `pre_release` barrier and derives `resume.consumption` from those reopened bytes." The parent's first filing (chain 53) joined all seven lines into design `:154`, duplicating the sentence; review r2 (RR-1, RR-4) did not open the filed design line. Corrected: design `:154` now carries only the author's four replacement lines (`…-r2.md:91–94`, the sentence ending "derives `resume.consumption` from those reopened bytes.") and nothing of the r1 wording. The verbatim copy below is unchanged, as reviewed. No other line of the protocol, design or this record changed; the Addendum 8 section's Filing bullet stands.
+
+# B4 W3 · G4 reader binding · review r1 verdict on addendum 9 (verbatim, trailing spaces removed)
+
+## B4 W3 · G4 reader binding · Addendum 9 (round A-10) · cross-family review r1
+
+HEAD verified: `8261dfac5a74a2f3d4264b97a5dc435dd2a6016d` (worktree HEAD → refs/heads/w3-integration → `8261dfac…`). Reviewed bytes match the bound SHA-256 `dd043bf1…`.
+
+BR-1: TRUE — design.md:137, record:1002, impl-c-task:398–410,582–590, record:510,1973,2038–2039, r2.md:54,119–120, design.md:52, reader.c:51–53,96–104, holder.c:4248–4261,6675–6687, protocol.md:159–165,181–183,219,304, r2.md:43–50, prep_types.py:285–288, attempt20.log:7531–7547 — all five §1 confirmations are accurate and no frozen input reconciles addendum 8's unconditional holder detection/gate duty with design §5 / addendum 2 decision 5 / attempt 5 (EXITKILL ends the equipped holder).
+
+BR-2: TRUE — protocol.md:165,183,304, design.md:137, addendum-2.md:31, prep_types.py:280–281,330–333 — `WRITERS` admits a controller-authored `loss` (writers `reader,holder,controller`; only `(reader-death,reader)` and `(holder-death,holder)` are forbidden), and no native principal can lawfully author L02 because EXITKILL kills both (design.md:137, addendum-2:31) and "a dead writer cannot author its own post-death record" (protocol.md:165).
+
+BR-3: TRUE — holder.c:4231–4261,6675–6687, protocol.md:147,165,181,159–165, r2.md:43–50, prep_types.py:18 — the scheduled reader exit (resume→result→exit) also closes the ACK peer and no frozen input lets the *holder* classify the cut (classification needs the reader's originals); "records" is J2 terminal evidence (`channel_loss`/`loss_operation`/`loss_detection` via `unavailable_at`), not a §E row, and is implementable with the named primitives; the deadline refusal is `Reason.DEADLINE="deadline"` (prep_types.py:18).
+
+BR-4: TRUE — r2.md:54,120, record:510,1973,2039 — the superseded §3 row is character-for-character r2.md:54 (record:510, :1973) and the superseded §5 row r2.md:120 (record:2039); each replacement keeps the surviving requirements (both originals, frame admission only if actually received complete and valid, ACK-leaf accounting, J2 peer event + detection clock) and amends only detection/gate transfer to the survivor and the live-wake condition, and the change-control item names both as meaning amendments.
+
+BR-5: TRUE — protocol.md:160–165,183,217–219,304, record:497–520, prep_types.py:285–288,330–332 — the three-row division names the surviving originals correctly; `loss.target`=ingested consume / `pending`=outstanding held / `unknown_from=last_covered.length` / `loss_count=last_covered.loss+1` match prep_types.py:285–288,330–332; `pending` is a digest (`_digest(x)`); "fsync alone proves neither consume-return delivery nor barrier arrival" follows from protocol.md:181,219.
+
+BR-6: TRUE — design.md:65,137,154, protocol.md:165,183,219,304, record:560–570 — the design note clarifies :65 (wake only while alive and observing closure) without changing any requirement of :65/:137/:154; "no protocol note" is defensible because :165/:183/:219/:304 already express the ruling; the record section's Authoring line leaves the review outcome to the parent.
+
+BR-7: TRUE — holder.c:4231–4254,4255–4261,4237–4254, record:2040–2042, impl-c-task:200–210,403–410, protocol.md:181,219 — each holder projection row cites an existing J2 primitive that does what it says (remaining-time `ppoll`; peer event/`take_clock`/`unavailable_at`; `EXPIRED` bounded `ppoll`), the three reader rows remain as filed at record:2040–2042, PROJECTIONS.md/DELTA.md are in the four-file allowlist, refusals and the syscall/tag/reason set are unchanged, so "close local gates and exit" needs no new primitive.
+
+BR-8: TRUE — prep_types.py:280–293,750–760, test_g4_protocol.py:76–86,187–190,311–322,516–537,638–653 — `WRITERS` permits a holder `loss` and a `loss` latches `inspection_only` even without an original, so feeding scheduled closure into that branch would misclassify; the proposed controller `reader-death` replay at the consumed tip naming the pending `held` (retention, one sequence advance, inspection-only veto, resume refusal) is implementable, distinct from the holder/golden and pre-consume surviving-writer tests, and "one sequence advance" matches the reducer (`stopped.seq == s.seq+1`).
+
+BR-9: TRUE — addendum + raw + task + pre-hashes + logs + reviewed-input; grep `.{401}` → no match — §7 residual is accurate (no G4 image executed; wake-before-kill ordering deferred to a later qualified round and may yield no holder sample); the reviewed 136-line file is the 112-line raw re-wrapped whitespace-only (token-for-token identical), every line ≤400 chars and ≤200 lines, status block `ADDENDUM_A10_START/END` with `quotes_checked=38`, `files_written=0`, HEAD unchanged.
+
+BR-10: TRUE — addendum status/author block — author `codex gpt-6.2-astra` and reviewer `deepseek/deepseek-v4-pro` are different model families and no addendum text depends on the author model.
+
+MUST: 0   SHOULD: 0
+
+Decision: ACCEPTED
+
+anchors_opened=46
+
+# B4 W3 · G4 reader binding · addendum 9 filing note (parent)
+
+Addendum 9 (round A-10) was filed at chain 59 after cross-family review r1 ACCEPTED (MUST 0, SHOULD 0). The parent applied the reviewed text `E/b4-w3-g4-bind-addendum-9.md` (136 lines, SHA-256 `dd043bf1e7e3e8053f2c8ff0edfe00d083e0987d823a5fc563b40cc501051f65`): the record section was inserted after the addendum 8 section (after `:565` at HEAD `8261dfac`) with the “> ” insertion markers removed and its Review sentence completed at filing to the actual outcome — the one at-filing edit the author reserved; the addendum 8 §3 “L02 · reader death” row of the record's addendum 8 decision table (`:510` at HEAD) was replaced in place by the author's replacement row; the design note “L02 (addendum 9)” was inserted after `g4-bind-design.md:137`; the protocol is unchanged (the addendum inserts no protocol note). One departure from the author's literal anchor: the verbatim copy of addendum 8 (r2) filed at `:1918–2077` at HEAD is unchanged as reviewed — its §3 “L02 · reader death” row (`:1973` at HEAD) and §5 “Holder · loss wake” row (`:2039` at HEAD) are superseded by the Addendum 9 section above and by the addendum file, not edited in place, so the filed copy keeps matching the reviewed bytes. Line numbers at HEAD `8261dfac` are cited as such; after this filing every record line after `:565` shifts by the inserted section and the copies filed below.
