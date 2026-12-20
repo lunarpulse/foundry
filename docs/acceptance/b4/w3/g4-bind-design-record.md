@@ -620,6 +620,11 @@ Addendum 2 proposes one reader-only syscall departure for S12/S13. Owner approva
 > Supply the independently registered original receipt bytes in `ctx["receipt"]` at each verify
 > pair (LV01 verified §C store receipt, LV02 original task receipt), carry each accepted seal’s
 > receipt digest in state, and keep fsync evidence in the separate `sync_proof` sequences.
+> Round D shall independently verify the affected native source and, after native shutdown,
+> reconcile the settled registered originals. Keep a qualified reader loss for the same
+> holder-source discontinuity. Author one §E controller loss only on verified absence. Record
+> actual coverage, suffix and terminal evidence or missing phases in either case, applying the
+> existing seal-cut target rule.
 
 ## Addendum 9 · L02 reader death after durable consume (round A-10)
 
@@ -726,6 +731,18 @@ Both recovery replacements amend meaning. The first defines when the seal itself
 **Decision.** The holder compares the authenticated notice and seal receipt members with SHA-256 of the registered original for the cut. The reducer compares that original with the seal. Use the verified public store receipt at LV01 `verify-store` and the original task receipt at LV02 `seal-admission`.
 
 **Change control.** Clarification of addendum 11 §6 and §7 and their carried copies. Protocol §D and §E retain their receipt operands and checks. Owner veto stops Round C and reopens this ruling.
+
+## Addendum 14 · Once-only authorship of a holder-source cursor gap (round A-15)
+
+**Cause.** Round C attempt 25 stopped before its first edit. Addendum 12 assigned both the intact reader and the controller to author the same independently verified holder-source gap. `b4-w3-g4-impl-c-attempt25-blocked.log:7403–7412,7416–7420`.
+
+**Authoring.** Read-only design against chain 68, `9ffcb9a95e8e92b9de9c789179668e9fce3aaefb`.
+
+**Review.** Cross-family review pending at authoring. The parent records its disposition at filing.
+
+**Decision.** The intact reader authors the §E loss when its registered reopen verifies the holder gap. After native shutdown the controller independently verifies the discontinuity and reconciles the reader’s settled registered originals. It authors on its own source only on verified absence of a qualified reader loss for that discontinuity.
+
+**Change control.** This conditions addendum 12’s controller append in the overlapping case. Its own-source veto, preservation, shutdown, physical sequencing and seal-cut qualification rules continue to apply. Owner veto stops Round C and reopens this ruling.
 
 ## What acceptance does not change
 
@@ -2867,6 +2884,13 @@ No authorized input jointly specifies who authors `cursor-gap` and how a live na
 > A reader or holder detecting a discontinuity in its own established source shall veto at detection, suppress every further journal write, preserve the covered prefix and actual suffix, close local gates and take the registered refusal exit. It emits neither an own-source `loss` nor a journal `exit` for this refusal.
 >
 > The surviving controller shall independently reopen and verify the discontinuity and author `cursor-gap` on its own registered source. Reconcile the settled prefixes and account for each loss once. A live peer follows its existing observation and shutdown rules. No peer-election or holder cleanup handler is introduced. State this division in PROJECTIONS.md and DELTA.md.
+>
+> Clarifying annotation (addendum 14, round A-15) on the controller paragraph above (chain-68 `:2869`). The filed paragraph is preserved; the annotation conditions the controller append it directs (controller-duty meaning amendment). Read it with the following:
+>
+> **Addendum 14.** Apply the controller’s verification duty in every own-source recovery. Before a
+> controller append, reconcile the settled reader originals. A qualified reader loss under the
+> first paragraph accounts for that same gap once. The controller authors only on verified absence
+> and records coverage, preserved suffix and terminal or explicitly missing phases in either case.
 
 **Binding §4 projection rows, insert after `b4-w3-g4-impl-c-task.md:340`, before `:342` (meaning amendment).** These extend the table for both native writers, including their marker and proof writes.
 
@@ -3150,3 +3174,167 @@ ADDENDUM_A14_END
 # B4 W3 · G4 reader binding · addendum 13 filing note (parent)
 
 Addendum 13 (round A-14) was filed at chain 67 after cross-family review r1 WITHHELD (MUST 1, SHOULD 0) on the drafted addendum `E/b4-w3-g4-bind-addendum-13.md` (116 lines, SHA-256 `d230ac526137f67397ba2f897ee523813b951a8025b58355fc06b3dfb871ae78`) and review r2 ACCEPTED (MUST 0, SHOULD 0) on the revision `E/b4-w3-g4-bind-addendum-13-r2.md` (116 lines, SHA-256 `da48e56fc95c4c96402631ef6e9a6f47a0a26b53b9e2b105622abb5bc394dafc`), whose only changes are the §4 replacement row (`:47`), the addendum 11 §6 annotation row (`:67`) and the §5 “Round C task” copy (`:79`): the author's r2 rows keep cells 1–2 and every non-receipt sentence and clause of the filed rows and change only the operand of the receipt comparison (diff −3/+3). `ROW_RC` (399 characters) is filed without the “> ” prefix its r1 line carried because with it the line would be 401 characters; a second authoring pass that asked for the operand spelled out in full stopped on the 400-character limit (`ROW_RC` has 345 fixed characters) and changed nothing. The parent applied the reviewed r2 text: the record section was inserted after the addendum 12 section (after `:708` at HEAD `7ed556ad`) with the “> ” insertion markers removed, verbatim; the addendum 11 §6 row (`:2686`) is preserved and its clarifying annotation with the author's row follows the §6 table; the addendum 11 §7 “Keep” sentence (`:2699`) and its carried copy (`:588–590`) are preserved and each is followed by the clarifying annotation; the Round B-2 scope sentence was inserted after the addendum 12 scope at `:613` (98-column wrap of the addendum's §5 line, tokens unchanged). `protocol.md` and `g4-bind-design.md` are unchanged as the addendum directs (a clarification: new surface none). The Round C task edits the addendum names (the `:360` replacement row and the PROJECTIONS/DELTA statement) are applied at chain 68 with the task re-pin. Line numbers at HEAD `7ed556ad` are cited as such; after this filing every record line from `:593` shifts by 6, from `:614` by 9, from `:709` by 21, from `:2691` by 25 and from `:2700` by 31; the copies filed below shift accordingly.
+
+# B4 W3 · G4 reader binding · review r1 verdict on addendum 14 (verbatim, trailing spaces removed)
+
+# Cross-family review r1 — Addendum 14 (round A-15) · once-only authorship of a holder-source `cursor-gap`
+
+BR-1: TRUE — `-14.md`, `-14-raw.md`, `-14.diff`, `-14.log:853-861,982-994`, `-14-r2.log:104,117`, `-14-r2-task.md`, `blocked.log:7403-7412,7416-7420` — reviewed file equals the raw text plus exactly ten whitespace-only folds and the r2 row (399 chars); 130 lines ≤180, no line >400 chars, no tab or trailing whitespace (grep `[ \t]+$`, `\t`, `^.{401,}$` all empty); status block shows `quotes_checked=45`, `files_written=0`, `HEAD=9ffcb9a9…`; the task §1 quote matches blocked log `:7416–7420`.
+BR-2: TRUE — record `:2835,2865,714,2854,2867-2869`, task `:228-231,394,406-409,583-589`, `protocol.md:153,165`, `prep_types.py:330-334,752-774` — `:2865` assigns the reader when it verifies another principal's source and its own can accept; `:714/:2854/:2869` make the controller append unconditional; the task carries both duties without order; §E refuses a duplicate while two rows each pass `last_covered.loss + 1` in isolation; the reducer returns `INSPECTION` at `:754-755` before any second ingestion; no authorized input already settles the precedence.
+BR-3: TRUE — `protocol.md:153,165`, `prep_types.py:754-755`, record `:2835,2865,2869`, design `:145` — each row cites the right sentences and the rejections of (i)/(iii)/(iv) follow; option (ii) adds only the precedence condition on the existing Round D reopen, and decisions 1–4 plus the insertions add no key, syscall, reason, channel, tag or `_Static_assert` and leave the checkpoint vectors and validator unchanged.
+BR-4: TRUE — record `:2835,2848,2855-2857,2865-2869,2875-2876,2881-2889`, `holder.c:6653-6663`, `protocol.md:165` — decision 1 is supported; the inserted row's `holder.c:6653–6663` registered lookup and `resolve_original` exist and do what the row says; the §6 field derivation matches `:165` (target/last_covered/unknown_from/pending/loss_count/reason); `:2886`'s "Controller's actual … detection time" is scoped to the controller row (`:2879`), and `:165`'s `detected_ns` is writer-agnostic, so "each detector supplies its own time" is already covered and needs no annotation.
+BR-5: TRUE — record `:2869,2879,2883-2889,2936-2939`, `protocol.md:153,165,205`, design `:137,141` — the controller verifies in every case, reconciles the reader's settled originals, matches the same discontinuity, names the three absence cases, authors once only on verified absence and otherwise leaves inspection latched; "a qualified reader original stands even if the reader subsequently dies" conflicts with no death rule (the reader's durable prefix is preserved at `:205`).
+BR-6: TRUE — record `:714,2869,2877,2921`, design `:145` — the unconditional controller append in each of these is now conditioned, so a narrow meaning amendment (plus a clarification of the reader assignment) is justified; §9 is one sentence covering exactly that change.
+BR-7: TRUE — task `:227,228-231,393,394,398-400,406-409,583-588,589`, record `:620-622,623,728,729,730,2869`, design `:145`, `protocol.md:165` — every replacement changes only the controller duty and reader assignment; the reader row fits the §4 table after `:393`; both inserted table rows ≤400 chars; `:620-622` is addendum 13's Round B-2 receipt instruction and `:623` is blank; the record/design annotations preserve the filed paragraphs; `protocol.md:165` needs no insertion (the design annotation supplies precedence and `:165` already defers to design §5).
+BR-8: TRUE — `test_g4_protocol.py:187-190,531-538,638-653`, record `:2923-2925` — the B-2 vector (holder-prefix mismatch, appendable reader source, exact reader original in the same `loss` operation, then a controller duplicate returning `INSPECTION`) is representable with the existing harness and consistent with addendum 12's B-2 sentence; it conflicts with nothing and preserves the controller fallback, seal-cut vectors and checkpoint validator.
+BR-9: TRUE — §8 states no G4 image was executed; §9 is one owner sentence; author (`codex gpt-6.2-astra`) and reviewer (`deepseek`) are different families; nothing depends on the author model.
+BR-10: TRUE — record `:708-716,718-728,2825-2939` — all filing pieces are present and unambiguous (record section, two annotations, Round D sentence, four task replacements, reader row, reporting lines); addendum 12 §4's first paragraph (`:2865`) stays verbatim and only its third (`:2869`) is conditioned; nothing contradicts addendum 13.
+
+MUST: 0   SHOULD: 0
+
+Decision: ACCEPTED
+
+anchors_opened=76
+
+```text
+ADDENDUM_A15_REVIEW_R1
+Decision: ACCEPTED
+ADDENDUM_A15_REVIEW_R1_END
+```
+
+# B4 W3 · G4 reader binding · Addendum 14 (round A-15) · Once-only authorship of a holder-source cursor gap · as filed (E/b4-w3-g4-bind-addendum-14.md)
+
+# B4 W3 · G4 reader binding · Addendum 14 (round A-15) · Once-only authorship of a holder-source `cursor-gap`
+
+## 1. Gap confirmed
+
+Addendum 12 assigns the same holder-source `cursor-gap` to the intact reader at `g4-bind-design-record.md:2865` and to the independently verifying controller at `:2869`, where “account for each loss once” requires a single accounting.
+
+1. **Reader assignment confirmed.** At the ordinary consume cut the reader independently reopens the holder original. A verified discontinuity there qualifies for a reader-authored `loss` if the reader’s registered source can accept it. `g4-bind-design-record.md:2835,2848,2865` and `g4-bind-design.md:145`.
+2. **Controller assignment confirmed.** The holder’s own-source veto suppresses every further holder append. The next paragraph directs the controller to verify and author, without an exception for an independently qualified reader original. The summary decision carries the same duty. `g4-bind-design-record.md:714,2854,2867–2869`.
+3. **Task overlap confirmed.** The division bullet retains reader authorship. The coordinator projection, Round D sentence and carried extension require controller authorship without first checking the settled reader source. `b4-w3-g4-impl-c-task.md:228–231,394,406–409,583–589`.
+4. **Protocol and reducer reading confirmed, with one distinction.** §E refuses duplicates. Its count is relative to the affected cursor, so two rows could each pass the count formula in isolation. The reducer ingests at most one. Once latched, it returns `INSPECTION` before inspecting a second record. `protocol.md:153,165` and `prep_types.py:330–334,752–774`.
+5. **Precedents confirmed within their cuts.** The survivor accounts for reader death. At L02 the equipped holder can die before observing closure. At the seal cut only the controller attributes `reader-death`. Addendum 12 §7 specifically accounts for an *absent* native loss and terminal row. `g4-bind-design.md:137–143` and `g4-bind-design-record.md:2936–2939`.
+6. **Order confirmed for the stated example.** The holder refuses without a consume append or return. The still-live reader can report only if its own reopen proves the mismatch. Round D reconciles settled native originals before authoring. Closure or a missing proof stage alone supplies no gap. `g4-bind-design-record.md:2835,2855–2858,2869,2876` and
+`b4-w3-g4-impl-c-attempt25-blocked.log:7416–7420`.
+
+## 2. Options evaluated
+
+| Option | J2/protocol primitive reused | Clause satisfied or breached | New surface | Verdict |
+|---|---|---|---|---|
+| (i) Controller always appends a second loss | §E controller writer and cursor | `protocol.md:153` refuses a duplicate. At `:165` the same affected cursor gives the same `loss_count`; incrementing it again breaches the formula. `prep_types.py:754–755` returns before `:756–774` can ingest it. | Duplicate physical original with no second reducer accounting | Reject |
+| (ii) Reader original stands, controller authors on verified absence | Pinned existing-only lookup, `resolve_original`, settled prefixes, §E `loss` | Retains `g4-bind-design-record.md:2865` and the once-only duty `:2869`. Conditions controller authorship on independent gap verification and absence of a qualified reader original. | One precedence condition on the existing Round D reopen | Adopt |
+| (iii) Reserve every holder-source gap for the controller | Own-source refusal and controller reopen | Removes the ordinary reader report at `g4-bind-design-record.md:2835`, the assignment at `:2865` and the final sentence of `g4-bind-design.md:145`. | Removes an accepted native projection | Reject |
+| (iv) First physical append wins, reducer tolerates the second | Global sequence and separate writer cursors | `protocol.md:153` orders complete originals. It grants no election. Tolerating a second accounted row conflicts with `g4-bind-design-record.md:2869` and the immediate return at `prep_types.py:754–755`. | Cross-writer race and a new reducer rule or duplicate disposition | Reject |
+
+## 3. Decisions
+
+1. **Round C implements the reader assignment.** At its existing peer reopen, an intact reader that independently verifies the holder gap shall append one §E `loss` on its own source and retain veto through shutdown. The holder takes own-source refusal immediately. No peer election or extra wait follows. `g4-bind-design-record.md:2835,2848,2855–2857,2865–2869,2875–2876`.
+2. **Round D verifies in either case.** After native shutdown the controller shall reconcile both sources, verify the affected gap and inspect the reader’s qualified rows before deciding whether to append. A qualified reader original settles that loss. `g4-bind-design-record.md:2869,2879,2883–2889,2936–2939` and `protocol.md:153,165,205`.
+3. **Round B-2 keeps the one-way inspection latch.** Supply the selected complete original in the first loss operation. A later controller duplicate receives `INSPECTION` with the same state. `prep_types.py:752–774` and `g4-bind-design-record.md:2923–2925`.
+4. **Change control.** This clarifies the reader assignment and once-only accounting. It is a **narrow meaning amendment** to the controller duty. In the overlap, `g4-bind-design-record.md:714,2869,2877,2921` and the second sentence of `g4-bind-design.md:145` require the controller to author after verification. This ruling makes that append conditional. Independent verification remains mandatory.
+
+## 4. Precedence rule
+
+Round D shall use the registered handles and pinned, existing-only lookup, verify births and binding, and reopen the affected holder journal, the reader journal and the session originals needed to establish coverage, sequence, target and pending stop. Compare the actual holder bytes or link against independently established coverage. `holder.c:6653–6663` and
+`g4-bind-design-record.md:2855–2859,2936–2939`.
+
+Reconcile the reader’s settled complete rows through its validated prefix. Check a candidate’s exact bytes, registered reader identity and writer cursor, physical positions and §E fields at its cut. Match `reason=cursor-gap`, affected holder birth and source, `last_covered` and `unknown_from` to the **same observed discontinuity**. Each detector supplies its own time. A matching reason alone is
+insufficient.
+
+A qualified reader original stands even if the reader subsequently dies. The three absence cases are death before authoring, a reader source unable to accept the loss, or a reader that did not verify the gap. Each requires checking the settled originals. If absence and the discontinuity are both established, the controller writes once on its registered source. Unresolved evidence leaves inspection
+latched at validated coverage.
+
+In both branches record actual coverage, preserved suffix, detector evidence, pending stop, shutdown evidence, actual wait status or explicitly missing phases. Advance physical positions through reconciled complete originals only. At either seal cut target the qualified consume, else the qualified seal, else the preceding established tip. Only a qualified pair earns milestone credit.
+`protocol.md:165,200–205`.
+
+**Task §2, replace `b4-w3-g4-impl-c-task.md:228–231`** (controller-duty meaning amendment, continuing line 227 verbatim).
+
+>   poisoned through refusal exit and no resume is issued. An intact reader that independently verifies a gap in the holder’s established source writes one §E `cursor-gap` on its own registered source.
+>   Round D independently verifies the affected source and reconciles the settled reader originals. A qualified reader loss accounts for that gap. Only on verified absence does the controller author on its own registered source. Apply the addendum 11 seal-cut target rule in either case.
+
+**Task §4, replace `b4-w3-g4-impl-c-task.md:394`** (controller-duty meaning amendment).
+
+> | Coordinator · own-source gap recovery | Registered existing-only reopen and prefix comparison | Round D reconciles both settled streams, verifies the gap and checks qualified reader rows for that discontinuity. Retain the reader loss if present. Author once on the controller source only on verified absence. Record coverage, suffix and missing phases under §E. |
+
+**Task Round D sentence, replace `b4-w3-g4-impl-c-task.md:406–409`** (controller-duty meaning amendment).
+
+> Round D shall independently verify either native principal’s own-source discontinuity, reconcile the settled originals and account for actual terminal evidence or explicitly missing phases under the L02 precedent. Retain a qualified reader `cursor-gap` for the same discontinuity. Author the §E loss under the controller’s registered identity only on verified absence. Apply the existing seal-cut
+> target rule.
+
+**Task carried extension, replace `b4-w3-g4-impl-c-task.md:583–588`** (controller-duty meaning amendment, retaining line 589).
+
+> For `cursor-gap`, an intact reader that independently verifies a discontinuity in the holder’s established source authors one §E loss on its registered source. A native principal detecting its own-source gap latches veto, preserves all bytes and takes refusal exit without another append.
+> Round D independently verifies the gap and reconciles the settled registered originals. A qualified reader loss for that discontinuity supplies the accounting. The controller authors on its own source only after establishing that such a reader original is absent.
+
+## 5. Insertions
+
+**Record section.** Insert after `g4-bind-design-record.md:728` and its blank line `:729`, before the heading at `:730`.
+
+> ## Addendum 14 · Once-only authorship of a holder-source cursor gap (round A-15)
+>
+> **Cause.** Round C attempt 25 stopped before its first edit. Addendum 12 assigned both the intact reader and the controller to author the same independently verified holder-source gap. `b4-w3-g4-impl-c-attempt25-blocked.log:7403–7412,7416–7420`.
+>
+> **Authoring.** Read-only design against chain 68, `9ffcb9a95e8e92b9de9c789179668e9fce3aaefb`.
+>
+> **Review.** Cross-family review pending at authoring. The parent records its disposition at filing.
+>
+> **Decision.** The intact reader authors the §E loss when its registered reopen verifies the holder gap. After native shutdown the controller independently verifies the discontinuity and reconciles the reader’s settled registered originals. It authors on its own source only on verified absence of a qualified reader loss for that discontinuity.
+>
+> **Change control.** This conditions addendum 12’s controller append in the overlapping case. Its own-source veto, preservation, shutdown, physical sequencing and seal-cut qualification rules continue to apply. Owner veto stops Round C and reopens this ruling.
+
+**Filed record annotation.** Attach after `g4-bind-design-record.md:2869`, preserving the filed paragraph (controller-duty meaning amendment).
+
+> **Addendum 14.** Apply the controller’s verification duty in every own-source recovery. Before a controller append, reconcile the settled reader originals. A qualified reader loss under the first paragraph accounts for that same gap once. The controller authors only on verified absence and records coverage, preserved suffix and terminal or explicitly missing phases in either case.
+
+**Filed design annotation.** Insert after `g4-bind-design.md:145`, preserving the filed paragraph (controller-duty meaning amendment).
+
+> **Overlapping holder-source detection (addendum 14).** The intact reader authors its independently verified peer-source `cursor-gap`. After native shutdown the controller verifies the affected source and checks the settled reader originals. It authors on its own registered source only if it establishes the gap and the absence of a qualified reader loss for it.
+
+**Protocol §E.** Disposition at `protocol.md:165` (clarification, no insertion).
+
+> The row already permits the surviving reader and controller, distinguishes writer cursor from affected coverage, and refers own-source recovery to design §5. The design annotation supplies precedence. The §E row grammar, count, physical sequencing and seal-cut targets suffice.
+
+**Binding Round D scope.** Insert in `g4-bind-design-record.md` immediately after `:622`, the final line of addendum 13’s Round B-2 receipt instruction at `:620–622` (controller-duty meaning amendment).
+
+> Round D shall independently verify the affected native source and, after native shutdown, reconcile the settled registered originals. Keep a qualified reader loss for the same holder-source discontinuity. Author one §E controller loss only on verified absence. Record actual coverage, suffix and terminal evidence or missing phases in either case, applying the existing seal-cut target rule.
+
+**Round C reader projection.** Insert after the holder own-source row at `b4-w3-g4-impl-c-task.md:393`, before the replacement coordinator row (clarification of native authorship).
+
+> | Reader · verified holder-source gap | `holder.c:6653–6663` registered lookup and `resolve_original` | Compare the pinned holder original with established coverage. On verified discontinuity latch veto, disarm siblings, close gates and append one §E `cursor-gap` on the intact reader source with holder coverage. Preserve bytes and take shutdown without resume. |
+
+**Round C reporting.** Replace `b4-w3-g4-impl-c-task.md:398–400` (native clarification and controller-duty meaning amendment).
+
+> In PROJECTIONS.md and DELTA.md identify the detector, registered reopen, detection-time veto, covered cursor, actual suffix and shutdown. An own-source detector suppresses further writes through refusal exit. An intact reader independently verifying the holder gap writes the §E loss once. Round D verifies and reconciles in either case and authors only on verified absence of that reader original.
+
+## 6. Round C consequence
+
+At the ordinary consume cut the reader reopens the original in the **registered holder journal** against its retained holder prefix. A changed covered-prefix proof or `cursor.previous` can establish discontinuity even when no new consume exists. A missing consume, missing proof stage, EOF or peer closure alone cannot. `g4-bind-design-record.md:2835,2855–2858` and `holder.c:6653–6663`.
+
+Use the reader’s registered `writer`, birth and append cursor. In §E order supply `target` from the last complete session tip subject to the seal-cut rule, the holder’s last independently validated continuous cursor as `last_covered`, its `length` as `unknown_from`, the reader’s actual boot-monotonic `detected_ns`, the outstanding held-line digest or `null` as `pending`, `last_covered.loss + 1`,
+and `cursor-gap`.
+
+The reader keeps veto latched, all subjects disarmed and local gates closed through shutdown. The holder preserves its entire stream, including any torn bytes, and takes refusal exit with no further write, consume return, qualification or wait. Record the division in both documents using §5. `g4-bind-design-record.md:2857,2865–2869,2875–2889` and `holder.c:1557–1558,1627,1675–1711,5712–5717`.
+
+## 7. Round B-2 scope
+
+Add a pure transition vector at the ordinary consume cut with established holder coverage, a verified holder-prefix mismatch and an appendable reader source. Replay from the validated prefix with `event="loss"` and the exact reader original in `context["record"]` **in that same operation**. Keep the mismatched or torn suffix outside the originals. `g4-bind-design-record.md:2923–2925`.
+
+Assert the registered binding and reader append, affected holder cursor and count, target, detection time and pending digest. The accepted loss advances the reader cursor and physical sequence once, sets the tip to the reader original’s digest and returns `INSPECTION`. Submit a controller duplicate next and assert the identical state and `INSPECTION`, with no second ingestion.
+`prep_types.py:285–288,330–334,752–774`.
+
+No existing exercise identified in the specified inputs covers that case. L01–L12 contain no cursor-gap exercise. The golden loss uses `reader-death`, the release-boundary test supplies no record, and the pending-cut test reports reader coverage for `reader-death`. Preserve the controller fallback replay, seal-cut vectors and checkpoint validator. `g4-bind-design-record.md:2832,2925` and
+`test_g4_protocol.py:187–190,531–538,638–653`.
+
+## 8. Residual
+
+No G4 image has been executed. Attempt 25 issued no compiler command. Its four deliverables, function dispositions, closed projections, frame bounds and both builds remain unverified. The reader’s authorship at an independently verified holder gap and the controller’s settled-source absence check await first observation in their later qualified rounds. The B-2 vector and cross-family disposition
+are pending.
+
+## 9. Owner sentence
+
+Approval freezes one qualified reader loss or, on independent verification of gap and absence, one controller loss, preserving veto, shutdown, seal targets, checkpoint validation and the refusal reasons at `protocol.md:203` without adding a key, syscall, reason, channel, tag or `_Static_assert`; owner veto stops Round C.
+
+# B4 W3 · G4 reader binding · addendum 14 filing note (parent)
+
+Addendum 14 (round A-15) was filed at chain 69 after cross-family review r1 ACCEPTED (BR-1–BR-10 TRUE, MUST 0, SHOULD 0, anchors_opened=76) by `deepseek/deepseek-v4-pro` (omp read,grep,glob, thinking high), 2026-12-20T13:47:19Z–13:55:54Z (`E/b4-w3-g4-bind-addendum-14-review-r1.log`, SHA-256 `40ed5a9b9e1a130bd36d333297c571903a25ed9fa29b63eeb1d6509732d269eb`), on the applied text `E/b4-w3-g4-bind-addendum-14.md` (130 lines, SHA-256 `687ecd1d5e02ce72e689b13b14d0cc79ced0990bea46f30c108d04526338e8bc`). That text differs from the author's final message (`E/b4-w3-g4-bind-addendum-14-raw.md`, 120 lines, SHA-256 `d337b50fdc2360b23eac628a3e739db88bc55db1a0816959ea6053d6caf53025`, authored read-only by `codex gpt-6.2-astra`, 30,652 tokens, quotes_checked=45, files_written=0, `E/b4-w3-g4-bind-addendum-14.log`) only as `E/b4-w3-g4-bind-addendum-14.diff` (45 lines, SHA-256 `1b599c5bf953d2c574ed1110b23f318174614e53e3a77825140f32dfc4b853c1`) records: ten prose lines over the 400-character limit (403–437 characters, raw `:12,:32,:34,:36,:38,:51,:102,:110,:112,:116`) were each folded at whitespace into two lines with every token unchanged, and options-table row (ii) (raw `:19`, 402 characters) was replaced by the author's own minimal revision r2 (399 characters; the only change is the deleted word “at”; authored read-only by `codex gpt-6.2-astra`, 9,130 tokens, `E/b4-w3-g4-bind-addendum-14-r2.log`, task `E/b4-w3-g4-bind-addendum-14-r2-task.md`). Token check: every whitespace-delimited token of the raw text is present in the applied text except the deleted “at”; the only added token is the one “> ” blockquote continuation marker of a folded block-quoted line. The parent applied the reviewed text: the record section was inserted after the addendum 13 section (after `:729` at HEAD `9ffcb9a9`) with the “> ” insertion markers removed, verbatim, its “review pending” line included, this note being the disposition it announces; the addendum 12 §4 controller paragraph (`:2869`) is preserved and its annotation follows it in the same blockquote (98-column wrap of the addendum's §5 annotation, tokens unchanged); the Round D scope sentence was inserted after the addendum 13 receipt sentence at `:622` (5 lines, 98-column wrap of the addendum's §5 line, tokens unchanged); `g4-bind-design.md` gains the annotation paragraph after its `:145` (filed copy preserved, one blank line between, 352 → 354 lines); `protocol.md` is unchanged as the addendum directs (clarification, no insertion). The Round C task edits (the reader projection row after `:393` and the five replacements at `:228–231`, `:394`, `:398–400`, `:406–409`, `:583–588`) are applied at chain 70 with the task re-pin. Line numbers at HEAD `9ffcb9a9` are cited as such; after this filing every record line from `:623` shifts by 5, from `:730` by 17 and from `:2870` by 24; the copies filed below shift accordingly.

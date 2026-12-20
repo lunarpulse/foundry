@@ -144,6 +144,8 @@ Before each request, sample, ACK and release, match the independently registered
 
 **Own-source cursor gap (addendum 12).** A reader or holder detecting a positive short write or independently verified discontinuity in its own established source latches veto, closes gates, preserves the bytes and takes refusal exit without another append. The controller independently verifies and authors `cursor-gap` under §E. An intact reader retains authorship for a verified peer-source gap.
 
+**Overlapping holder-source detection (addendum 14).** The intact reader authors its independently verified peer-source `cursor-gap`. After native shutdown the controller verifies the affected source and checks the settled reader originals. It authors on its own registered source only if it establishes the gap and the absence of a qualified reader loss for it.
+
 ## 6. G4 actions for LV01 and LV02 (question 4)
 
 Use the P:73 public CLI and one success packet, compact JSON plus exactly one LF, exit 0: `{schema_version,action,id,stimulus,pm,index,stimulus_nonce,seq,proof}`. `proof` is SHA-256 of the exact named fsynced reader record **including** LF. The public packet refers to the complete private binding. It is never the stop ACK. Failure gives `{schema_version,status:"refused",reason}`, exit 2.
