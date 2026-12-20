@@ -140,6 +140,8 @@ Before each request, sample, ACK and release, match the independently registered
 
 **Seal cut (addendum 10).** After the final `after` consume return, a live holder may receive the registered §E seal notice on the ACK peer. It independently verifies and durably consumes the seal, then waits again. Observed closure and expiry retain their terminal outcomes. Only the surviving controller attributes `reader-death`.
 
+**Seal qualification (addendum 11).** Each writer qualifies its marker through its terminal §E `sync_proof`. At reader death the controller reopens both streams. An unconfirmed holder append leaves the qualified reader seal as the loss target and the milestone at its predecessor. Only the tracer can actually resume.
+
 ## 6. G4 actions for LV01 and LV02 (question 4)
 
 Use the P:73 public CLI and one success packet, compact JSON plus exactly one LF, exit 0: `{schema_version,action,id,stimulus,pm,index,stimulus_nonce,seq,proof}`. `proof` is SHA-256 of the exact named fsynced reader record **including** LF. The public packet refers to the complete private binding. It is never the stop ACK. Failure gives `{schema_version,status:"refused",reason}`, exit 2.

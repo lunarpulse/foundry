@@ -579,6 +579,35 @@ Addendum 2 proposes one reader-only syscall departure for S12/S13. Owner approva
 > changes. Retain the attempt-20 controller `reader-death` original replay.
 > `prep_types.py:523–524,636–670,750–774` · `test_g4_protocol.py:613`.
 
+> Choose reducer option (a). Retain the two marker raws. For these two transitions supply the
+> independently reopened proof bytes for each marker in context. Extend `EXTRA` and `WRITERS` for
+> `sync_proof`, both writer roles and the exact stage schemas. `LINE` derives the tenth tag from
+> `EXTRA`. `_checked` dispatches through `_record`, which must check stage shape and call domains.
+> `prep_types.py:276–310,345–350`.
+>
+> At `_pair`, validate the reader marker and its proof before the holder marker and its proof. Keep
+> `ctx["receipt"]` exclusively for the reader’s original task receipt at `:653–654`. J2 `durable`
+> and `consume_durable` are fsync receipts whose operations are represented by `sync_proof`. Ingest
+> each reconciled physical original once. Keep its physical tip separately from the qualified
+> marker.
+>
+> Use one bounded qualification guard for a present consume with absent, incomplete or mismatched
+> proof. Return the preserved state with `inspection_only=True` and `Reason.INSPECTION`, as at
+> `:641–643`. A bare raised `_need` that discards the newly covered state is insufficient. At a
+> death cut validate the controller loss in the same operation before the latch can reject it at
+> `:754`. Apply the `:165` target exception.
+>
+> Keep all addendum 10 cases and attempt-20 loss replay. Update successful seal-pair fixtures,
+> downstream sequence/cursor expectations and tests that enumerate nine tags. Supply valid proofs to
+> existing wrong-task-receipt, wrong-target and expiry cases so their original refusal remains
+> observable. Checkpoint vectors and the checkpoint validator remain unchanged.
+>
+> At both milestones cover each missing or torn stage, death on either side of each receipt fsync,
+> wrong target/writer/order/cursor, late calls including equality at cutoff, and complete proof.
+> Cover reader death before notice with and without a qualified seal. Assert physical positions,
+> loss target, predecessor or single advance, latch and refusal on retry. Pure replay cannot observe
+> live fsync. `prep_types.py:522–524,636–670,750–774`.
+
 ## Addendum 9 · L02 reader death after durable consume (round A-10)
 
 **Cause.** Round C attempt 20 stopped before its first edit. Addendum 8 required holder action after reader death although `PTRACE_O_EXITKILL` ends the equipped holder. Attempt 5 assigned L02 to the controller. `b4-w3-g4-impl-c-attempt20-blocked.log:7531–7547`; `b4-w3-g4-impl-c-task.md:398–410`.
@@ -634,6 +663,34 @@ wake, handle accounting or gate closure is required or credited at L02. |
 **Replacement**
 
 | Holder · loss wake | J2 peer event and detection clock, `holder.c:4255–4261` | On closure actually observed while alive, preserve J2 terminal evidence within G4 wait ownership, close local gates and exit. On expiry, preserve `deadline`, veto continuation, close local gates and exit. These terminal outcomes take precedence over a queued notice. Neither writes §E loss or releases a stop. |
+
+## Addendum 11 · The unconfirmed seal consume (round A-12)
+
+**Cause.** Round C attempt 22 stopped before its first edit. Reopening a complete holder line could not distinguish death before fsync from death after its return. `b4-w3-g4-impl-c-attempt22-blocked.log:7661–7665`.
+
+**Authoring and review.** Read-only design against chain 62, `31bc57bd40a17933fd2fefb6badf592f21de7d31`. Cross-family review r1: `deepseek/deepseek-v4-pro` (omp read,grep,glob, thinking high), 2026-12-20T09:58:47Z–10:07:33Z, BR-1–BR-6 and BR-8–BR-10 TRUE, BR-7 FALSE — MUST 1 (the addendum-10 filing note in the Round C task still bound the seal path to “no new tag”), SHOULD 0, WITHHELD, anchors_opened=71 (`b4-w3-g4-bind-addendum-11-review-r1.log`); revision r2 (codex gpt-6.2-astra read-only, 20,485 tokens) added the `:179–180` replacement bullet; review r2: same reviewer, 2026-12-20T10:11:59Z–2026-12-20T10:14:22Z, RR-1–RR-4 TRUE, MUST 0, SHOULD 0, ACCEPTED, anchors_opened=13 (`b4-w3-g4-bind-addendum-11-review-r2.log`).
+
+**Decision.** Qualify each seal and its consume by independent replay through the writer’s terminal §E `sync_proof`. Preserve unconfirmed bytes. At reader death following a qualified seal, target the seal and withhold phase credit unless its exact consume also qualifies.
+
+**Change control.** The tenth tag, its sequence positions, proof-qualified milestones and seal-cut loss target amend meaning. The following replacements supersede addendum 10’s two recovery rows and “Holder · wait”. Supersession of “Holder · loss wake” clarifies the point at which its existing terminal rule applies. Each supersession is a change-control item. Owner veto stops Round C.
+
+| Reader death cut | Durable evidence and survivor action |
+|---|---|
+| After seal fsync, before notice | Preserve the reader prefix through the seal and the holder prefix through the `after` consume. No notice was sent and no seal consume is due from a dead holder. |
+| After seal fsync, before notice | Preserve the reader and holder prefixes through actual coverage. If the seal qualifies, target it. If its proof is incomplete, target the preceding established tip. No notice or seal consumption is credited. Retain the predecessor and latch inspection. |
+| After notice, before durable seal consume | Preserve those prefixes and any actual transport observation. A send, receive or torn holder append earns no seal consumption. If the race instead produced a complete durable consume, account for that actual original. |
+| After notice, before or during seal-consume qualification | Preserve the qualified seal, all holder bytes and actual transport observations. Credit only the complete qualified pair. Otherwise target the seal, retain the predecessor and latch inspection. |
+
+Both recovery replacements amend meaning. The first defines when the seal itself qualifies. The second defines the proof required to advance, and the loss target when that proof is missing. Superseded texts are at `:2301–2302`, also `b4-w3-g4-bind-addendum-10.md:48–49`.
+
+| Role | J2 primitive | Projection |
+|---|---|---|
+| Holder · wait | J2 deadline calculation and `ppoll`, `holder.c:4231–4254` | Poll only the ACK peer under the registered deadline. At the expected seal cut, accept one valid seal notice, independently reopen and verify the seal, fsync one consume, then poll again. Recompute remaining time on re-entry and interruption. Omit both barrier fds, frame write and release read. |
+| Holder · wait | J2 deadline calculation and `ppoll`, `holder.c:4231–4254` | Poll the ACK peer alone. At the expected cut, verify one notice and its qualified seal. Append one consume and complete its proof under the deadline while live. Recompute remaining time on re-entry and interruption. Apply the loss-wake row on observed closure or expiry. |
+| Holder · loss wake | J2 peer event and detection clock, `holder.c:4255–4261` | On closure actually observed while alive, preserve J2 terminal evidence within G4 wait ownership, close local gates and exit. On expiry, preserve `deadline`, veto continuation, close local gates and exit. These terminal outcomes take precedence over a queued notice. Neither writes §E loss or releases a stop. |
+| Holder · loss wake | J2 peer event and detection clock, `holder.c:4255–4261` | On observed closure, stop even an in-progress qualification, preserve owned terminal evidence, close local gates and exit. On expiry preserve `deadline`, veto, close gates and exit. Neither wake writes §E loss or releases a stop. |
+
+“Holder · wait” (`:628`) amends meaning by requiring proof before a successful return to wait. “Holder · loss wake” (`:636`) and the closure paragraph (`:2304`) retain terminal precedence. An operation already executed remains evidence. Observed closure starts no further proof operation.
 
 ## What acceptance does not change
 
@@ -2411,3 +2468,246 @@ ADDENDUM_A11_END
 # B4 W3 · G4 reader binding · addendum 10 filing note (parent)
 
 Addendum 10 (round A-11) was filed at chain 61 after cross-family review r1 ACCEPTED (MUST 0, SHOULD 1). The parent applied the reviewed text `E/b4-w3-g4-bind-addendum-10.md` (156 lines, SHA-256 `8889568258e02558a82b6440f482db8fecb45d01a4e19e44d308128c3b83c3ec`): the record section was inserted after the addendum 9 section (after `:596` at HEAD `8bca4993`) with the “> ” insertion markers removed and its Authoring sentence completed at filing to the actual outcome — the one at-filing edit the author reserved; the Round B-2 scope paragraph was inserted after the existing B-2 scope at `:565` with the reviewer's SHOULD 1 applied: “Exercise the notice comparison before handing the pair to `_pair`.” is replaced by the reviewer's sentence, which the parent verified against `prep_types.py:654,656` (a wrong receipt or consume target is refused by the existing pair check as `Reason.BINDING`); the design note “Seal cut (addendum 10)” was inserted after `g4-bind-design.md:139`; the protocol registration “Seal notice (addendum 10)” — a meaning amendment — was inserted after `protocol.md:181` and the §H clarification after `:219`. The verbatim copy of addendum 8 (r2) at `:1918–2077` and the addendum 9 section's replacement §5 row at `:594` are unchanged as reviewed: their rows are superseded by the Addendum 10 section above and by the addendum file, not edited in place. The reviewer's BR-8 observation is recorded for Round C: `send_ack` → `transmit(response=false)` → `wire_packet` encodes the 21-key stop ACK, so the 11-key notice needs a new or modified encoder inside the four-file allowlist, recorded in DELTA. Line numbers at HEAD `8bca4993` are cited as such; after this filing every record line from `:566` shifts by 15 and every line from `:596` by 26 more, and the copies filed below shift accordingly.
+
+# B4 W3 · G4 reader binding · review r1 verdict on addendum 11 (verbatim, trailing spaces removed)
+
+# B4 W3 · G4 reader binding · Addendum 11 (round A-12) — cross-family review r1
+
+BR-1: TRUE — protocol.md:134,139-141,153,155,157-167,181,183-190,228,230; record:2301-2304,567-579; holder.c:2773-2821,3141-3144,3173-3174,3193,2480-2495; reader.c:1299; parent.py:242,261,275,1565-1611,1662-1665; prep_types.py:595-597,636-670,750-774; impl-c task:277-281,603-604; attempt22 log:7661-7677 — no frozen input registers a reopenable G4 original establishing both the holder's fsync return and its final cutoff recheck after holder death (the `consume_durable` receipt is appended before the remaining F5 checks at holder.c:2796-2810, so a complete line+receipt can precede a late append/fsync).
+
+BR-2: TRUE — protocol.md:119-126,164,181,189; addendum-8-r2 (resume.consumption from independent reopen); holder.c:2796-2810 — vii is correctly rejected (live credit needs authenticated reader receipt of a return neither §D nor `exit` records, unlike the `after` consume whose credit comes from the reader's independent reopen, not the return); i/iii fail because J2 rows breach the closed §E grammar and a receipt alone precedes its own late-append/fsync checks; iv is closed by :192; v is a new message that still dies before send; vi is the minimal surface (one tag, three rows, existing fsync/readback calls, no new message).
+
+BR-3: TRUE — protocol.md:153,155,157-167,189; prep_types.py:276-310,345,348; holder.c:2773-2821; parent.py:1565-1611 — the `target,stage,calls,read_bytes,read_sha256` appended fields obey the :155 order rule, `target`=H(exact marker incl. LF) binds without a marker field (as `consume.target` already does), `prefix`/`file`/`dir` call arities match J2's durable_prefix+two-fsync sequence, the `dir` row terminates proof exactly as J2's second `native` does (its own append needs no recursive proof), losing the `dir` row loses the final dir-sync cutoff check (under-credit), and begin m1/end m0 with end strictly-before-deadline are J2's actual bounds.
+
+BR-4: TRUE — protocol.md:139-140,183-190,189; reader.c:1387; holder.c:2773-2821,3154-3162 — the reader-qualifies-seal-before-notice amendment is labelled "meaning amendment," holds at both verify cuts, reuses the named J2 primitives, and keeps "the notice grants no release and receives no consume return," so the 11-key/618-byte wire form and one-way transport are untouched.
+
+BR-5: TRUE — protocol.md:165; prep_types.py:750-774,763-774 — the :165 extension's target/predecessor/physical-cursor split is representable because the unconfirmed consume is never ingested into the semantic tip (`loss["target"]==state.tip` still holds with target=H(seal)), the physical consume bytes stay beyond `last_covered`/`unknown_from`, and the "meaning amendment" label is right.
+
+BR-6: TRUE — record:628,636,2301-2302; holder.c:4231-4261 — each filed row is quoted character-for-character; the replacements keep bounded peer `ppoll` under deadline, remaining-time recompute, peer-only poll (barrier fds omitted), closure/expiry terminal outcomes, and no §E loss/no release; decision 3 is implementable because J2's `await_release` surfaces POLLHUP/POLLERR via `fds[1].revents` and checks expiry (`park_until`) before treating the peer event.
+
+BR-7: FALSE — record:636,638,166,167; design:141; impl-c task:123,152-172,179,277-281,296-312,381,603-604 — the record section, §E-row insertion (after :166 before bind, meaning amendment) and design note (a clarification pointing at the already-labelled :165/:189 amendments) are correctly placed and labelled, and the listed impl-c edits are within the parent's authority, BUT the addendum-10 filing note still binds the seal path to "no new tag" at impl-c task:179 and the addendum does not amend it.
+
+BR-8: TRUE — reader.c:1387; holder.c:2773-2821,3154-3162,3141-3144,2805-2821,4231-4261,2480-2495; parent.py:1565-1611; impl-c task:167-237,305-310 — each projection row names an existing J2 primitive doing what the row says; the §E row writer (`emit_enrolled`, holder.c) is inside the four-file allowlist and DELTA rules; the rows add no syscall/refusal/channel/`_Static_assert`; "record its actual encoded bound" is a testable PROJECTIONS.md byte-count deliverable.
+
+BR-9: TRUE — prep_types.py:276-310,345-350,522-524,641-643,653-654,750-774 — option (a) is coherent: `_record` dispatching stage shape/call domains, `ctx["receipt"]` reserved for the original task receipt, reader proof validated before holder's; "a bare raised `_need` discarding covered state is insufficient" matches :641-643 (which preserves via `replace(s, inspection_only=True)`); the bounded guard lives in prep_types.py, not the parent.py checkpoint validator; validating the loss before the :754 latch is consistent with the :757 loss branch ordering; addendum-10 cases and attempt-20 replay are retained.
+
+BR-10: TRUE — addendum-11.md §8/status block; addendum-11-raw.md (compared token-for-token) — no G4 image executed; the reviewed 172-line file differs from the 165-line raw only by 7 re-wrapped long lines (whitespace/continuation markers); status block `ADDENDUM_A12_START/END`, `quotes_checked=116`, `files_written=0`, HEAD=31bc57bd…; author/reviewer families differ and no text depends on the author model.
+
+MUST: 1   SHOULD: 0
+
+MUST-1 (BR-7). The impl-c task edits cover `:277–281`, `:603–604`, `:296–312` and the `:152–172` pointer, but the addendum-10 seal-cut filing note still instructs "no new tag" on this exact path and is not amended. Quoted text at `E/b4-w3-g4-impl-c-task.md:179`: "record the seal-cut division in PROJECTIONS.md and DELTA.md under the §E clause; no new tag, reason, channel, syscall or `_Static_assert`." Replace with: "record the seal-cut division in PROJECTIONS.md and DELTA.md under the §E clause; addendum 11 adds the one journal tag `sync_proof` (this note's 'no new tag' is superseded); no new reason, channel, syscall or `_Static_assert`." (The other residual "no new tag" occurrences — `:123` (addendum 8 consume→resume cut) and `:381` (manifest recovery) — do not bind the seal path and need no note.)
+
+Decision: WITHHELD
+
+anchors_opened=71
+
+```text
+ADDENDUM_A12_REVIEW_R1
+Decision: WITHHELD
+ADDENDUM_A12_REVIEW_R1_END
+```
+
+# B4 W3 · G4 reader binding · review r2 verdict on addendum 11 r2 (verbatim, trailing spaces removed)
+
+# B4 W3 · G4 reader binding · Addendum 11 (round A-12) — cross-family review r2
+
+RR-1: TRUE — r2.diff; r2.md; addendum-11.md; r2.log (deliverable + AUTHOR_STATUS); r2-reviewed-input.txt; r2-pre-hashes.txt — the r2 file is r1 with exactly the diff applied (header gains `:179–180,`; one standalone `>` continuation marker plus the `RCT_NOTE` bullet verbatim; `CC_LINE: UNCHANGED` so the record's change-control sentence stands); 174 lines ≤200, no line >400 chars, no trailing whitespace (grepped `[ \t]+$` and `.{401}` → no matches); both filled author blocks agree (`files_written: 0`, `quotes_checked: 13`, HEAD `31bc57bd…`); HEAD verified via the log's recorded `git rev-parse HEAD` (read-only toolset cannot re-run git).
+
+RR-2: TRUE — impl-c-task.md:176-183,277-281,296-313,603-605,118-125,373-383; r2.md:117-125 — the new bullet quotes the clause exactly as it wraps across `:179–180` ("no new tag, reason, channel, syscall or `_Static_assert`.") and replaces only the tag prohibition with the one tag `sync_proof` while re-affirming no new reason/channel/syscall/`_Static_assert`, ending before the `:180–182` remap and `:392` Round D cite; `:123` (addendum-8 stop consume→resume) and `:381` (manifest recovery) each bind their own path, not the seal path, so after filing the note reads consistently with the ten-tag bullet at `:277–281` and CR-5 at `:603–604`.
+
+RR-3: TRUE — r2.md:67,117-120; addendum-11.md:67,120 — the change-control sentence already names "the tenth tag … amend meaning" as the item, and the note amendment is exactly that tenth-tag change applied to the addendum-10 filing note, so classifying it as a clarification of that named item (not a further item) is correct and the sentence need not name it.
+
+RR-4: TRUE — r2.md:117-125,§8; r2.log (AUTHOR_STATUS); addendum-11.md:§8 — the new bullet is ≤400 chars, stands as its own blockquote paragraph via the `>` marker, and matches the three `> Replace … with …` bullets above; author `codex gpt-6.2-astra` (OpenAI) and reviewer `deepseek/deepseek-v4-pro` differ in family; nothing in the revision depends on the author model; no G4 image executed (`files_written: 0`), §8 residual unchanged.
+
+MUST: 0   SHOULD: 0
+
+Decision: ACCEPTED
+
+anchors_opened=13
+
+```text
+ADDENDUM_A12_REVIEW_R2
+Decision: ACCEPTED
+ADDENDUM_A12_REVIEW_R2_END
+```
+
+# B4 W3 · G4 reader binding · Addendum 11 (round A-12) · The unconfirmed seal consume · r2 as filed
+
+# B4 W3 · G4 reader binding · Addendum 11 (round A-12) · The unconfirmed seal consume
+
+## 1. Gap confirmed
+
+No authorized input registers a reopenable **G4** original that establishes both successful seal-consume fsync and the holder’s final cutoff recheck after the holder dies. `protocol.md:161,183–190` · `g4-bind-design-record.md:2302` · `b4-w3-g4-impl-c-attempt22-blocked.log:7661–7665`.
+
+1. The recovery gap is real, with one correction. Death during the append can leave a torn line. Once the LF is visible, identical complete bytes can survive death on either side of fsync. The line supplies no observation of that return. `g4-bind-design-record.md:2301–2304`.
+2. J2 appends `consumed`, syncs the file and directory, checks the readback, then appends the `consume_durable` fsync receipt. It checks that append and each subsequent fsync before emitting the corresponding `native` record. Its first `native` carries the receipt append interval. `holder.c:2773–2821,3141–3144`.
+3. J2’s second `native` witnesses the final check. Its controller compares the marker, prefix, readback, calls, order and deadline. The holder’s response references the fsync receipt, which the reader requires. A complete marker and receipt alone can survive a failed cutoff check. `parent.py:242,261,275,1565–1611,1662–1665` · `holder.c:3173–3174,3193` · `reader.c:1299`.
+4. Filed B-2 excludes visible pre-fsync bytes from qualification. `_pair` checks the original task receipt and two raw lines. `_consume` checks target, challenge and time. Neither checks an fsync witness. One-sided bind and loss already preserve evidence and latch inspection. `g4-bind-design-record.md:567–579` · `prep_types.py:595–597,636–670,750–774`.
+5. The filed loss target is the last **complete session tip**, which need not be the seal if a complete unconfirmed holder line follows it. The notice follows reader fsync, and J2 uses `durable` for a reader fsync receipt. Neither fact supplies a G4 reader fsync witness. Selecting the qualified seal as loss target requires an express amendment. `protocol.md:153,165–166,183` · `parent.py:275`.
+6. A controller fsync on reopen establishes only its own later operation. Recovery preserves committed effects and actual unknowns. It cannot repair the dead writer’s evidence. `protocol.md:189,192`.
+7. The preceding `after` consume has an authenticated return and a reader-owned `pre_release` frame. The seal notice has neither. J2 supplies a proof *pattern* at this cut, but G4 registers no equivalent sequence today. `protocol.md:181,189,228,230` · `g4-bind-design.md:65,158`.
+8. The nine-tag grammar fixes field order, writer, sequence and exact LF-inclusive cursor advance. Inserting J2 `kind`/origin records or skipping their bytes breaks replay and CR-5. `protocol.md:153,155,157–167` · `holder.c:2480–2495` · `b4-w3-g4-impl-c-task.md:277–281,603–604`.
+
+## 2. Options evaluated
+
+| Option | J2/protocol primitive reused | Clause satisfied or breached | New surface | Verdict |
+|---|---|---|---|---|
+| i. Line + complete J2 fsync receipt sequence | `consume_durable` for holder, `durable` for reader, then file and directory `native` records | Establishes `:189` on independent replay of all intervals. Literal J2 rows breach `:153,155`. | Three foreign records per original | Adopt ordering and termination through vi. |
+| ii. Line alone | §E `consume.consumed_ns` | Cannot establish “Require successful fsync and recheck the cutoff before crediting consumption.” | None | Reject. |
+| iii. Line + J2 fsync receipt alone | `durable_prefix`, then receipt append | A complete receipt can precede rejection of its own late append or either late fsync. `holder.c:2796–2810` | Foreign receipt | Reject. |
+| iv. Controller fsync on reopen | Existing fsync call | Cannot establish the holder’s historical return or cutoff. `:192` closes repair. | Recovery write authority | Reject. |
+| v. Holder→controller confirmation | Post-check send pattern | Death before send or delivery leaves the same ambiguity. A controller observation would also need registration. | New message and evidence path | Reject. |
+| vi. Line + three §E `sync_proof` rows | Project J2’s fsync receipt, file witness and directory witness into one tag with three stages | Satisfies `:189` from either writer’s registered journal after death | Tenth tag, cursor advances, loss-target exception and replay changes | **Adopt.** |
+| vii. Seal consume return | Rebind `:181` on `ipc/ack` to seal `seq`/proof and reopened consume digest/time | Reverses `:189`. Live credit requires actual authenticated reader receipt, both live handles, registered operands, cutoff and independently reopened pair. A dead holder’s seal consume receives no credit under this option. | New return cut and trusted live observation | Reject. |
+
+Under vii, the live coordinator would also have to establish that the reader verified that particular return. Neither the next §D request nor `exit` records it. A later request, an exit or a holder-side send cannot stand in for receipt. `protocol.md:119–126,164,181,189`.
+
+## 3. Decisions
+
+1. Register `sync_proof` only for the reader `seal` and its holder `consume` at `verify-store` and `seal-admission`. Qualify each independently. Keep the notice one-way. `protocol.md:139–140,153,183–190` · `holder.c:2773–2821`.
+2. The terminal directory witness proves that the writer passed the last cutoff check. Death before the fsync receipt append, after it, before or during either receipt fsync, or after the final successful sync but before a complete terminal witness earns no credit. Actual successful work can therefore remain unconfirmed. `holder.c:2787–2821` · `g4-bind-design-record.md:573`.
+3. On **observed** closure, stop qualification immediately, preserve actual terminal evidence, close gates and exit. A queued notice, an appended consume or an unfinished fsync receipt sequence gives no authority to finish after observing closure. Expiry retains `deadline`. A complete proof produced before observation remains available. `g4-bind-design-record.md:628,636,2304`.
+4. Retain separate physical journal positions and qualified loss target. Every attributable complete canonical original occupies its sequence and bytes, including an unconfirmed consume. A qualified seal can therefore be the loss target while a later row owns the physical tip. `protocol.md:134,153,165` · `prep_types.py:569–592,763–774`.
+5. Use bounded proof validation in `_pair`. Preserve the original task receipt comparison separately. At reader death with an unconfirmed consume, retain `checkpointed` for `verify-store` or `LV01 verified` for `seal-admission`, then latch `inspection_only`. `prep_types.py:522–524,641–654,750–774`.
+6. Keep the checkpoint validator unchanged. The tracer alone can resume. Seal qualification authorizes neither a release nor a continuation. `g4-bind-design.md:158` · `protocol.md:189,228,230`.
+
+## 4. Qualified original
+
+A qualified original comprises the independently reopened LF-inclusive marker and its `prefix`, `file` and `dir` proof rows in order. The marker is the reader’s exact `seal` or the holder’s exact `consume` of that seal. A canonical marker, a transport observation and a partial proof sequence each remain evidence of what was observed.
+
+The controller shall reopen both registered streams read-only, reconcile every attributable row, independently resolve B, births, row, nonce, task receipt, challenge, covered prefix and deadline, and replay the calls specified in §5. It shall credit a milestone once only if **both** originals qualify and the other §D comparisons pass. `protocol.md:134,139–140,185–190`.
+
+At reader death after a qualified seal, an absent, torn, mismatched or late holder proof leaves the consume unconfirmed. Preserve the actual bytes and transport observations, target `H(seal)`, retain the predecessor and latch inspection. With a qualified pair, account for the transition before latching loss and target `H(consume)` at this cut. The controller never fsyncs, truncates or repairs
+either stream.
+
+| Replacement recovery row | Durable evidence and survivor action |
+|---|---|
+| After seal fsync, before notice | Preserve the reader and holder prefixes through actual coverage. If the seal qualifies, target it. If its proof is incomplete, target the preceding established tip. No notice or seal consumption is credited. Retain the predecessor and latch inspection. |
+| After notice, before or during seal-consume qualification | Preserve the qualified seal, all holder bytes and actual transport observations. Credit only the complete qualified pair. Otherwise target the seal, retain the predecessor and latch inspection. |
+
+The first row distinguishes reader death after the seal’s own fsync but before its terminal witness. In that interval the controller cannot establish the seal’s qualification either. `protocol.md:165,183,192` · `g4-bind-design-record.md:2301–2304`.
+
+## 5. Insertions
+
+**Design record, after `g4-bind-design-record.md:636`, before `:638`.** Proposed filing text follows. In each pair the first row is the filed text and the second its replacement.
+
+> ## Addendum 11 · The unconfirmed seal consume (round A-12)
+>
+> **Cause.** Round C attempt 22 stopped before its first edit. Reopening a complete holder line could not distinguish death before fsync from death after its return. `b4-w3-g4-impl-c-attempt22-blocked.log:7661–7665`.
+>
+> **Authoring and review.** Read-only design against chain 62, `31bc57bd40a17933fd2fefb6badf592f21de7d31`. Cross-family review pending.
+>
+> **Decision.** Qualify each seal and its consume by independent replay through the writer’s terminal §E `sync_proof`. Preserve unconfirmed bytes. At reader death following a qualified seal, target the seal and withhold phase credit unless its exact consume also qualifies.
+>
+> **Change control.** The tenth tag, its sequence positions, proof-qualified milestones and seal-cut loss target amend meaning. The following replacements supersede addendum 10’s two recovery rows and “Holder · wait”. Supersession of “Holder · loss wake” clarifies the point at which its existing terminal rule applies. Each supersession is a change-control item. Owner veto stops Round C.
+>
+> | Reader death cut | Durable evidence and survivor action |
+> |---|---|
+> | After seal fsync, before notice | Preserve the reader prefix through the seal and the holder prefix through the `after` consume. No notice was sent and no seal consume is due from a dead holder. |
+> | After seal fsync, before notice | Preserve the reader and holder prefixes through actual coverage. If the seal qualifies, target it. If its proof is incomplete, target the preceding established tip. No notice or seal consumption is credited. Retain the predecessor and latch inspection. |
+> | After notice, before durable seal consume | Preserve those prefixes and any actual transport observation. A send, receive or torn holder append earns no seal consumption. If the race instead produced a complete durable consume, account for that actual original. |
+> | After notice, before or during seal-consume qualification | Preserve the qualified seal, all holder bytes and actual transport observations. Credit only the complete qualified pair. Otherwise target the seal, retain the predecessor and latch inspection. |
+>
+> Both recovery replacements amend meaning. The first defines when the seal itself qualifies. The second defines the proof required to advance, and the loss target when that proof is missing. Superseded texts are at `:2301–2302`, also `b4-w3-g4-bind-addendum-10.md:48–49`.
+>
+> | Role | J2 primitive | Projection |
+> |---|---|---|
+> | Holder · wait | J2 deadline calculation and `ppoll`, `holder.c:4231–4254` | Poll only the ACK peer under the registered deadline. At the expected seal cut, accept one valid seal notice, independently reopen and verify the seal, fsync one consume, then poll again. Recompute remaining time on re-entry and interruption. Omit both barrier fds, frame write and release read. |
+> | Holder · wait | J2 deadline calculation and `ppoll`, `holder.c:4231–4254` | Poll the ACK peer alone. At the expected cut, verify one notice and its qualified seal. Append one consume and complete its proof under the deadline while live. Recompute remaining time on re-entry and interruption. Apply the loss-wake row on observed closure or expiry. |
+> | Holder · loss wake | J2 peer event and detection clock, `holder.c:4255–4261` | On closure actually observed while alive, preserve J2 terminal evidence within G4 wait ownership, close local gates and exit. On expiry, preserve `deadline`, veto continuation, close local gates and exit. These terminal outcomes take precedence over a queued notice. Neither writes §E loss or releases a stop. |
+> | Holder · loss wake | J2 peer event and detection clock, `holder.c:4255–4261` | On observed closure, stop even an in-progress qualification, preserve owned terminal evidence, close local gates and exit. On expiry preserve `deadline`, veto, close gates and exit. Neither wake writes §E loss or releases a stop. |
+>
+> “Holder · wait” (`:628`) amends meaning by requiring proof before a successful return to wait. “Holder · loss wake” (`:636`) and the closure paragraph (`:2304`) retain terminal precedence. An operation already executed remains evidence. Observed closure starts no further proof operation.
+
+**Protocol §E, add after `protocol.md:166` and before the existing `bind` row.** Meaning amendment to the closed table at `:155–167`. The following row and its definitions are binding.
+
+> | sync_proof | reader for its seal, holder for its seal consume | `target:H,stage:prefix or file or dir,calls:array,read_bytes:U or null,read_sha256:H or null`, in that order. `target` in every stage is the digest of the exact marker including LF. |
+>
+> A call has exactly `begin_ns:U,end_ns:U,result:signed int64`, in order. Use the measured boot-monotonic call bounds, J2 begin `m1` and end `m0`. The stage and array index fix the operation and its registered object. Require `begin_ns <= end_ns`, ordered nonoverlapping calls and every end strictly before the independently registered applicable deadline.
+>
+> `prefix` has four calls in order: marker write, journal-file fsync, journal-directory fsync, pinned-prefix readback. Require full marker length, zero, zero and full prefix length as results. Require the pinned existing-only reopen to succeed. Compare `read_bytes` and `read_sha256` to the length and hash of the independently reconstructed prefix through the marker.
+>
+> `file` has two calls: the `prefix` row write and its journal-file fsync. `dir` has two calls: the `file` row write and the journal-directory fsync. Require the exact preceding row length and zero as results. Both readback members are null in these stages. Check each measured write and sync against the cutoff. Emit `dir` only after the successful final check.
+>
+> Apply all common fields. Copy the marker’s B, action, row, stimulus, nonce, subject and TID. Require the same writer, birth and registered source. The three rows immediately follow the marker in session order. Each uses the next global and per-TID sequence and extends its writer’s cursor by its own LF-inclusive length. Each cursor’s `previous` binds the preceding exact row.
+>
+> The complete reopened `dir` row terminates proof, as J2 terminates at its second `native`. It attests the preceding calls and final check. Its own append has no recursive fsync-proof requirement and establishes no timestamp for its own completion. Loss of that row loses qualification. The marker’s pre-append `consumed_ns` retains the §E interval check. The later directory-sync end is measured
+> separately.
+
+**Protocol `:165`, extend the loss row.** Meaning amendment. This exception keeps actual cursor and sequence accounting valid when the semantic target precedes the physical tip.
+
+> At these two seal cuts, target the last qualified marker: the consume if the pair qualifies, otherwise the qualified seal, otherwise the preceding established tip. Continue physical global sequence, per-TID positions and writer cursors through all reconciled complete originals. Keep `last_covered` and `unknown_from` tied to the affected source. Preserve torn bytes beyond coverage. Never skip a
+> gap or reuse a sequence.
+
+**Protocol `:189`, replace the paragraph.** Meaning amendment. This also specifies how `:183,186–187` apply when proof rows follow the seal.
+
+> At both verify cuts the reader shall qualify its seal before sending the notice. Notice `seq`, `proof`, `prefix` and `receipt` still name the seal and its operands. Reconcile the following three reader proof rows before appending the holder consume. The holder shall qualify that consume by the same §E proof sequence. The coordinator independently reopens and validates both markers, both
+> sequences and the registered operands.
+>
+> Credit once only on a qualified pair. Preserve late appends and incomplete sequences as prefix evidence. On reader death apply the seal-cut loss target in the loss row and latch inspection. On observed closure or expiry take the terminal outcome immediately. Otherwise return to bounded peer wait with the remaining deadline. The notice grants no release and receives no consume return.
+
+**Protocol `:190` and `:230`.** `:190` needs no new refusal. Missing live coverage uses `reader_coverage_required`, wrong binding uses `packet_binding`, and expiry uses `deadline`. `inspection_only` is the recovery latch. `:230` needs no change because the notice still creates no barrier frame or controller release. `prep_types.py:750–774`.
+
+**Design, after `g4-bind-design.md:141`.** Clarification pointing to the amended §E proof.
+
+> **Seal qualification (addendum 11).** Each writer qualifies its marker through its terminal §E `sync_proof`. At reader death the controller reopens both streams. An unconfirmed holder append leaves the qualified reader seal as the loss target and the milestone at its predecessor. Only the tracer can actually resume.
+
+**Round C task, `b4-w3-g4-impl-c-task.md:179–180,277–281,296–312,603–604`.** Meaning amendments to payload and CR-5. Extend the seal-notice bullet and its projections with §6 below. The reference at `:152–172` should point to addendum 11 for qualification.
+
+> Replace “The nine tags are genesis, held, consume, resume, result, exit, loss, seal, bind” with “The ten tags are genesis, held, consume, resume, result, exit, loss, seal, sync_proof, bind”.
+>
+> In CR-5 replace “§E nine tags” with “§E ten tags, including the three ordered stages of `sync_proof` with their exact call arities, cursor bindings and terminal cutoff check”. Retain the stop ACK, seal notice and their wire bounds.
+>
+> Replace the seal-notice projection’s no-new-tag statement with “Addendum 11 adds one journal tag. Record its actual encoded bound. These projections add no syscall, refusal reason, channel or `_Static_assert`.”
+>
+> Replace “no new tag, reason, channel, syscall or `_Static_assert`.” in the addendum-10 filing note with “addendum 11 supersedes this note’s tag prohibition by adding one journal tag, `sync_proof`. No new reason, channel, syscall or `_Static_assert`.”
+
+## 6. Round C consequence
+
+**Binding insertion at `b4-w3-g4-impl-c-task.md:303–312`.** Replace the consume and reader-notify projections and extend the reopen and wait projections. The additional proof operations amend meaning.
+
+> | Role and step | J2 primitive | Required projection |
+> |---|---|---|
+> | Reader · qualify and notify | `reader.c:1387`, `holder.c:2773–2821,3154–3162` | Append the seal once. Run the registered proof sequence. Only after its terminal row, send the existing notice once before the next §D request. Preserve actual coverage on failure. |
+> | Holder · authenticate and reopen | Existing addendum 10 projections at task `:305–307` | Check peer, ancillary data, live handles and notice. Reopen the reader marker and its three proof rows. Compare the original task receipt, LF-inclusive digests, physical positions and registered operands. |
+> | Holder · consume | `holder.c:3141–3144,2773–2804` | Append one §E consume. File-sync, directory-sync and read back the pinned prefix. Check the cutoff, emit `sync_proof(prefix)` and check its write. |
+> | Holder · finish proof | `holder.c:2805–2821` | Sync the file, check its return and cutoff, emit `file`, then sync the directory, check its return and cutoff, and emit `dir`. Fail closed on failed calls, short writes, mismatch or expiry. Emit only §E records. |
+> | Holder · wait again | `holder.c:4231–4261` | Re-enter peer-only `ppoll` with recomputed remaining time. On observed closure or expiry apply the terminal row, including during qualification. Send no seal consume return. |
+> | Coordinator · recover | `parent.py:1565–1611` as a comparison pattern | Independently reconstruct prefixes, validate exact rows, results, timing and deadline, distinguish physical tip from qualified loss target and record actual coverage before latching. |
+
+## 7. Round B-2 scope
+
+**Binding insertion after `g4-bind-design-record.md:580`.** Meaning amendment to the filed assumption at `:573–579` that pair checks and schemas stay unchanged.
+
+> Choose reducer option (a). Retain the two marker raws. For these two transitions supply the independently reopened proof bytes for each marker in context. Extend `EXTRA` and `WRITERS` for `sync_proof`, both writer roles and the exact stage schemas. `LINE` derives the tenth tag from `EXTRA`. `_checked` dispatches through `_record`, which must check stage shape and call domains.
+> `prep_types.py:276–310,345–350`.
+>
+> At `_pair`, validate the reader marker and its proof before the holder marker and its proof. Keep `ctx["receipt"]` exclusively for the reader’s original task receipt at `:653–654`. J2 `durable` and `consume_durable` are fsync receipts whose operations are represented by `sync_proof`. Ingest each reconciled physical original once. Keep its physical tip separately from the qualified marker.
+>
+> Use one bounded qualification guard for a present consume with absent, incomplete or mismatched proof. Return the preserved state with `inspection_only=True` and `Reason.INSPECTION`, as at `:641–643`. A bare raised `_need` that discards the newly covered state is insufficient. At a death cut validate the controller loss in the same operation before the latch can reject it at `:754`. Apply the
+> `:165` target exception.
+>
+> Keep all addendum 10 cases and attempt-20 loss replay. Update successful seal-pair fixtures, downstream sequence/cursor expectations and tests that enumerate nine tags. Supply valid proofs to existing wrong-task-receipt, wrong-target and expiry cases so their original refusal remains observable. Checkpoint vectors and the checkpoint validator remain unchanged.
+>
+> At both milestones cover each missing or torn stage, death on either side of each receipt fsync, wrong target/writer/order/cursor, late calls including equality at cutoff, and complete proof. Cover reader death before notice with and without a qualified seal. Assert physical positions, loss target, predecessor or single advance, latch and refusal on retry. Pure replay cannot observe live fsync.
+> `prep_types.py:522–524,636–670,750–774`.
+
+## 8. Residual
+
+Cross-family review, owner disposition, twin changes and vectors, native projections, encoded bounds and both builds remain outstanding. No G4 image has been executed. Actual call ordering, cutoff timing, closure observation and which terminal proof bytes survive a real death are first observable in a later qualified round. `protocol.md:134` · `b4-w3-g4-impl-c-attempt22-blocked.log:7670–7676`.
+
+## 9. Owner sentence
+
+Approve or veto the tenth §E tag, its terminal directory witness and the qualified loss target at both seal cuts, with the existing tracer authority, one-way notice, terminal closure and expiry outcomes, checkpoint validator and syscall surface preserved.
+
+```text
+ADDENDUM_A12_START
+HEAD=31bc57bd40a17933fd2fefb6badf592f21de7d31
+quotes_checked=116
+files_written=0
+ADDENDUM_A12_END
+```
+
+# B4 W3 · G4 reader binding · addendum 11 filing note (parent)
+
+Addendum 11 (round A-12) was filed at chain 63 after cross-family review r1 WITHHELD (MUST 1, SHOULD 0) on the drafted addendum `E/b4-w3-g4-bind-addendum-11.md` (172 lines, SHA-256 `321057cd9de7fb72ccafcd516cfb8c81fa231e662aa85938bccbeecc6441c81b`) and review r2 ACCEPTED (MUST 0, SHOULD 0) on the revision `E/b4-w3-g4-bind-addendum-11-r2.md` (174 lines, SHA-256 `38a3f81ca3d2a95308e21797d2c40eb0add3baf056b656e801406fef47a158cf`), whose only changes are the “Round C task” header naming `b4-w3-g4-impl-c-task.md:179–180` and one replacement bullet for the addendum-10 filing note's “no new tag” clause (the parent added the blockquote continuation marker before that bullet). The parent applied the reviewed r2 text: the record section was inserted after the addendum 10 section (after `:637` at HEAD `31bc57bd`) with the “> ” insertion markers removed and its Authoring sentence completed at filing to the actual outcomes — the one at-filing edit the author reserved; addendum 10's recovery rows (`:2301–2302`), its “Holder · wait” (`:628`) and “Holder · loss wake” (`:636`) rows and the closure paragraph (`:2304`) are unchanged as reviewed and superseded by the Addendum 11 section, not edited in place. The Round B-2 scope paragraphs were inserted after the addendum 10 scope at `:580` (98-column wrap of the addendum's §7 block, tokens unchanged). In `protocol.md` the `sync_proof` row was inserted after the `seal` row (`:166`) before `bind`; its five definition paragraphs were inserted after the table (`:167`) with the parent-written lead “**`sync_proof` stages (addendum 11).**” on the first; the `loss` row (`:165`) was extended in its meaning cell by the addendum's two sentences; the credit paragraph `:189` was replaced by the addendum's two paragraphs; `:190` and `:230` are unchanged as the addendum directs. In `g4-bind-design.md` the note “Seal qualification (addendum 11)” was inserted after `:141`. The Round C task edits the addendum names (`:152–172` pointer, `:179–180`, `:277–281`, `:296–312`, `:603–604`) are applied at chain 64 with the forward remap. Line numbers at HEAD `31bc57bd` are cited as such; after this filing every record line from `:581` shifts by 29 and every line from `:638` by 28 more; every protocol line from `:167` shifts by 1, from `:168` by 11 and from `:190` by 13; every design line from `:142` shifts by 2; the copies filed below shift accordingly.
