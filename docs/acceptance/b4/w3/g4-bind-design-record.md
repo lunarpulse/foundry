@@ -591,6 +591,12 @@ Addendum 2 proposes one reader-only syscall departure for S12/S13. Owner approva
 > each reconciled physical original once. Keep its physical tip separately from the qualified
 > marker.
 >
+> Clarifying annotation (addendum 13, round A-14) on the sentence beginning “Keep” above (chain-66 `:588–590`). The filed copy is preserved. Read the sentence as follows:
+>
+> Keep `ctx["receipt"]` exclusively for the original receipt registered for the cut at
+> `prep_types.py:653–654`: the verified store receipt at LV01 `verify-store` and the original task
+> receipt at LV02 `seal-admission`.
+>
 > Use one bounded qualification guard for a present consume with absent, incomplete or mismatched
 > proof. Return the preserved state with `inspection_only=True` and `Reason.INSPECTION`, as at
 > `:641–643`. A bare raised `_need` that discards the newly covered state is insufficient. At a
@@ -611,6 +617,9 @@ Addendum 2 proposes one reader-only syscall departure for S12/S13. Owner approva
 > Replay an own-source cursor gap from the last validated prefix and the independently supplied
 > controller `loss` in the same loss operation. Keep torn bytes outside the originals. Preserve
 > addendum 11’s seal-cut qualification cases and the existing checkpoint vectors and validator.
+> Supply the independently registered original receipt bytes in `ctx["receipt"]` at each verify
+> pair (LV01 verified §C store receipt, LV02 original task receipt), carry each accepted seal’s
+> receipt digest in state, and keep fsync evidence in the separate `sync_proof` sequences.
 
 ## Addendum 9 · L02 reader death after durable consume (round A-10)
 
@@ -705,6 +714,18 @@ Both recovery replacements amend meaning. The first defines when the seal itself
 **Decision.** On a verified own-source gap the native reader or holder vetoes immediately, preserves the entire stream and takes refusal exit without another append. The controller independently verifies the affected source and authors `cursor-gap` on its own source under §E, including the existing seal-cut target rule.
 
 **Change control.** This meaning amendment narrows the attempt-5 division of `loss` authorship for “cursor gap detected by the reader” to a gap in another principal’s source with an intact reader journal. It assigns own-source gap recovery to Round D. Owner veto stops Round C and reopens this ruling.
+
+## Addendum 13 · The original receipt at each verify cut (round A-14)
+
+**Cause.** Round C attempt 24 stopped before its first edit. The addendum 11 holder projection calls for a task receipt at LV01, while §D requires the verified store receipt there and the task receipt first arises at LV02.
+
+**Authoring.** Read-only design against chain 66, `7ed556adaa11d90a67004d0dcbc51296b9a0d813`. `b4-w3-g4-impl-c-attempt24-blocked.log:6510–6525`.
+
+**Review.** Cross-family review pending at authoring. The parent records its disposition at filing.
+
+**Decision.** The holder compares the authenticated notice and seal receipt members with SHA-256 of the registered original for the cut. The reducer compares that original with the seal. Use the verified public store receipt at LV01 `verify-store` and the original task receipt at LV02 `seal-admission`.
+
+**Change control.** Clarification of addendum 11 §6 and §7 and their carried copies. Protocol §D and §E retain their receipt operands and checks. Owner veto stops Round C and reopens this ruling.
 
 ## What acceptance does not change
 
@@ -2688,6 +2709,10 @@ The first row distinguishes reader death after the seal’s own fsync but before
 > | Holder · finish proof | `holder.c:2805–2821` | Sync the file, check its return and cutoff, emit `file`, then sync the directory, check its return and cutoff, and emit `dir`. Fail closed on failed calls, short writes, mismatch or expiry. Emit only §E records. |
 > | Holder · wait again | `holder.c:4231–4261` | Re-enter peer-only `ppoll` with recomputed remaining time. On observed closure or expiry apply the terminal row, including during qualification. Send no seal consume return. |
 > | Coordinator · recover | `parent.py:1565–1611` as a comparison pattern | Independently reconstruct prefixes, validate exact rows, results, timing and deadline, distinguish physical tip from qualified loss target and record actual coverage before latching. |
+>
+> Clarifying annotation (addendum 13, round A-14) on the “Holder · authenticate and reopen” row above (chain-66 `:2686`). The filed row is preserved; its task reference is chain-62 numbering, and the corresponding chain-66 projection rows are at `b4-w3-g4-impl-c-task.md:357–364`. Read the row as follows:
+>
+> | Holder · authenticate and reopen | Existing addendum 10 projections at task `:305–307` | Check peer, ancillary data, live handles and notice. Reopen the reader marker and its three proof rows. Compare seal and notice `receipt` to SHA-256 of the registered original (LV01 verified §C store receipt, LV02 original task receipt), LF-inclusive digests, physical positions and registered operands. |
 
 ## 7. Round B-2 scope
 
@@ -2697,6 +2722,12 @@ The first row distinguishes reader death after the seal’s own fsync but before
 > `prep_types.py:276–310,345–350`.
 >
 > At `_pair`, validate the reader marker and its proof before the holder marker and its proof. Keep `ctx["receipt"]` exclusively for the reader’s original task receipt at `:653–654`. J2 `durable` and `consume_durable` are fsync receipts whose operations are represented by `sync_proof`. Ingest each reconciled physical original once. Keep its physical tip separately from the qualified marker.
+>
+> Clarifying annotation (addendum 13, round A-14) on the sentence beginning “Keep” above (chain-66 `:2699`). The filed copy and its carried copy (chain-66 `:588–590`) are preserved. Read the sentence as follows:
+>
+> Keep `ctx["receipt"]` exclusively for the original receipt registered for the cut at
+> `prep_types.py:653–654`: the verified store receipt at LV01 `verify-store` and the original task
+> receipt at LV02 `seal-admission`.
 >
 > Use one bounded qualification guard for a present consume with absent, incomplete or mismatched proof. Return the preserved state with `inspection_only=True` and `Reason.INSPECTION`, as at `:641–643`. A bare raised `_need` that discards the newly covered state is insufficient. At a death cut validate the controller loss in the same operation before the latch can reject it at `:754`. Apply the
 > `:165` target exception.
@@ -2936,3 +2967,186 @@ ADDENDUM_A13_END
 # B4 W3 · G4 reader binding · addendum 12 filing note (parent)
 
 Addendum 12 (round A-13) was filed at chain 65 after cross-family review r1 WITHHELD (MUST 1, SHOULD 0) on the drafted addendum `E/b4-w3-g4-bind-addendum-12.md` (139 lines, SHA-256 `b4d95fc9d6dd9982ad20453f8fb2ae07ebc338879c0c4d1ec2a00ff185d4f270`) and review r2 ACCEPTED (MUST 0, SHOULD 0) on the revision `E/b4-w3-g4-bind-addendum-12-r2.md` (139 lines, SHA-256 `ed1e90ae7e6c07a969a49d95ae2c2525ba74c38782347277662ce36df835f9d6`), whose only change is the options-table row (iv) (457 → 391 characters, five cells, both anchors and the verdict cell unchanged; diff −1/+1). The parent applied the reviewed r2 text: the record section was inserted after the addendum 11 section (after `:694` at HEAD `66b667a3`) with the “> ” insertion markers removed and its Authoring sentence completed at filing to the actual outcomes — the one at-filing edit the author reserved. The Round B-2 scope paragraph was inserted after the addendum 11 scope at `:609` (98-column wrap of the addendum's §5 block, tokens unchanged). In `protocol.md` the `loss` row (`:165`) was extended in its meaning cell by the addendum's three sentences; `:167` and `:205` are unchanged as the addendum directs. In `g4-bind-design.md` the note “Own-source cursor gap (addendum 12)” was inserted after `:143`. The Round C task edits the addendum names (`:340` projection rows, `:342–343` reporting and Round D scope, `:516` division bullet) are applied at chain 66 with the forward remap. Line numbers at HEAD `66b667a3` are cited as such; after this filing every record line from `:610` shifts by 4 and every line from `:695` by 10 more; every design line from `:144` shifts by 2; the protocol line count is unchanged; the copies filed below shift accordingly.
+
+# B4 W3 · G4 reader binding · review r1 verdict on addendum 13 (verbatim, trailing spaces removed)
+
+# B4 W3 · G4 binding · Addendum 13 (A-14) · cross-family review r1
+
+BR-1: TRUE — addendum-13.md vs attempt2.log:936–1045,1046–1157; addendum-13-task.md §1; attempt24-blocked.log:6510–6530,1–2,6545–6551; refs/heads/w3-integration — reviewed file matches both log copies verbatim; 116 lines ≤180; status block shows `quotes_checked=51`, `files_written=0`, HEAD `7ed556ad…`; task §1 HEAD line equals log line 6516 (incl. repeated `cbc51296b9a0d`); real HEAD resolves to `7ed556adaa11d90a67004d0dcbc51296b9a0d813`.
+
+BR-2: TRUE — protocol.md:139–140,166; g4-bind-design.md:257; record:2331,2450,2686,2699 — :139 names the store receipt and original public receipt hash, :140 names the original task receipt, :166 joins each row's original, :2331/:2450 stay generic, :2686/:2699 add the "task" qualifier, design:257 puts the task receipt at LV02; no authorized input makes the LV02 task receipt an LV01 input.
+
+BR-3: TRUE — protocol.md:130,139,140,166,198; prep_types.py:555 — each options row cites the correct sentences and (i)/(ii)/(iv) rejections follow; (iii) "New surface: None" holds (no key/syscall/reason/channel/tag/_Static_assert added; state `receipt` pre-exists at :555; checkpoint vectors/validator unchanged).
+
+BR-4: TRUE — protocol.md:44–45,96–97,130,139; holder.c:2773–2821,4995,6653–6663 — prepare-store registration, PM pins, action/nonce match and reopen-at-source each supported; `read_checkpoint` (:4995), `resolve_original` (:6653–6663), `publish_receipt` fsync/readback (:2773–2821) exist and match decision 2; LV01 registration is the existing §C issuance, not new surface.
+
+BR-5: TRUE — prep_types.py:448–459,522–524,555,606–610,636–670 — `_pair` hashes `ctx["receipt"]` against `a["receipt"]` (:649–657), stores `receipt=a.get("receipt", s.receipt)` (:658–670); `receipt=None` at :555; `_decision` rehashes seal/receipt/proposal/acceptance originals (:606–610), so campaign.bind rehash matches decision 4.
+
+BR-6: TRUE — protocol.md:195–203; impl-c-task.md:157–160 — decision 5's eleven keys, order, types, 618-byte bound and once-only credit match both anchors.
+
+BR-7: FALSE — record:2686,2699,588–590,600–613,707–709; task:360; protocol:139,166,198; design:143,145 — all anchors are right, but the §6 annotation and the Round C replacement row rewrite/drop non-receipt sentences rather than changing only the receipt sentence.
+
+BR-8: TRUE — test_g4_protocol.py:100–107,154–169,191–193,554–559; record:600–603 — replay builds different bytes per row (:164), §C reply uses a separate public receipt (:192–193), reply test matches; `pair(..., receipt=)` supports the substitution vectors; no conflict with "keep all addendum 10 cases / checkpoint vectors unchanged".
+
+BR-9: TRUE — protocol:139,166,198; design:143,145; addendum §8/§9 — no protocol/design text amended; §8 states no G4 image executed; §9 is one owner sentence; author (codex gpt-6.2-astra) ≠ reviewer (deepseek); nothing depends on the author model.
+
+BR-10: TRUE — record:698–707,2651–2660 — record section, two annotations, B-2 sentence, task row, PROJECTIONS/DELTA statement all present and unambiguous; no contradiction with addendum 12's filed text or addendum 11's amendment paragraph.
+
+MUST: 1   SHOULD: 0
+
+MUST-1 (BR-7). The Round C §4 replacement row and the §5 "Round C task" copy (and the addendum 11 §6 annotation at record `:2686`) do not preserve every non-receipt sentence of the filed rows. Filed `task:360` cell 3 reads: "Project existing-only registered lookup and `resolve_original` onto the reader journal. Verify the LF-inclusive seal digest, coverage, prefix, receipt and registration. Reopen the reader marker and its three proof rows. Compare the original task receipt, LF-inclusive digests, physical positions and registered operands." The addendum's replacement drops sentence 1 and rewrites sentences 2–3 ("Reopen the registered reader seal and three proof rows. Verify LF-inclusive digests, coverage, prefix, physical positions and registered operands."). Change the replacement row to keep sentences 1–3 verbatim and alter only the receipt sentence, e.g.: `> | Holder · reopen | \`holder.c:6653–6663,4995\` | Project existing-only registered lookup and \`resolve_original\` onto the reader journal. Verify the LF-inclusive seal digest, coverage, prefix, receipt and registration. Reopen the reader marker and its three proof rows. Reopen existing-only the registered original for the cut (LV01 verified store receipt, LV02 task receipt) and match SHA-256 of its exact bytes to the seal member and the authenticated notice \`receipt\`; mismatch: \`packet_binding\`. |` The §6 annotation at record `:2686` must likewise keep "Reopen the reader marker and its three proof rows." verbatim and change only "Compare the original task receipt, …" — its "Reopen the registered reader marker and three proof rows. Check LF-inclusive digests, coverage, prefix, positions and registered operands." alters a non-receipt sentence and the non-receipt clauses of the receipt sentence.
+
+Decision: WITHHELD
+anchors_opened=50
+
+```text
+ADDENDUM_A14_REVIEW_R1
+Decision: WITHHELD
+ADDENDUM_A14_REVIEW_R1_END
+```
+
+# B4 W3 · G4 reader binding · review r2 verdict on addendum 13 r2 (verbatim, trailing spaces removed)
+
+# B4 W3 · G4 reader binding · Addendum 13 (A-14) · cross-family review r2
+
+RR-1: TRUE — refs/heads/w3-integration; r2.md (whole, :40-83 raw); r1.md:40-83 raw; r2.diff; r2-reviewed-input.txt; r2.log:160-190 — HEAD resolves to `7ed556adaa11d90a67004d0dcbc51296b9a0d813`; the diff is exactly −3+3 (ROW_RC at `:47`/`:79` without `> `, ROW_A11S6 at `:67` with `> `), the r2 log's two code-block copies of both rows are verbatim-identical, its status block shows `quotes_checked=2`/`files_written=0`/HEAD `7ed556ad…`, and grep finds no line ≥401 chars, no trailing whitespace, no tab.
+
+RR-2: TRUE — task:360; record:2686; r2.md:40-43,89-91; protocol.md:139-140,198 — cell by cell, ROW_RC and ROW_A11S6 keep cells 1–2 and every non-receipt sentence/clause byte-identical and change only "the original task receipt" to the cut's SHA-256 operand; the compressed "SHA-256(LV01 store/LV02 task)" is unambiguous because §4 `:42` names the LV01 verified §C store receipt and the LV02 original task receipt, §6 `:89` resolves "the cut's receipt from its registered source", and protocol `:139`/`:140`/`:198` pin store-vs-task plus the three-way comparison — no further revision is needed within 400 characters.
+
+RR-3: TRUE — r2.md:24,29; r1.md:40-43,71,75,83 vs r2.md — both rows read as option (iii) "Original registered for the cut" (`:24`) and decision 1 (`:29`); the retained clause "LF-inclusive digests, physical positions and registered operands" is verbatim; §4's normative paragraphs, the §7 "Keep …" (`:71`), the B-2 sentence (`:75`) and the PROJECTIONS/DELTA statement (`:83`) are byte-identical to r1.
+
+RR-4: TRUE — r2.md:47,67,79; r2.log:160-190; r2b.log:100-121 — each row is one physical line of 399 (ROW_RC, no prefix) and 398 (ROW_A11S6, with `> `) characters ≤400, a well-formed three-cell table row with no tab; author `codex gpt-6.2-astra` ≠ reviewer `deepseek/deepseek-v4-pro`; nothing depends on the author model; §8/§9 are unchanged (no diff hunk past `:79`) and §8 states no G4 image executed.
+
+MUST: 0   SHOULD: 0
+
+Decision: ACCEPTED
+anchors_opened=13
+
+```text
+ADDENDUM_A14_REVIEW_R2
+Decision: ACCEPTED
+ADDENDUM_A14_REVIEW_R2_END
+```
+
+# B4 W3 · G4 reader binding · Addendum 13 (round A-14) · The original receipt at each verify cut · r2 as filed
+
+# B4 W3 · G4 reader binding · Addendum 13 · The original receipt at each verify cut (round A-14)
+
+## 1. Gap confirmed
+
+Protocol §D defines the original verified store receipt at LV01 `verify-store` and the original task receipt at LV02 `seal-admission`; no authorized input makes the LV02 task receipt an LV01 input. `protocol.md:139–140`, `g4-bind-design.md:257`.
+
+- **§D.** LV01 requires the original public receipt hash and an independent existing-only store reopen. LV02 requires verified LV01 as predecessor and names the original task actor and receipt. The common `seal` row joins each row’s verified effects to its original receipt. `protocol.md:139–140,166`.
+- **§C.** The successful reply binds the public receipt exactly as produced to the action, stimulus nonce and B under the same registration. PM pins issuer and issuance source. `check_reply` compares B, correlates action and nonce, and hashes independently supplied bytes. Its caller supplies their provenance. `protocol.md:44–45,96–97,130`, `prep_types.py:448–459`.
+- **§E.** At both cuts the holder compares authenticated notice `receipt:H` to the seal member and the digest of the independently registered original. The notice cannot select the source. `protocol.md:195–200`.
+- **Reducer.** Both transitions use `seal`/`consume`. `_pair` selects LV01 or LV02 by event and compares the supplied original to the seal. A successful pair stores its receipt digest. The later `campaign.bind` checks the LV02 digest. `prep_types.py:522–524,555,606–610,636–670`.
+- **Addendum 10.** Decision 1 requires the pair, original receipt, registered challenge and consumption interval. Its holder row requires the receipt and registration at the cut. Both agree with §D and §E. `g4-bind-design-record.md:2331,2450`.
+- **Addendum 11.** The holder projection and the B-2 sentence both qualify the original as “task.” The latter reserves `ctx["receipt"]` for the seal operand and assigns fsync evidence to `sync_proof`. That separation applies at both cuts. `g4-bind-design-record.md:2683–2690,2694–2700,588–592`.
+- **Round C.** The task carries the same qualifier. Applied literally, it leaves a valid LV01 session checkpointed while waiting for a receipt that first arises at LV02. The decisive chronology is “The original task receipt and first snapshot arise at LV02.” The nearby designation sentence concerns original-channel access. `b4-w3-g4-impl-c-task.md:360`, `g4-bind-design.md:257`, `protocol.md:140`.
+- **Scope of the conflict.** Addendum 10 preserves the original of the cut. Addendum 11 changes qualification and loss targeting while preserving the notice’s reference to the seal and its operands. Neither redefines the receipt in `protocol.md:139,166,198`. The conflicting qualifier and its carried copies are the gap. `g4-bind-design-record.md:2331,2450,2651–2660,2686,2699`.
+
+The attempt-24 quotation matches the log, including its literal `HEAD=` line. The clean checkout and chain-66 bundle agree on the HEAD in the status block. `b4-w3-g4-impl-c-attempt24-blocked.log:6510–6525,6528–6530`.
+
+## 2. Options evaluated
+
+| Option | J2/protocol primitive reused | Clause satisfied or breached | New surface | Verdict |
+|---|---|---|---|---|
+| (i) Task receipt at both cuts | Existing lookup against the LV02 task registration | Satisfies `:140` only at LV02. At LV01 it cannot supply the store hash (`:139`), join the row original (`:166`) or compare its digest (`:198`). LV02 requires verified LV01. | Introduces a future prerequisite | Reject. A valid LV01 session cannot advance. |
+| (ii) Skip LV01 comparison | Reader-journal reopen and seal hash alone | Omits the original public receipt hash (`:139`), leaves the join to the original receipt unchecked (`:166`) and omits the holder’s digest comparison (`:198`). | Removes an independent check | Reject. A matching seal and notice cannot establish the receipt’s provenance. |
+| (iii) Original registered for the cut | §C retention, PM pins, J2 existing-only lookup and `resolve_original` | Satisfies `:130,139,140,166,198`. LV01 reopens the registered `prepare-store` issuance. LV02 reopens the original task receipt. | None | Adopt. Both cuts can meet their stated prerequisites. |
+| (iv) Amend §D to rename the LV01 operand | Existing seal and notice could carry another digest | A different original replaces the public receipt required at `:130,139` and changes the join at `:166,198`. A second name for the same bytes resolves nothing in §D. | Changed operand contract or redundant alias | Reject. The projection is the text requiring correction. |
+
+## 3. Decisions
+
+1. **Holder.** At LV01 use the `prepare-store` issuance registration for the selected entry in the independently held B. Match its PM-pinned `receipt_issuer` and `receipt_source`, action and active stimulus nonce. Reopen the public original retained at that source exactly as produced. At LV02 reopen the registered original task receipt. `protocol.md:44–45,96–97,130,139–140,197–198`.
+2. **Independent access.** Project J2’s existing-only registered lookup and `resolve_original` using the holder’s own registration and source pin. The reader stream supplies the seal and proof rows. The issuance source supplies the LV01 receipt bytes independently of that stream. `publish_receipt` supplies the fsync and pinned-prefix readback pattern. `holder.c:2773–2821,4995,6653–6663`,
+`b4-w3-g4-impl-c-task.md:201–204`.
+3. **Reducer.** The replay caller supplies the cut’s original bytes in `ctx["receipt"]`. `_pair` checks their SHA-256 against `a["receipt"]` and checks the consume target against the exact seal. Notice authentication and comparison belong to the holder. The registered challenge and interval retain their existing separate checks. `prep_types.py:649–657,665–670`, `protocol.md:196–200`.
+4. **State and bind.** State starts with `receipt=None`. The checkpoint preserves it. A successful `verify-store` stores the store digest. A successful `seal-admission` replaces it with the task digest and stores the LV02 seal digest. At `campaign.bind`, `_decision` rehashes each principal’s originals and checks its bind record against that LV02 seal and receipt.
+`prep_types.py:555,606–610,639–646,658–670`.
+5. **Notice.** Keep the eleven keys in order: `schema_version,b,id,writer_birth,subject,tid,stimulus_nonce,seq,proof,prefix,receipt`. `receipt:H` names the seal operand for the expected cut. Authentication, types, compact framing, 618-byte bound and once-only credit remain as filed. `protocol.md:195–203`, `b4-w3-g4-impl-c-task.md:157–160`.
+6. **Change control.** This is a clarification. It restores §D’s explicit operand in the holder and B-2 projections. It adds no key, syscall, reason, channel, tag or `_Static_assert`. The checkpoint vectors and validator stay unchanged. `protocol.md:139–140,166,198`, `g4-bind-design-record.md:600–613,2686,2699`.
+
+## 4. Receipt operand per cut
+
+Before appending `consume`, the holder shall establish `SHA-256(reopened original bytes) == seal.receipt == authenticated notice.receipt`. Hash the receipt exactly as issued. Hash the canonical seal including its LF. Independently verify the covered predecessor, physical positions, registration and the reader’s three proof rows. `protocol.md:130,195–200`.
+
+At LV01 the original is the verified §C public store receipt under the same `prepare-store` registration. At LV02 it is the original task receipt under the `seal-admission` registration. A wrong receipt or binding yields `packet_binding`. A missing durable original, transition operand or required coverage yields `reader_coverage_required`. Expiry yields `deadline`. None advances the milestone.
+`protocol.md:139–140,203`.
+
+Round C §4 replacement row, ready to file as an annotation to `b4-w3-g4-impl-c-task.md:360`:
+
+| Holder · reopen | `holder.c:6653–6663,4995` | Project existing-only registered lookup and `resolve_original` onto the reader journal. Verify the LF-inclusive seal digest, coverage, prefix, receipt and registration. Reopen the reader marker and its three proof rows. Compare seal/notice `receipt` to SHA-256(LV01 store/LV02 task), LF-inclusive digests, physical positions and registered operands. |
+
+## 5. Insertions
+
+**Design record.** After `g4-bind-design-record.md:707` and blank line `:708`, before heading `:709`, file this section:
+
+> ## Addendum 13 · The original receipt at each verify cut (round A-14)
+>
+> **Cause.** Round C attempt 24 stopped before its first edit. The addendum 11 holder projection calls for a task receipt at LV01, while §D requires the verified store receipt there and the task receipt first arises at LV02.
+>
+> **Authoring.** Read-only design against chain 66, `7ed556adaa11d90a67004d0dcbc51296b9a0d813`. `b4-w3-g4-impl-c-attempt24-blocked.log:6510–6525`.
+>
+> **Review.** Cross-family review pending at authoring. The parent records its disposition at filing.
+>
+> **Decision.** The holder compares the authenticated notice and seal receipt members with SHA-256 of the registered original for the cut. The reducer compares that original with the seal. Use the verified public store receipt at LV01 `verify-store` and the original task receipt at LV02 `seal-admission`.
+>
+> **Change control.** Clarification of addendum 11 §6 and §7 and their carried copies. Protocol §D and §E retain their receipt operands and checks. Owner veto stops Round C and reopens this ruling.
+
+**Addendum 11 §6.** Clarifying annotation at `g4-bind-design-record.md:2686`. Preserve the filed row. Its historical task reference is chain-62 numbering; the corresponding chain-66 projection rows are at `b4-w3-g4-impl-c-task.md:357–364`. Read the row as follows:
+
+> | Holder · authenticate and reopen | Existing addendum 10 projections at task `:305–307` | Check peer, ancillary data, live handles and notice. Reopen the reader marker and its three proof rows. Compare seal and notice `receipt` to SHA-256 of the registered original (LV01 verified §C store receipt, LV02 original task receipt), LF-inclusive digests, physical positions and registered operands. |
+
+**Addendum 11 §7.** Clarifying annotation at `g4-bind-design-record.md:2699` and its carried sentence at `:588–590`. Preserve both filed copies. Read the sentence beginning “Keep” as follows:
+
+> Keep `ctx["receipt"]` exclusively for the original receipt registered for the cut at `prep_types.py:653–654`: the verified store receipt at LV01 `verify-store` and the original task receipt at LV02 `seal-admission`.
+
+**Binding Round B-2 scope.** After `g4-bind-design-record.md:611–613`, before `:614`, insert this clarification:
+
+> Supply the independently registered original receipt bytes in `ctx["receipt"]` at each verify pair (LV01 verified §C store receipt, LV02 original task receipt), carry each accepted seal’s receipt digest in state, and keep fsync evidence in the separate `sync_proof` sequences.
+
+**Round C task.** Clarifying annotation at `b4-w3-g4-impl-c-task.md:360`. Preserve the filed copy. Apply this replacement row:
+
+| Holder · reopen | `holder.c:6653–6663,4995` | Project existing-only registered lookup and `resolve_original` onto the reader journal. Verify the LF-inclusive seal digest, coverage, prefix, receipt and registration. Reopen the reader marker and its three proof rows. Compare seal/notice `receipt` to SHA-256(LV01 store/LV02 task), LF-inclusive digests, physical positions and registered operands. |
+
+**Round C reporting.** Under the §E seal-cut entry in both `PROJECTIONS.md` and `DELTA.md`, as directed by `b4-w3-g4-impl-c-task.md:178–180,208`, use this statement:
+
+> The holder reopens the §C verified store receipt for LV01 `verify-store` and the original task receipt for LV02 `seal-admission` through the cut’s independent registration. Before consume, it matches SHA-256 of the exact original to both the sealed and authenticated notice `receipt`. A mismatch refuses `packet_binding`. Missing original or coverage refuses `reader_coverage_required`.
+
+**Protocol and design notes.** `protocol.md:139` already names the store receipt and its hash. `:166` already joins the row to its original. `:198` already requires the three-way comparison. Each stands without a note. `g4-bind-design.md:143` governs qualification and `:145` governs cursor gaps. Neither rule changes, so no note follows `:145`.
+
+## 6. Round C consequence
+
+The holder performs two independent reopens. It resolves the reader seal and following proof rows from the continuing reader cursor, then resolves the cut’s receipt from its registered source. The notice supplies neither a path nor an original. The challenge and interval still come from the holder’s existing fixture registration. `protocol.md:197–200`, `b4-w3-g4-impl-c-task.md:166–175`.
+
+Only a matching, qualified reader seal permits the holder to append and qualify its consume. Retain the existing send-once projection and the `publish_receipt` sync/readback pattern. J2 `durable` and `consume_durable` describe fsync evidence; neither supplies the store or task receipt. `reader.c:1387`, `holder.c:2773–2821`, `g4-bind-design-record.md:2685–2689,2699`.
+
+## 7. Round B-2 scope
+
+The existing positive replay already distinguishes the two receipts. It constructs different LF-terminated bytes from `row`, seals each digest, passes the matching bytes through `pair`, and uses the final LV02 bytes for both bind originals. The chronology test replays both transitions. A new positive vector solely to distinguish the two byte strings is unnecessary.
+`test_g4_protocol.py:100–107,154–185,516–526`.
+
+The §C reply test uses a separate synthetic public receipt. When updating the existing successful pair fixture for addendum 11, use the same LV01 original for the §C reply and the LV01 seal. Exercise cross-cut substitution in both directions with otherwise valid proofs and assert `packet_binding` and no phase advance. Preserve the existing wrong-receipt, target and expiry cases.
+`test_g4_protocol.py:166–169,191–193,554–559`, `g4-bind-design-record.md:600–609`.
+
+## 8. Residual
+
+No G4 image has been executed. Attempt 24 made no edit or build. Native source conformance, function dispositions, projection and frame-bound checks, builds and B-2 proof replay remain unverified. The holder’s actual existing-only reopen of the §C issuance at LV01, including its source binding and comparison before consume, is first observed in a later qualified round. Pure replay cannot establish
+live reopen or fsync.
+
+## 9. Owner sentence
+
+Approve or veto freezing the verified §C store receipt at LV01 and the original task receipt at LV02 for holder comparison and reducer replay, with the existing notice, proof sequence, refusal reasons, implementation surface and checkpoint validator unchanged.
+
+```text
+ADDENDUM_A14_START
+HEAD=7ed556adaa11d90a67004d0dcbc51296b9a0d813
+quotes_checked=51
+files_written=0
+ADDENDUM_A14_END
+```
+
+# B4 W3 · G4 reader binding · addendum 13 filing note (parent)
+
+Addendum 13 (round A-14) was filed at chain 67 after cross-family review r1 WITHHELD (MUST 1, SHOULD 0) on the drafted addendum `E/b4-w3-g4-bind-addendum-13.md` (116 lines, SHA-256 `d230ac526137f67397ba2f897ee523813b951a8025b58355fc06b3dfb871ae78`) and review r2 ACCEPTED (MUST 0, SHOULD 0) on the revision `E/b4-w3-g4-bind-addendum-13-r2.md` (116 lines, SHA-256 `da48e56fc95c4c96402631ef6e9a6f47a0a26b53b9e2b105622abb5bc394dafc`), whose only changes are the §4 replacement row (`:47`), the addendum 11 §6 annotation row (`:67`) and the §5 “Round C task” copy (`:79`): the author's r2 rows keep cells 1–2 and every non-receipt sentence and clause of the filed rows and change only the operand of the receipt comparison (diff −3/+3). `ROW_RC` (399 characters) is filed without the “> ” prefix its r1 line carried because with it the line would be 401 characters; a second authoring pass that asked for the operand spelled out in full stopped on the 400-character limit (`ROW_RC` has 345 fixed characters) and changed nothing. The parent applied the reviewed r2 text: the record section was inserted after the addendum 12 section (after `:708` at HEAD `7ed556ad`) with the “> ” insertion markers removed, verbatim; the addendum 11 §6 row (`:2686`) is preserved and its clarifying annotation with the author's row follows the §6 table; the addendum 11 §7 “Keep” sentence (`:2699`) and its carried copy (`:588–590`) are preserved and each is followed by the clarifying annotation; the Round B-2 scope sentence was inserted after the addendum 12 scope at `:613` (98-column wrap of the addendum's §5 line, tokens unchanged). `protocol.md` and `g4-bind-design.md` are unchanged as the addendum directs (a clarification: new surface none). The Round C task edits the addendum names (the `:360` replacement row and the PROJECTIONS/DELTA statement) are applied at chain 68 with the task re-pin. Line numbers at HEAD `7ed556ad` are cited as such; after this filing every record line from `:593` shifts by 6, from `:614` by 9, from `:709` by 21, from `:2691` by 25 and from `:2700` by 31; the copies filed below shift accordingly.
