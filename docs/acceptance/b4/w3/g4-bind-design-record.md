@@ -608,6 +608,10 @@ Addendum 2 proposes one reader-only syscall departure for S12/S13. Owner approva
 > loss target, predecessor or single advance, latch and refusal on retry. Pure replay cannot observe
 > live fsync. `prep_types.py:522–524,636–670,750–774`.
 
+> Replay an own-source cursor gap from the last validated prefix and the independently supplied
+> controller `loss` in the same loss operation. Keep torn bytes outside the originals. Preserve
+> addendum 11’s seal-cut qualification cases and the existing checkpoint vectors and validator.
+
 ## Addendum 9 · L02 reader death after durable consume (round A-10)
 
 **Cause.** Round C attempt 20 stopped before its first edit. Addendum 8 required holder action after reader death although `PTRACE_O_EXITKILL` ends the equipped holder. Attempt 5 assigned L02 to the controller. `b4-w3-g4-impl-c-attempt20-blocked.log:7531–7547`; `b4-w3-g4-impl-c-task.md:398–410`.
@@ -691,6 +695,16 @@ Both recovery replacements amend meaning. The first defines when the seal itself
 | Holder · loss wake | J2 peer event and detection clock, `holder.c:4255–4261` | On observed closure, stop even an in-progress qualification, preserve owned terminal evidence, close local gates and exit. On expiry preserve `deadline`, veto, close gates and exit. Neither wake writes §E loss or releases a stop. |
 
 “Holder · wait” (`:628`) amends meaning by requiring proof before a successful return to wait. “Holder · loss wake” (`:636`) and the closure paragraph (`:2304`) retain terminal precedence. An operation already executed remains evidence. Observed closure starts no further proof operation.
+
+## Addendum 12 · The own-source cursor gap (round A-13)
+
+**Cause.** Round C attempt 23 stopped before its first edit. A positive short write of the reader’s `sync_proof(prefix)` leaves a live detector whose registered journal cannot accept the `loss` assigned by attempt 5. `b4-w3-g4-impl-c-attempt23-blocked.log:6995–7012`.
+
+**Authoring and review.** Read-only design against chain 64, `66b667a322ca847d2c2f29ead262b181b800d9bf`. Cross-family review r1: `deepseek/deepseek-v4-pro` (omp read,grep,glob, thinking high), 2026-12-20T11:23:03Z–11:29:50Z, BR-1–BR-8 and BR-10 TRUE, BR-9 FALSE — MUST 1 (the options-table row (iv) exceeded the 400-character line limit), SHOULD 0, WITHHELD, anchors_opened=63 (`b4-w3-g4-bind-addendum-12-review-r1.log`); revision r2 authored read-only by `codex gpt-6.2-astra` (20,849 tokens) replaced that row with a 391-character row keeping both anchors and the verdict; review r2: `deepseek/deepseek-v4-pro`, 2026-12-20T11:35:16Z–11:37:01Z, RR-1–RR-4 TRUE, MUST 0, SHOULD 0, ACCEPTED, anchors_opened=9 (`b4-w3-g4-bind-addendum-12-review-r2.log`).
+
+**Decision.** On a verified own-source gap the native reader or holder vetoes immediately, preserves the entire stream and takes refusal exit without another append. The controller independently verifies the affected source and authors `cursor-gap` on its own source under §E, including the existing seal-cut target rule.
+
+**Change control.** This meaning amendment narrows the attempt-5 division of `loss` authorship for “cursor gap detected by the reader” to a gap in another principal’s source with an intact reader journal. It assigns own-source gap recovery to Round D. Owner veto stops Round C and reopens this ruling.
 
 ## What acceptance does not change
 
@@ -2711,3 +2725,214 @@ ADDENDUM_A12_END
 # B4 W3 · G4 reader binding · addendum 11 filing note (parent)
 
 Addendum 11 (round A-12) was filed at chain 63 after cross-family review r1 WITHHELD (MUST 1, SHOULD 0) on the drafted addendum `E/b4-w3-g4-bind-addendum-11.md` (172 lines, SHA-256 `321057cd9de7fb72ccafcd516cfb8c81fa231e662aa85938bccbeecc6441c81b`) and review r2 ACCEPTED (MUST 0, SHOULD 0) on the revision `E/b4-w3-g4-bind-addendum-11-r2.md` (174 lines, SHA-256 `38a3f81ca3d2a95308e21797d2c40eb0add3baf056b656e801406fef47a158cf`), whose only changes are the “Round C task” header naming `b4-w3-g4-impl-c-task.md:179–180` and one replacement bullet for the addendum-10 filing note's “no new tag” clause (the parent added the blockquote continuation marker before that bullet). The parent applied the reviewed r2 text: the record section was inserted after the addendum 10 section (after `:637` at HEAD `31bc57bd`) with the “> ” insertion markers removed and its Authoring sentence completed at filing to the actual outcomes — the one at-filing edit the author reserved; addendum 10's recovery rows (`:2301–2302`), its “Holder · wait” (`:628`) and “Holder · loss wake” (`:636`) rows and the closure paragraph (`:2304`) are unchanged as reviewed and superseded by the Addendum 11 section, not edited in place. The Round B-2 scope paragraphs were inserted after the addendum 10 scope at `:580` (98-column wrap of the addendum's §7 block, tokens unchanged). In `protocol.md` the `sync_proof` row was inserted after the `seal` row (`:166`) before `bind`; its five definition paragraphs were inserted after the table (`:167`) with the parent-written lead “**`sync_proof` stages (addendum 11).**” on the first; the `loss` row (`:165`) was extended in its meaning cell by the addendum's two sentences; the credit paragraph `:189` was replaced by the addendum's two paragraphs; `:190` and `:230` are unchanged as the addendum directs. In `g4-bind-design.md` the note “Seal qualification (addendum 11)” was inserted after `:141`. The Round C task edits the addendum names (`:152–172` pointer, `:179–180`, `:277–281`, `:296–312`, `:603–604`) are applied at chain 64 with the forward remap. Line numbers at HEAD `31bc57bd` are cited as such; after this filing every record line from `:581` shifts by 29 and every line from `:638` by 28 more; every protocol line from `:167` shifts by 1, from `:168` by 11 and from `:190` by 13; every design line from `:142` shifts by 2; the copies filed below shift accordingly.
+
+# B4 W3 · G4 reader binding · review r1 verdict on addendum 12 (verbatim, trailing spaces removed)
+
+# B4 W3 · G4 reader binding · Addendum 12 (round A-13) · own-source cursor gap — cross-family review r1
+
+BR-1: TRUE — task:416–418,504–516; protocol.md:153,165,205,327–338; design:137,139,160; holder.c:1557–1558,1627,1675–1711,3809,3849,5443,5712–5717,7152; record:641–693,2309,2358–2361 — All seven confirmations are accurate: attempt 9's seq-2 reader `loss` sits inside L04 (holder-death, reason `holder-death`) and does not establish own-source authorship; the three `loss` writers and "preserve torn bytes / never skip a gap" are at `protocol.md:153,165`; sequence-gap disarms siblings (`:205`, design `:137`) and L02 assigns controller authorship (design `:139`); J2 poisons before `write` (append body), keeps poison on a short return and clears it only after the full-append tip update, with guards at `:1627,:3809,:5443,:5712–5717,:7152`; repair is closed; addenda 10/11 never assign own-source gap authorship — no authorized input specifies it.
+
+BR-2: TRUE — protocol.md:153,155,164–165,200–202,205; holder.c:1677–1695 — (i)–(iii) and (vi) are rejected on the exact clauses they cite (canonical line, preservation, no second file/side channel has a registered cursor, poison-bars-report, `exit` needs a real terminal observation), (iv)'s "retain the existing reader peer-gap case only" is consistent with keeping reader authorship for a verified peer gap while rejecting general peer election, and (v) is the minimal one-authorship-amendment surface with no new tag/message/syscall.
+
+BR-3: TRUE — holder.c:1675–1711; protocol.md:172–176,176–178,200–205; task:490–503; prep_types.py:750–774; record:673–684 — The `SHORT` return precedes the tip update so a positive short return leaves the tip at the preceding complete append, "absent proof stage = lack of qualification, not a cursor gap" matches addendum 11's recovery rows, the latch matches `:205`/task `:490–503`/`inspection_only`, the recovery rule matches design `:137–143` and `:205` ("never infer … from EOF"), and decision 5 restates the seal-cut target rule verbatim without changing it.
+
+BR-4: TRUE — task:416–418,504–516,340–343; holder.c:1627,1675–1711,5712–5717,1557–1558,5443,7152; reader.c:51–53,754,786; protocol.md:165; prep_types.py:569–592 — The `:516` extension is correctly a meaning amendment preserving the L04 genesis projection and other assignments; both native rows cite real primitives that do what they claim (`refusal_shutdown` returns unwritten when poisoned, `:7152` skips the shutdown checks when poisoned), the controller field table matches the `loss` field order (`protocol.md:165`, `prep_types.py` EXTRA["loss"]), and `unknown_from = last_covered.length` against the affected source is representable for a controller row.
+
+BR-5: TRUE — record:693–695,641–695,679–693; design:143; task:340–343; protocol.md:165,205 — Insertions are correctly placed and labelled: the record section leaves review "pending", the §5 note is a meaning amendment, the `:165` append is a clarifying cross-reference (not a disguised amendment), `:205`/`:137` genuinely need no inline change, and the Round B-2 scope explicitly preserves addendum 11's B-2 cases so no conflict arises.
+
+BR-6: TRUE — reader.c:51–53,754,786; holder.c:1675–1711,5712–5717; task:167–240,265–345 — Both native rows bind append and refusal shutdown; a reopen mismatch can set/retain the `poisoned` flag before cleanup writes using existing J2 primitives inside the allowlist; the ruling adds no syscall/reason/channel/tag/`_Static_assert`; the reader keeps poll-before-resume and `PTRACE_O_EXITKILL`; "no final native journal line attests the latch" honestly describes the source-plus-refusal evidence left.
+
+BR-7: TRUE — protocol.md:164–165,205; design:139; prep_types.py:750–774 — The controller's verification rule (registered handles, verified births, reopen both streams, reconstruct coverage, compare suffix, never infer short count from EOF or manufacture a native `exit`, latch inspection if unvalidated) is consistent with the L02 precedent and the `:205`/`inspection_only` recovery clauses.
+
+BR-8: TRUE — prep_types.py:522–524,636–670,750–774,569–592 — The existing `loss` transition advances the controller source and session tip via `_ingest` while `last_covered` is checked against the named (reader) source, the latched `inspection_only` state returns immediately on replay, no checkpoint vector/test is replaced, "inspected inputs establish the representation" is honest, and addendum 11's B-2 work is left intact.
+
+BR-9: FALSE — addendum-12.md:22,135–139; attempt23 log:7002–7010 — §9's no-execution/no-build claims, the `ADDENDUM_A13_START/END` status block (`quotes_checked=41`, `files_written=0`), unchanged HEAD, ≤180 lines, no trailing whitespace (grep `[ \t]+$` empty) and token-identical re-wrap all check out, but options-table row (iv) at reviewed `:22` is 457 characters (my recount 458), exceeding the 400-character line limit — the one form deviation.
+
+BR-10: TRUE — record:641–695; addendum §10 — The owner sentence covers every meaning amendment (the `:516` narrowing, the two §4 rows, the §5 note, the Round D scope), "Owner veto stops Round C and reopens this ruling" matches the record's change-control convention, and no insertion touches PD, money, provider calls, listeners or credentials.
+
+MUST: 1   SHOULD: 0
+
+1. BR-9 (form): options-table row (iv) at `b4-w3-g4-bind-addendum-12.md:22` is 457 characters, over the 400-character line limit. Replace the row, changing no verdict and dropping no cited anchor, with this 393-character row:
+`| (iv) Elect the other live native writer | Permitted `loss` writer, registered peer reopen | Must verify affected birth, source, covered prefix, discontinuity and reconcile session tip and pending stop; existing reopens cover particular cuts only. `g4-bind-design.md:160`; `b4-w3-g4-impl-c-task.md:333–340`. | General peer recovery, fallback | Retain the existing reader peer-gap case only |`
+
+Decision: WITHHELD
+
+anchors_opened=63
+
+```text
+ADDENDUM_A13_REVIEW_R1
+Decision: WITHHELD
+ADDENDUM_A13_REVIEW_R1_END
+```
+
+# B4 W3 · G4 reader binding · review r2 verdict on addendum 12 r2 (verbatim, trailing spaces removed)
+
+# B4 W3 · G4 reader binding · addendum 12 r2 · cross-family review r2
+
+HEAD verified: `refs/heads/w3-integration` → `66b667a322ca847d2c2f29ead262b181b800d9bf` (matches).
+
+RR-1: TRUE — r2.md:22; r2.diff:4; r2.log; r1-review-r1.log — The diff is exactly −1/+1 on `:22`; the new row counts 391 chars (≤400), all other lines ≤400 (prior max 400), 139 lines ≤180, no trailing whitespace; log `AUTHOR_STATUS` shows `files_written: 0`, `quotes_checked: 16`, HEAD `66b667a3…`, and the two copies of the author's block agree.
+
+RR-2: TRUE — r2.md:22; g4-bind-design.md:160; b4-w3-g4-impl-c-task.md:333–340 — Verdict cell "Retain the existing reader peer-gap case only" and both anchors are verbatim/retained; `:160` states the reader "independently reopens and verifies the holder original" at the consume cut, and `:333–340` lists only the holder reopen/consume, reader seal-qualify and coordinator-recover rows (select consume/seal cuts); the compressed cell keeps every element of the 457-char cell including "independently", and the dropped "only" is carried by "select" plus the verdict cell.
+
+RR-3: TRUE — r2.md:22,28 — "Peer recovery and fallback" still names the rejected general peer-election surface, and the row still reads as rejecting general peer election while retaining the reader's own peer-gap authorship (decision 1 narrowing at `:28`), so the shortened fourth cell loses no rejection ground.
+
+RR-4: TRUE — r2.log; r2.md:135–139 — One physical 391-char five-cell row (six pipes, cells 1 and 5 unchanged); author `codex gpt-6.2-astra` vs reviewer `deepseek/deepseek-v4-pro` are different families; the revision is pure design text with citations (no author-model dependency); no G4 image executed (sandbox read-only, no build/run in log) and §9 residual is untouched by the diff.
+
+MUST: 0   SHOULD: 0
+
+Decision: ACCEPTED
+
+anchors_opened=9
+
+```text
+ADDENDUM_A13_REVIEW_R2
+Decision: ACCEPTED
+ADDENDUM_A13_REVIEW_R2_END
+```
+
+# B4 W3 · G4 reader binding · Addendum 12 (round A-13) · The own-source cursor gap · r2 as filed
+
+# B4 W3 · G4 reader binding · Addendum 12 (round A-13) · The own-source cursor gap
+
+## 1. Gap confirmed
+
+1. Attempt 5 assigns a reader-detected `cursor-gap` to the surviving native reader. Attempt 9 does **not** independently establish that rule. Its reader `loss` at global seq 2, targeting the exact genesis line, is explicitly inside L04, a holder-death cut. `b4-w3-g4-impl-c-task.md:416–418,504–516`.
+2. §E permits a surviving reader, holder or controller to write `loss`. Each original extends its writer’s registered source by its exact LF-inclusive bytes. The affected cursor and torn bytes must be preserved. `cursor-gap` is a reason on that row. L01–L12 contain no cursor-gap exercise. `protocol.md:153,155,157–168,176,327–338`.
+3. A sequence gap disarms all subjects, including siblings. Design §5 assigns reader-death recovery to the survivor under its own identity. L02 specifically assigns authorship to the controller because an equipped holder can die before observing closure. These clauses supply a precedent for independent authorship. `g4-bind-design.md:137,139`.
+4. J2 sets poison before `write`. A positive short return leaves it set, with the tip still at the preceding complete append. Only the full append reaches the tip update and poison clear. The writer guards and refusal-shutdown guard exclude a subsequent journal write. `holder.c:1557–1558,1578,1607,1617,1627,1675–1711,3809,3849,5443,5712–5717,7152`.
+5. The locations differ. At the ordinary consume cut the reader independently reopens the holder original and can report a verified gap on its own intact source. A short write of the reader’s own `sync_proof(prefix)` leaves no valid append position there. An own-source reopen that disproves continuity likewise defeats the next append. `g4-bind-design.md:160`; `protocol.md:153,165,172–176`.
+6. Repair is closed. §E requires preservation beyond coverage and forbids skipping a gap. Its shutdown paragraph expressly excludes repair and restart. The task repeats that exclusion, and J2 makes partial-append poison permanent. `protocol.md:165,205`; `b4-w3-g4-impl-c-task.md:490–494`; `holder.c:1557–1558`.
+7. Addendum 10 governs seal notice, reopen and terminal peer wakes. Addendum 11 qualifies both markers, fixes the two recovery targets and preserves terminal precedence. Neither assigns own-source gap authorship. `g4-bind-design-record.md:641–666,667–693,2309,2358–2359,2361`; `g4-bind-design.md:141,143`.
+
+No authorized input jointly specifies who authors `cursor-gap` and how a live native detector shuts down when its own established source cannot accept another valid original.
+
+## 2. Options evaluated
+
+| Option | J2/protocol primitive reused | Clause satisfied or breached | New surface | Verdict |
+|---|---|---|---|---|
+| (i) Insert LF and append `loss` | Journal append | “Each journal original is one canonical line.” LF leaves a malformed original. “Never skip a gap or reuse a sequence.” The extra bytes cannot extend the covered cursor as a valid row. Poison also bars the write. `protocol.md:153,165`; `holder.c:1677–1695`. | Out-of-grammar delimiter and skipped bytes | Reject |
+| (ii) Truncate or repair, then append | Last covered cursor | “Preserve torn bytes beyond coverage.” Truncation destroys that evidence. §E also says “No second resume, replacement, repair or private job restart.” `protocol.md:165,205`. | Tail mutation and writer reset | Reject |
+| (iii) Use a second file or side channel | Existing `loss` encoding | §E checks the writer’s registered source. A second file has no registered cursor for this writer. The ACK peer carries registered messages, not journal originals. `protocol.md:153,165,200–202`. | New source or message | Reject |
+| (iv) Elect the other live native writer | Permitted `loss` writer, registered peer reopen | Verify affected birth, source, covered prefix and discontinuity independently. Reconcile session tip and pending stop. Reopens cover select consume/seal cuts. `g4-bind-design.md:160`; `b4-w3-g4-impl-c-task.md:333–340`. | Peer recovery and fallback | Retain the existing reader peer-gap case only |
+| (v) Veto locally and let the controller verify and author | J2 poison and refusal shutdown, controller reopen, existing `loss` | Preserves the affected bytes and extends a separate registered writer cursor. Works if the other native principal is dead. `holder.c:5712–5717`; `protocol.md:153,165,205`; `g4-bind-design.md:139,143`. | One authorship amendment | Adopt |
+| (vi) Prewrite a self-report or use `exit` | Existing reader `exit` | Before the write returns there is no observed short count. Afterward poison forbids reporting there. `exit` requires an actual terminal observation targeting `result`, and the holder cannot write it. `protocol.md:155,164–165`; `holder.c:1684–1695`. | New tag or changed `exit` meaning | Reject |
+
+## 3. Decisions
+
+1. **Meaning amendment.** Narrow attempt 5’s “cursor gap detected by the reader” to a verified gap in another principal’s source while the reader’s own source remains appendable. Assign an own-source refusal by either native writer to the controller. The prior division assigned the live reader to write even at the disputed cut. `b4-w3-g4-impl-c-task.md:504–516`; `protocol.md:165`.
+2. **Detection.** For an established source, `0 < write return < exact row length` is sufficient for immediate local veto. So is a pinned, existing-only reopen that demonstrates a `cursor.previous` or covered-prefix proof mismatch against independently established coverage. An absent proof stage by itself establishes lack of qualification, not a cursor gap. `holder.c:1675–1711`;
+`protocol.md:153,172–178,202`.
+3. **Latch.** At detection, close local gates, disarm all subjects including siblings, suppress further appends and take the registered refusal exit. No second resume, notice, consume return or proof completion follows detection. `inspection_only` is the reducer counterpart of this native veto. `b4-w3-g4-impl-c-task.md:490–503`; `protocol.md:205`; `prep_types.py:750–774`.
+4. **Recovery.** The controller establishes the cause from the registered originals. Closure, expiry and actual death retain their existing evidence rules. If the available bytes cannot establish a gap, retain inspection and the explicitly missing phase. EOF alone supplies neither the cause nor a wait status. `g4-bind-design.md:137–143`; `protocol.md:165,202,205`.
+5. **Seal cuts.** Adopt the parent candidate with §E’s target qualification. Preserve every reconciled complete original for physical sequencing. At the two seal cuts use the qualified consume, else the qualified seal, else the preceding established tip. Only a qualified pair earns milestone credit. `protocol.md:165,176–178,200–202`; `g4-bind-design-record.md:673–684`.
+
+## 4. Own-source gap rule
+
+**Binding extension to the division bullet, after `b4-w3-g4-impl-c-task.md:516` (meaning amendment).**
+
+> For `cursor-gap`, “detected by the reader” assigns native authorship when the reader independently verifies a discontinuity in another principal’s established source and its own registered source can accept the loss. Preserve the attempt-9 L04 genesis projection and the existing assignments for other reasons.
+>
+> A reader or holder detecting a discontinuity in its own established source shall veto at detection, suppress every further journal write, preserve the covered prefix and actual suffix, close local gates and take the registered refusal exit. It emits neither an own-source `loss` nor a journal `exit` for this refusal.
+>
+> The surviving controller shall independently reopen and verify the discontinuity and author `cursor-gap` on its own registered source. Reconcile the settled prefixes and account for each loss once. A live peer follows its existing observation and shutdown rules. No peer-election or holder cleanup handler is introduced. State this division in PROJECTIONS.md and DELTA.md.
+
+**Binding §4 projection rows, insert after `b4-w3-g4-impl-c-task.md:340`, before `:342` (meaning amendment).** These extend the table for both native writers, including their marker and proof writes.
+
+> | Role and step | J2 primitive | Required projection |
+> |---|---|---|
+> | Reader · own-source gap | `holder.c:1627,1675–1711,5712–5717`; `reader.c:51–53,754,786` | On a positive short append or verified own-source continuity mismatch, latch veto, disarm siblings, close gates and preserve all bytes. Keep the journal poisoned through refusal exit. Append nothing further and issue no resume. |
+> | Holder · own-source gap | `holder.c:1557–1558,1675–1711,5443,5712–5717` | Apply the same detection, poison and veto to the holder source. Preserve all bytes, close local gates and exit by refusal. Append nothing further. Send no consume return and start no further qualification or wait. |
+> | Coordinator · own-source gap recovery | Registered reopen and prefix comparison as at `:340` | Reconcile both native streams, independently verify the affected cursor and discontinuity, and account for missing native phases. Write the existing `cursor-gap` loss on the controller source under §E. Round D, not Round C. |
+
+**Controller row.** Use the controller’s registered `writer`, birth and source cursor. Advance the physical global sequence and applicable per-TID position once from the reconciled complete originals. The affected writer’s torn line consumes no position. Keep the §E common and appended field order. `protocol.md:153,155,165`; `prep_types.py:569–592`.
+
+| Field | Required value |
+|---|---|
+| `target` | Digest of the last complete session tip, subject to the two seal-cut targets in decision 5. A complete proof row can advance the physical tip without becoming the qualified target. |
+| `last_covered` | Exact independently validated cursor of the **affected** registered reader or holder source, through its last continuous complete original. |
+| `unknown_from` | `last_covered.length`, the byte offset where unknown coverage begins. Preserve all bytes beyond it. |
+| `detected_ns` | Controller’s actual boot-monotonic detection time. Preserve independently available native timing separately. |
+| `pending` | Digest of the exact outstanding held line, or `null` when none is outstanding at the cut. |
+| `loss_count` | `last_covered.loss + 1`, using the affected cursor’s count. |
+| `reason` | `cursor-gap`. The refusal exit does not by itself establish `reader-death` or `holder-death` as the cause. |
+
+## 5. Insertions
+
+**`g4-bind-design-record.md` after `:693`, before `:695` (change-control item).**
+
+> ## Addendum 12 · The own-source cursor gap (round A-13)
+>
+> **Cause.** Round C attempt 23 stopped before its first edit. A positive short write of the reader’s `sync_proof(prefix)` leaves a live detector whose registered journal cannot accept the `loss` assigned by attempt 5. `b4-w3-g4-impl-c-attempt23-blocked.log:6995–7012`.
+>
+> **Authoring and review.** Read-only design against chain 64, `66b667a322ca847d2c2f29ead262b181b800d9bf`. Cross-family review pending.
+>
+> **Decision.** On a verified own-source gap the native reader or holder vetoes immediately, preserves the entire stream and takes refusal exit without another append. The controller independently verifies the affected source and authors `cursor-gap` on its own source under §E, including the existing seal-cut target rule.
+>
+> **Change control.** This meaning amendment narrows the attempt-5 division of `loss` authorship for “cursor gap detected by the reader” to a gap in another principal’s source with an intact reader journal. It assigns own-source gap recovery to Round D. Owner veto stops Round C and reopens this ruling.
+
+**`g4-bind-design.md` after `:143` (meaning amendment to §5).**
+
+> **Own-source cursor gap (addendum 12).** A reader or holder detecting a positive short write or independently verified discontinuity in its own established source latches veto, closes gates, preserves the bytes and takes refusal exit without another append. The controller independently verifies and authors `cursor-gap` under §E. An intact reader retains authorship for a verified peer-source gap.
+
+**`protocol.md:165`, append to the existing meaning cell (clarifying cross-reference).**
+
+> For own-source `cursor-gap` apply design §5, addendum 12. The controller extends its own registered cursor and reports coverage of the affected native source. The seal-cut target and physical sequence rules above apply.
+
+**`protocol.md:205` and design `:137` need no inline change.** Their disarm, preservation, registered-handle and shutdown requirements apply directly. The new §5 note assigns the disputed writer. Addendum 11’s rows need no replacement. Its reopen and qualification rules still determine coverage, and observed closure or expiry retains terminal precedence. `g4-bind-design-record.md:679–693`.
+
+**Round C reporting sentence, after the projection table at `b4-w3-g4-impl-c-task.md:342–343` (clarification).**
+
+> In PROJECTIONS.md and DELTA.md identify each native detector, its detection-time veto, retained coverage and torn suffix, suppression of journal writes and registered refusal exit. Assign independent own-source gap verification and the controller-source `loss` to Round D.
+
+**Round D scope, beside the coordinator projection at `b4-w3-g4-impl-c-task.md:340` (meaning amendment).**
+
+> Round D, not Round C, shall independently verify an own-source discontinuity of either native principal, preserve the actual terminal evidence or explicitly missing phase, and author the §E `cursor-gap` loss under the controller’s registered identity. Apply the L02 accounting precedent and the existing seal-cut qualification rule.
+
+**Round B-2 scope, after `g4-bind-design-record.md:609` (clarification).**
+
+> Replay an own-source cursor gap from the last validated prefix and the independently supplied controller `loss` in the same loss operation. Keep torn bytes outside the originals. Preserve addendum 11’s seal-cut qualification cases and the existing checkpoint vectors and validator.
+
+## 6. Round C consequence
+
+The two native projection rows in §4 bind both normal append and refusal shutdown. A reopen mismatch must set or retain the same write suppression as a short append before cleanup can write. The reader retains J2’s poll-before-resume and `PTRACE_O_EXITKILL`. The holder retains its registered terminal paths. Only a principal still alive can perform its refusal exit. `holder.c:5712–5717`;
+`reader.c:51–53,754,786`.
+
+Round C records the code paths and evidence division in PROJECTIONS.md and DELTA.md. The evidence left for recovery is the actual source and observable refusal disposition. No final native journal line attests the latch. This ruling adds no syscall, reason, channel, tag or `_Static_assert`.
+
+## 7. Round D scope
+
+**Round D, not Round C.** As at L02, the controller uses registered handles, verifies births and reopens the affected source and the other session originals. It reconstructs continuous coverage and compares the actual suffix or mismatched link/proof. It accounts for the absent native loss and terminal row through independent shutdown evidence, actual wait status or an explicitly missing phase.
+`g4-bind-design.md:139`; `protocol.md:165,205`.
+
+The controller must not infer a native short count from EOF, manufacture a native `exit`, or count effects past coverage. If its evidence establishes the discontinuity, it writes the §4 row. If it cannot validate a row, inspection remains latched and the last validated prefix stands. `protocol.md:164–165,205`; `prep_types.py:750–774`.
+
+## 8. Round B-2 scope
+
+The pure reducer advances a registered source only on a validated complete original. A torn reader suffix remains external prefix evidence. In the existing pre-bind `loss` transition, a valid controller original advances the controller source and session position while `last_covered` names the reader. Absent or unusable loss evidence still returns `inspection_only=True` and `Reason.INSPECTION`.
+`prep_types.py:569–592,750–774`.
+
+Supply the original in that same transition: a later replay against the latched state returns immediately. This representation requires no replacement of an existing checkpoint vector or test. The inspected inputs establish the representation, not a claim that a named fixture already exercises it. The previously assigned B-2 proof and seal-target work still applies.
+`prep_types.py:522–524,636–670`; `g4-bind-design-record.md:582–609`.
+
+## 9. Residual
+
+No G4 image has been executed. Attempt 23 issued no build command. The four Round C deliverables, function dispositions, closed projections, frame bounds and both builds remain unverified. Native refusal behaviour, controller verification and integrated replay remain unobserved. A real short write is first observable in a later qualified round. `b4-w3-g4-impl-c-attempt23-blocked.log:7002–7010`.
+
+The poll-to-resume race remains as accepted. Pure replay cannot observe live fsync or the return of a native short write. Cross-family review and filing remain pending. `b4-w3-g4-impl-c-task.md:494–503`; `g4-bind-design-record.md:605–609`.
+
+## 10. Owner sentence
+
+Approve or veto freezing immediate native veto, byte preservation and refusal exit on an own-source gap, with independently verified controller authorship in Round D, preserving peer-gap authorship, seal qualification, terminal-wake precedence, the §E grammar and the checkpoint validator.
+
+```text
+ADDENDUM_A13_START
+HEAD=66b667a322ca847d2c2f29ead262b181b800d9bf
+quotes_checked=41
+files_written=0
+ADDENDUM_A13_END
+```
+
+# B4 W3 · G4 reader binding · addendum 12 filing note (parent)
+
+Addendum 12 (round A-13) was filed at chain 65 after cross-family review r1 WITHHELD (MUST 1, SHOULD 0) on the drafted addendum `E/b4-w3-g4-bind-addendum-12.md` (139 lines, SHA-256 `b4d95fc9d6dd9982ad20453f8fb2ae07ebc338879c0c4d1ec2a00ff185d4f270`) and review r2 ACCEPTED (MUST 0, SHOULD 0) on the revision `E/b4-w3-g4-bind-addendum-12-r2.md` (139 lines, SHA-256 `ed1e90ae7e6c07a969a49d95ae2c2525ba74c38782347277662ce36df835f9d6`), whose only change is the options-table row (iv) (457 → 391 characters, five cells, both anchors and the verdict cell unchanged; diff −1/+1). The parent applied the reviewed r2 text: the record section was inserted after the addendum 11 section (after `:694` at HEAD `66b667a3`) with the “> ” insertion markers removed and its Authoring sentence completed at filing to the actual outcomes — the one at-filing edit the author reserved. The Round B-2 scope paragraph was inserted after the addendum 11 scope at `:609` (98-column wrap of the addendum's §5 block, tokens unchanged). In `protocol.md` the `loss` row (`:165`) was extended in its meaning cell by the addendum's three sentences; `:167` and `:205` are unchanged as the addendum directs. In `g4-bind-design.md` the note “Own-source cursor gap (addendum 12)” was inserted after `:143`. The Round C task edits the addendum names (`:340` projection rows, `:342–343` reporting and Round D scope, `:516` division bullet) are applied at chain 66 with the forward remap. Line numbers at HEAD `66b667a3` are cited as such; after this filing every record line from `:610` shifts by 4 and every line from `:695` by 10 more; every design line from `:144` shifts by 2; the protocol line count is unchanged; the copies filed below shift accordingly.
