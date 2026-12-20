@@ -392,7 +392,7 @@ Addendum 2 proposes one reader-only syscall departure for S12/S13. Owner approva
 > | Step | Existing primitive and original | Required comparison before transition |
 > |---|---|---|
 > | Join and retain | `join_birth` + registration, `reader.c:1940–1970` (digest from `m->launcher.file.sha256`, `:1965`) | At the newborn's initial stop record creator event, boot, pidns, tgid, tid, start ticks, uid/gid, launcher digest and registered live handle; durably retain before first resume. |
-> | Resume once | First `bootstrap_step` of the initial stop, `reader.c:2064` | Exactly one resume of the newborn; no B exists yet; a missing initial half is C10 (`protocol.md:270`). |
+> | Resume once | First `bootstrap_step` of the initial stop, `reader.c:2064` | Exactly one release of the newborn's initial stop after the durable join, then exactly one continuation from each verified setup stop on that TID (`fcntl(F_SETFD)` entry, its successful return and `execveat` entry), with no B yet and a missing initial half classified as C10 (`protocol.md:272`). |
 > | Exec-stop verification | `exec_event`, `reader.c:1252–1275` | `PTRACE_EVENT_EXEC`; former TID equals TID; zero open slots after; post-exec `exe` equals the pinned payload stat; image SHA-256 equals the pinned payload digest; start ticks unchanged. |
 > | Image finalization | Registration digest replacement, `reader.c:2107–2110` | Registration image := observed payload digest; the launcher digest remains only in the join original. |
 > | B and genesis | Arm-record fsync, `g4-bind-design.md:77`; `protocol.md:157` | Form canonical B with the finalized holder birth; fsync file and directory; publish genesis only now. |
@@ -1541,7 +1541,7 @@ Gap, one sentence: the accepted inputs never fix which digest — launcher at th
 Normative ruling (filed as the §4 protocol note; the design note carries the same rule):
 
 - The holder leader runs two images in sequence: the launcher at the joined birth stop, the payload after exec.
-- The reader retains the kernel members (boot, pidns, tgid, tid, start ticks) and the registered live handle at the join, before first resume; it resumes the newborn once.
+- The reader retains the kernel members (boot, pidns, tgid, tid, start ticks) and the registered live handle at the join before first resume, releases the newborn's initial stop exactly once after the join is durably retained, and continues once from each subsequent verified setup stop.
 - `image` is finalized only at the verified `PTRACE_EVENT_EXEC` stop (`reader.c:1252–1275` checks) with the observed payload digest; the launcher digest stays in the reader's immutable join original and is never a B member.
 - B is formed and genesis written only after finalization (`protocol.md:157` "joined holder"; `g4-bind-design.md:77` "Reader fsyncs the arm record and directory").
 - Exec stop fails a check or never arrives (newborn exits instead): the reader exits per `g4-bind-design.md:46` —
@@ -1605,7 +1605,7 @@ Reader's holder-birth steps, PROJECTIONS-style, J2 primitives only:
 | Step | Existing primitive and original | Required comparison before transition |
 |---|---|---|
 | Join and retain | `join_birth` + registration, `reader.c:1940–1970` (digest from `m->launcher.file.sha256`, `:1965`) | At the newborn's initial stop record creator event, boot, pidns, tgid, tid, start ticks, uid/gid, launcher digest and registered live handle; durably retain before first resume. |
-| Resume once | First `bootstrap_step` of the initial stop, `reader.c:2064` | Exactly one resume of the newborn; no B exists yet; a missing initial half is C10 (`protocol.md:270`). |
+| Resume once | First `bootstrap_step` of the initial stop, `reader.c:2064` | Exactly one release of the newborn's initial stop after the durable join, then exactly one continuation from each verified setup stop on that TID (`fcntl(F_SETFD)` entry, its successful return and `execveat` entry), with no B yet and a missing initial half classified as C10 (`protocol.md:272`). |
 | Exec-stop verification | `exec_event`, `reader.c:1252–1275` | `PTRACE_EVENT_EXEC`; former TID equals TID; zero open slots after; post-exec `exe` equals the pinned payload stat; image SHA-256 equals the pinned payload digest; start ticks unchanged. |
 | Image finalization | Registration digest replacement, `reader.c:2107–2110` | Registration image := observed payload digest; the launcher digest remains only in the join original. |
 | B and genesis | Arm-record fsync, `g4-bind-design.md:77`; `protocol.md:157` | Form canonical B with the finalized holder birth; fsync file and directory; publish genesis only now. |
@@ -1663,6 +1663,74 @@ CR-4: TRUE — grep `scripts/b4/g4`, `scripts/b4/tests` for `first resume|acquir
 CR-5: TRUE — `prep_types.py:38–41,103–106,142–145,404–408`, `:15`; `protocol.md:136` — `match_binding` encodes the remote B, and a missing `image` key fails `_object`/`_birth` via `_need`'s default `Reason.FRAME` (BINDING is unreachable because `encode` raises before the `left == encode(remote)` compare, and COVERAGE is the reader-side coverage refusal, not the schema check), so FRAME is the correct twin outcome and `protocol.md:136`'s "coverage or frame refusal" permits it; the reader-only `reader_coverage_required` sentence matches §5's "missing join or exec observation → reader_coverage_required".
 CR-6: TRUE — full raw diff of r1 vs final; grep `^.{401,}` — only the five declared regions differ (MUST-1…MUST-5 plus the two parent corrections :1222/FRAME and the declared reader-only sentence), every other line is byte-identical, and no line exceeds 400 chars.
 CR-7: TRUE — HEAD ref (`587fb5e3f0a58b951e668b2e882908f22e3c270c`); §1, §2.1, §3 bullet 5, §4, §5, §7; `protocol.md:136` — the untouched sections carrying BR-1/BR-2/BR-5/BR-6/BR-7/BR-9 remain byte-identical, HEAD is unchanged (BR-10/BR-11), and the corrected anchors only tighten BR-7's `:77` fsync cite.
+
+MUST: 0   SHOULD: 0
+
+Decision: ACCEPTED
+anchors_opened=36
+
+# B4 W3 · G4 reader binding · addendum 7 revision r3 — "Resume once" scoped to the initial stop (filed 2026-12-20T05:00Z)
+
+Round C attempt 18 (`codex gpt-6.2-astra`, 2026-12-20T04:40:56Z–04:42:00Z, 65,878 tokens, files 0, HEAD unchanged) stopped
+before its first edit on the §5 row "Resume once": the row's "Exactly one resume of the newborn" reads as one
+ptrace continuation before the exec stop, while the pinned J2 path (`clean_exec`, `reader.c:2060–2108`) releases four
+distinct stops on the newborn's TID with `PTRACE_SYSCALL` (`:2064` the initial stop, `:2074` the `fcntl(F_SETFD)` entry,
+`:2082` its return, `:2107` the `execveat` entry), and `exec_event` (`:1256`) refuses unless the `execveat` entry was
+recorded. The parent proposed the scoping below; the pinned author `gpt-6.2-astra` (read-only) confirmed it and wrote the
+two replacement lines (log `b4-w3-g4-bind-addendum-7-r3.log`); the cross-family reviewer `deepseek/deepseek-v4-pro`
+returned the verdict filed below (log `b4-w3-g4-bind-addendum-7-review-r3.log`, sha256 prefix `4971a40c29b00e5f`). Filed as
+in-place replacements with no line count change: addendum §3 bullet and §5 row (this record `:1544` and `:1608`, the
+verbatim copy at the end of this record) and the §5 row quoted in the header block above (`:395`). Protocol §B (`:38`, `:90`,
+`:106`), design §3 (`g4-bind-design.md:32`, `:63`) and the reviewer's r2 verdict (`:369–370`) are unchanged: every filed
+use outside those two sentences already speaks of "first resume" as the cut after the durable join. "Resume" denotes the
+release of the initial (join) stop — exactly one, after the durable join; each later verified setup stop gets exactly one
+continuation; no stop is released twice; B and genesis stay after the verified exec stop. A wording clarification, not a
+meaning amendment: no decision, row, member, tag, reason, syscall or channel changes. Recorded as an explicit
+change-control item under the owner's standing "do as recommended" instruction; the owner may veto, which stops round C.
+
+## Author's final message (codex gpt-6.2-astra, read-only; verbatim, trailing spaces removed)
+
+23,560
+```text
+ADDENDUM7_R3_BEGIN
+S3_LINE: - The reader retains the kernel members (boot, pidns, tgid, tid, start ticks) and the registered live handle at the join before first resume, releases the newborn's initial stop exactly once after the join is durably retained, and continues once from each subsequent verified setup stop.
+S5_ROW: | Resume once | First `bootstrap_step` of the initial stop, `reader.c:2064` | Exactly one release of the newborn's initial stop after the durable join, then exactly one continuation from each verified setup stop on that TID (`fcntl(F_SETFD)` entry, its successful return and `execveat` entry), with no B yet and a missing initial half classified as C10 (`protocol.md:270`). |
+ADDENDUM7_R3_END
+```
+
+### Reasoning
+
+§2.1 confirmed. All four calls pass `false` and issue `PTRACE_SYSCALL` on the stopped TID. Only the first uses `m->birth.initial` (`reader.c:1602–1603,2064,2074,2082,2107`).
+§2.2 confirmed with one anchor correction. J2 records the verified `fcntl(4, F_SETFD, FD_CLOEXEC)` entry as `launcher_cloexec`, checks its error-free zero return, then verifies and records `execveat` entry before release (`reader.c:2066–2084,2102–2108`). `AT_EMPTY_PATH` is at `reader.c:1217`, the null environment check at `reader.c:1216`, and the `b4-fixture-subject` literal check at `reader.c:1233–1236`.
+§2.3 confirmed. A direct `PTRACE_CONT` would skip the observation that sets `v->entry`, which `exec_event` requires at `PTRACE_EVENT_EXEC` (`reader.c:1213–1217,1247,1255–1261`).
+§2.4 confirmed for the two replacement targets and the first-resume boundary (`g4-bind-design-record.md:395,1513–1515,1544,1559,1563,1607–1608,1653`, `protocol.md:12,38,90,106`, `g4-bind-design.md:32`). Two attributions need correction. The last §3 bullet covers refusals, and the historical “resumes the newborn once” appears in the filed decision summary. The verbatim r2 verdict begins later (`g4-bind-design-record.md:1553,369–371,1655`).
+§2.5 confirmed. The durable join precedes the sole release of the initial stop. Each later call releases a distinct observed stop using the existing J2 request (`g4-bind-design-record.md:1607–1609`, `reader.c:1602–1603,2064–2084,2102–2108`). The row preserves its filed C10 citation as requested. At this HEAD, C10 is at `protocol.md:272` and C08 is at `protocol.md:270`.
+§3 confirmed. The reader verifies the exec stop and finalizes `image` before continuing from it. B and genesis follow finalization (`reader.c:2107–2110,2124`, `g4-bind-design-record.md:1609–1611`).
+§4.3–4.4. This is a wording clarification. It preserves every decision, row meaning, member, tag, reason, syscall and channel (`g4-bind-design-record.md:374–377,1535,1603–1611`). Yes, Round C may quote “exactly one release of the initial stop after the durable join, then exactly one continuation from each verified setup stop.”
+
+```text
+AUTHOR_STATUS
+files_written: 0
+lines_opened: 381
+HEAD: 04c0a44bb1672f836395e11b2b7d21d1fbdb84c3
+AUTHOR_STATUS_END
+```
+
+# B4 W3 · G4 reader binding · review r3 verdict on addendum 7 revision r3 (verbatim, trailing spaces removed)
+
+CR-1: TRUE — `reader.c:2064` (`bootstrap_step(m,&m->birth.initial,&m->initial,false)`), `:2074`, `:2082`, `:2107` (all four pass `exiting=false`); `reader.c:1586,1602` (`long request = exiting ? PTRACE_CONT : PTRACE_SYSCALL`), `reader.c:1591` (`ABSENT(m->birth.joined,"birth_join")`), `reader.c:1959,1965` (`join_birth`; launcher digest copy). The only `&m->birth.initial` continuation is `:2064`, it issues `PTRACE_SYSCALL`, and `join_birth`/`bootstrap_step`'s `birth_join` guard run before it, so nothing releases the initial stop twice or before the join is retained.
+
+CR-2: TRUE — `reader.c:1252–1262` (`exec_event` refuses `ABSENT(v->entry,"exec_entry")` at `:1256`), `reader.c:1203–1250` (`exec_entry` sets `v->entry = true` at `:1247` after the `execveat` entry checks `:1213–1219`, `:1232–1234`). `PTRACE_CONT` never stops at a syscall entry, so a single continue from the initial stop cannot record `exec_entry` and reach a verified exec stop.
+
+CR-3: TRUE — `g4-bind-design-record.md:369–377` (decision summary), `b4-w3-g4-bind-addendum-7.md:20–49,146–148` (§2/§3/§8), `protocol.md:38,90,106`, `g4-bind-design.md:32,63`. Both lines only re-scope "resume" to the initial stop and enumerate the later per-stop continuations; no member, tag, reason, syscall, channel or row meaning changes — a wording clarification matching the already-filed "first resume" cut.
+
+CR-4: TRUE — `reader.c:2064–2108`. Between the initial-stop continuation (`:2064`) and `exec_event` (`:2108`) `clean_exec` releases exactly three verified stops: `fcntl(F_SETFD)` entry (`:2068–2073`, then `:2074`), its successful return (`:2078–2081`, then `:2082`), and the `execveat` entry (`:2084`, then `:2107`) — no stop missing, none extra.
+
+CR-5: TRUE — `protocol.md:270,272` (grep: C08 `Replaced holder` at `:270`, C10 `Missing initial birth half` at `:272`); `b4-w3-g4-bind-addendum-7.md:103` vs S5_ROW. The `:272` citation is correct at HEAD, the C10 classification is kept, and the first two columns are verbatim.
+
+CR-6: TRUE — `reader.c:2108,2110,2124` (exec stop → digest replacement → next continuation), addendum §5 rows (`b4-w3-g4-bind-addendum-7.md:104–106`). "with no B yet" is kept, and image finalization / B+genesis remain after the verified exec stop, consistent with the following rows.
+
+CR-7: TRUE — S5_ROW counts 376 chars and exactly four `|`; S3_LINE ≈285 chars, both single physical lines ≤400; the quotable substring "exactly one release of the initial stop after the durable join, then exactly one continuation from each verified setup stop" is present, and `reader.c:2108–2124` shows no continuation precedes verification+finalization.
 
 MUST: 0   SHOULD: 0
 
