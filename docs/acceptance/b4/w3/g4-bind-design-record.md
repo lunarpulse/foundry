@@ -811,6 +811,18 @@ Both recovery replacements amend meaning. The first defines when the seal itself
 
 **Change control.** This clarifies the observation sources in addendum 16, design §§5–6 and protocol §E. The private-fd prohibition, wire schema, checkpoint validator and release order remain in force. Owner veto stops Round C and reopens this source decision.
 
+## Addendum 18 · Admission of the designated client’s pre-request stops (round A-19)
+
+**Cause.** Attempt 29 stopped before editing. Slot-6 exec required a durable holder consume before the client could send the request that activated ordinary held-stop admission.
+
+**Authoring.** Read-only design against chain 76, `74843594c0a92b48d5846f3c935238fd262a3abd`.
+
+**Review.** Cross-family review pending at authoring. The parent records its disposition at filing.
+
+**Decision.** Admit the registered client launch prefix by the §D self-loop and §E forms in addendum 18 §4. Bind the pending request nonce without spending it. Verify the actual join-to-exec identity and consume each held stop before one continuation.
+
+**Change control.** This amends pre-request admission, COMMON subject and nonce meaning, and setup use of STEP and STOP. The authenticated request retains sole authority to activate the job. Owner veto stops Round C and reopens this decision.
+
 ## What acceptance does not change
 
 - The live `reader_required` refusal stays. `custody.py:884` refuses until L1–L9 of design §9 are
@@ -3876,3 +3888,181 @@ ADDENDUM_A18_END
 # B4 W3 · G4 reader binding · addendum 17 filing note (parent)
 
 Addendum 17 (round A-18) was filed at chain 75 after cross-family review r1 ACCEPTED (MUST 0, SHOULD 2, anchors_checked=57) by `deepseek/deepseek-v4-pro` (omp read,grep,glob, thinking high), 2026-12-23T02:38:56Z–02:50:02Z (`E/b4-w3-g4-bind-addendum-17-review-r1.log`, SHA-256 `738fcb58b24c1d18862ebbd34da2a34956ddf0664383945e33cbf3f3c3df2119`), on the applied text `E/b4-w3-g4-bind-addendum-17.md` (157 lines, SHA-256 `1fbb50387d45c9f77715e33ad1dfba252c05588abdc92a0d8094dc6c1360157e`). That text differs from the author’s final message (`E/b4-w3-g4-bind-addendum-17-raw.md`, 150 lines, SHA-256 `7a21395997f91d5e8ab1ff8f703ca1e8b80e6ba7a038d7740848191a27ebb437`, authored read-only by `codex gpt-6.2-astra`, attempt 3, 57,842 tokens, quotes_checked=64, files_written=0, `E/b4-w3-g4-bind-addendum-17-attempt3.log:1532–1681`) only as `E/b4-w3-g4-bind-addendum-17.diff` (41 lines, 6 hunks, SHA-256 `359678253653049a9c4c27e667fe3b07819e08adb3efdd0defb7b538e74f6616`) records: seven prose lines over the 400-character limit (401, 421, 410, 424, 410, 420, 427 characters; raw lines `7,14,43,44,114,126,138`) were folded at whitespace into fourteen lines with every token unchanged; the token multisets of the raw and applied texts are identical (2,639 words). Authoring attempts 1 and 2 stopped under the first-contradiction rule: attempt 1 on a parent error (the seal-probe log had been appended to after its digest was taken, so the task cited 37 lines where 41 existed), attempt 2 on design `:107`’s private-fd-reopen sentence and on the open-file-description nature of leases — a fresh reopen’s `F_GETLEASE` cannot report the subject’s lease. Both points are ruled in §2 and §3 of the addendum. Host probes on `6.17.0-41-generic`: `E/b4-w3-g4-a18-seal-probe.log` (41 lines, SHA-256 `7ad933603055f267…`; three Python tracebacks are the probe’s own helper errors), `E/b4-w3-g4-a18-lease-probe.log` (10 lines, `439b29075ecef795…`), `E/b4-w3-g4-a18-lease-probe-2.log` (3 lines, `407bedbf4563a6ab…`), and the post-authoring cross-process probe `E/b4-w3-g4-a18-xproc-probe.log` (8 lines, SHA-256 `dc880f13fb54e3ba37dd639b9f790ce5695920e11f720ca0bb3f43a3540bc82c`): a same-uid observer that is not the tracer, under `yama ptrace_scope` 1, reopened `/proc/<pid>/fd/<n>` of a sealed memfd with equal `dev`/`ino` and read `F_GET_SEALS` 15 through its own description, while its own `F_GETLEASE` was 2 and the subject’s `fdinfo` carried the `LEASE  ACTIVE    READ` line; an `O_WRONLY` reopen of a write-sealed memfd succeeds (the seal refuses writes, not the open), so the design’s `O_RDONLY|O_CLOEXEC` wording is a rule, not a kernel guarantee. Review dispositions. SHOULD-1 (BR-6) adopted: `independent_held` (`holder.c:2987–2996`) calls `observe_held`, which always runs `proc_pair` (`holder.c:841`), so it is the close-entry form only; the holder’s exec-stop repeat composes its own `fd_open`/`slot_in_dirs(...,6,false,...)` sample without `proc_pair`, mirroring `read_live_slot`. That sentence is applied as a Round C task rule at the task re-pin; the reviewed §6 text is filed unchanged. SHOULD-2 (BR-10) adopted by this note: the §9 sentence “Round D’s actual creator and cross-process access remain unqualified” is superseded by “Round D’s actual creator, the tracer-side reader reopen and the full image/fd inventory at actual exec remain unqualified; the same-uid non-tracer reopen of a sealed memfd is shown by `b4-w3-g4-a18-xproc-probe.log`.” BR-2 recorded that the `:107` grant is a real new grant placed under owner veto; the owner sentence in §10 is the change-control instrument. The parent applied the reviewed text: the record section was inserted after the addendum 16 section (after `:800` at HEAD `fcbf0104`), verbatim with the “> ” insertion markers removed and its “review pending” line included, this note being the disposition it announces; `g4-bind-design.md` gains the appended sentence at its `:107` and the clarification paragraph after its `:170` (362 → 364 lines); `protocol.md` gains the two clarification paragraphs after its `:190` as two paragraphs (412 → 416 lines; the held schema at `:162` and the ten-field note at `:188` are unchanged). The Round D sentence (§4) and the Round B-2 sentence (§5) bind those tasks when they are written. The Round C task edit (§6 statement, the holder exec-repeat rule above and the re-pinned line numbers) is applied with the task re-pin. Line numbers at HEAD `fcbf0104` are cited as such; after this filing every record line from `:801` shifts by 12, every design line from `:172` by 2 and every protocol line from `:192` by 4; the copy filed below shifts accordingly.
+
+# B4 W3 · G4 reader binding · Addendum 18 (round A-19) · Admission of the designated client’s pre-request stops · as filed (E/b4-w3-g4-bind-addendum-18-raw.md)
+
+# B4 W3 · G4 reader binding · Addendum 18 (round A-19) · Admission of the designated client’s pre-request stops
+
+## 1. Gap confirmed
+
+**The designated client cannot send P:71 while stopped at its own exec.** Its exec nevertheless requires a reader `held`, a stop ACK, an independent holder `consume` and a verified tracer release. The filed design requires that chain. The filed reducer has no transition that admits it. `g4-bind-design.md:93,164,170,172`, `g4-bind-design-record.md:3722,3793,3835–3838`.
+
+- **Wire.** `tree.birth/birth` and `tree.exec/birth` are representable. COMMON requires a matching row/verb and digest nonce. STEP requires `row` or a workload step and a digest nonce. The expected verb and nonce *can* be registered in advance. What is missing is their meaning and admission before activation. `protocol.md:124,155–162`, `prep_types.py:260–271`.
+- **State.** The table at `protocol.md:136–140` lists milestone pairs. The detailed stop chain comes from `protocol.md:149,162–166` and `prep_types.py:673–747,813–831`. An ordinary row interval closes on its result. A scheduled step also owes terminal evidence. Neither rule supplies a pre-request launch transition.
+- **Reducer and ACK.** Checkpoint clears `active`. Only `request` sets it after checking the request, registration and local fd 6 context. Ordinary `held` needs the active nonce, exact registered bytes, a non-arm action and the applicable step order. The 21-key ACK copies the nonce and binds the complete held line. `prep_types.py:463–478,668–684,700–732,813–829`, `protocol.md:196–198`.
+- **Observation and release.** A16 requires four nulls at descriptor-free birth, a slot sample at exec, and full `observe_held` at registered close-entry. Its binding paragraph ends at **`:3639`**. A17 requires the holder to repeat the exec sample. Design `:164` governs ACK, durable consume, return, reopen and release. `g4-bind-design-record.md:3628–3639,3793,3833–3838`.
+- **Checkpoint.** The pre-request milestone pair is reader `genesis` at `prep.arm` and holder `consume` of its LF-inclusive proof. Its subject is the joined holder. The legacy `confirm-arm` branch is LV02-only, spends its nonce and supplies no consume/resume chain. Campaign LV02 arm is withdrawn. `protocol.md:138,147,161`, `prep_types.py:639–670,798–806`.
+- **Coverage.** The replay submits the request before its first `held`. Its registered stops and golden bytes use CLI edges and null slot metadata. The derived arm case uses `prep.arm`. No vector registers a pre-request `tree.birth` or slot-6 `tree.exec` and carries it through release. `test_g4_protocol.py:115–145,252–263,598–618`.
+
+**Kernel order matters at two different launches.** The holder’s bootstrap join and verified exec precede B and genesis. Its initial stop cannot consume a proof of that future genesis. The following is the J2 launch order projected onto a separately enrolled designated client *after* checkpoint. `reader.c:2060–2108` supplies the topology, not evidence of a G4 client execution.
+
+| Order on the client TID | Stop and release authority |
+|---|---|
+| 1 | Initial newborn stop, `tree.birth`. Retain the creating event and initial child wait, pin the child and durably join before its one initial release. A16 requires the four-null `held`. `g4-bind-design-record.md:2074–2078,3630,3638–3639`, `reader.c:2064`. |
+| 2 | `fcntl(4,F_SETFD,FD_CLOEXEC)` entry. Verify the entry and arguments before its one continuation. `reader.c:2065–2074`, `g4-bind-design-record.md:2076–2077`. |
+| 3 | Same `fcntl` return. Verify the paired exit, no error and native return zero before its one continuation. `reader.c:2075–2082`, `g4-bind-design-record.md:2076–2077`. |
+| 4 | `execveat` entry. Verify the launcher and registered exec operands before its one continuation to the exec event. `reader.c:2083–2084,2102–2108`, `g4-bind-design-record.md:2076–2077`. |
+| 5 | Verified `PTRACE_EVENT_EXEC`, `tree.exec/birth`. Check the executed image, actual fd inventory and slot 6 while stopped. The holder independently repeats the slot check before consume. `g4-bind-design.md:164,168–172`, `g4-bind-design-record.md:3631,3793,3835–3838`. |
+| 6, conditional | Registered `close` syscall entry in the fcntl observation, at its actual scheduled position. Check argument zero against the independently selected slot. J2 obtains that slot from an earlier open return. `reader.c:948–949,995–1008`, `g4-bind-design-record.md:3632,3638–3639`. |
+
+The filed rule for stops 2–4 gives each exactly one continuation. It does not assign each a §E tuple or a §D admission. This amendment does both. The creating event is evidence for the join, not a second release of the newborn’s initial stop.
+
+Neither §C nor design `:93` commands the designated client to `close(6)` before sending. “Close 6 on every other exec” governs other execs. The close-entry cut is required in this prefix only when independent registration places that actual cut before P:71. Its slot need not be 6. An unconditional sixth stop or a total live order beyond these anchors would be conjecture.
+
+## 2. Options evaluated
+
+| Option | §D arrow | §E row form | Reducer transition | Stop ACK | A8 order kept? | Clause satisfied or breached | New surface | Verdict |
+|---|---|---|---|---|---|---|---|---|
+| i. Admit a registered launch prefix | Waiting phase → same phase | `held/consume/resume` | Inactive, ordered stop branch | Existing 21 keys | Yes | Preserves design `:164,170,172` | Self-loop, subject and nonce semantics | Adopt as meaning amendment |
+| ii. Separate launch tag | Waiting phase → same phase | New launch original plus linked consume/resume | New tag dispatch and target validation | Existing keys would need a new proof referent | Yes, if both peers implement it | Requires changing `protocol.md:162–164,198` and A16’s `held` requirement | Tag, encoder, ACK and replay cases | Reject as meaning amendment |
+| iii. Reader-only release | Waiting phase → same phase | Reader observation and unconsumed continuation | Advance on reader fsync alone | None | No | Breaches design `:164`, record `:3639,3793,3838` | Independent release path | Reject as meaning amendment |
+| iv. Inspect slot 6 after request | Reader-only exec, then ordinary active stop | Exec observation, later ordinary `held` | Early release plus later `_at_stop` | None at actual exec | No at exec | Breaches design `:170,172` and record `:3722,3835` | Changes sampling instant and provenance | Reject as meaning amendment |
+| v. Reuse checkpoint or `confirm-arm` | Existing `clean → checkpointed` or LV02 confirmation | `genesis/consume` or single arm `held` | `_pair` or `confirm-arm` | Neither supplies this client’s stop ACK and return | No | Wrong subject, edge, phase or nonce effect under `protocol.md:138,147,161` | Would redefine checkpoint or restore withdrawn arm | Unavailable as clarification. Reject either amendment. |
+
+## 3. Decisions
+
+1. **Meaning amendment.** Admit one `held → consume → resume` per registered client launch stop, including the three verified setup continuations. None of these client stops is reader-only. Keep the holder’s pre-genesis bootstrap under its filed join and continuation rules. `protocol.md:138,149`, `g4-bind-design-record.md:2074–2078,3638–3639`.
+2. **Meaning amendment.** Use the independently registered *intended* row, verb and P:71 stimulus nonce throughout the prefix. Use `before,row` with a distinct registered `step_nonce` per stop. These rows neither complete workload `before` nor authorize a stimulus. `protocol.md:124,143,149,155–157`, `prep_types.py:700–722,813–829`.
+3. **Meaning amendment.** Before verified exec, allow `subject` to name the immutable kernel join specified in §4. At exec, join the observed image to those same kernel members and use the full birth thereafter. This avoids requiring an unobserved future image at the initial stop. Preserve one continuous per-writer TID position across that change. `protocol.md:155`, `prep_types.py:559–592`, `g4-bind-design-record.md:2074–2077`.
+4. **Clarification of the observation cut.** The descriptor-free join, designated slot-6 exec and registered close-entry retain their A16/A17 samples and closes. The holder repeats the applicable sample while the stop is still pending. `g4-bind-design-record.md:3628–3639,3793,3835–3838`. File the binding Round D sentence with per-stop registration and the Round B-2 sentence with reducer coverage.
+
+## 4. Pre-request stop admission
+
+**§D arrow.** `checkpointed → checkpointed` for the designated LV01 `prepare-store` client. For its LV02 counterpart, `LV01 verified → LV01 verified` for the separately designated `admit-local` client. Require the accepted checkpoint pair, continuing B, correct predecessor milestone, `active=None`, no loss veto and the next cut of the independently registered launch. LV02 receives no arm.
+
+Bind the ordered prefix to the exact B, LF-inclusive genesis proof and its qualified holder consume, row, expected request registration, joined client and pinned service. Retain its position independently of workload `completed`, `row_subject` and `awaiting_exit`. A hash selects an independently retained original. A packet cannot establish the expected schedule.
+
+**Canonical `held`, in wire order.** Use the following values. All journal lines include LF.
+
+| Fields in order | Values |
+|---|---|
+| `schema_version,tag,b,pd,allocation,writer` | `1,"held",H(B line),null,null,"reader"`. |
+| `writer_birth,subject,tid` | Digest of the registered reader birth, applicable subject reference below, actual enrolled client TID. |
+| `tid_seq,seq,cursor` | Next position for this writer and joined TID, next session sequence, exact continuing reader cursor `{source,seq,length,previous,loss}` before append. |
+| `action,id,stimulus,stimulus_nonce` | `"before","LV01","prepare-store",N`, or `"before","LV02","admit-local",N`. `N` is the exact H-valued nonce in the independently retained registration for the later request. |
+| `step,step_nonce` | `"row",S`. `S` is a fresh, independently registered H-valued nonce unique to this stop. Reject reuse across positions and collision with `N`. |
+| `edge,phase,syscall,fd_identity` | Exact tuple from the table below. An identity shown as `file` is `{dev,ino}` of the independently matched observed slot. |
+| `stop_ns,deadline_ns,challenge` | Actual boot-monotonic stop time, frozen earliest applicable deadline, fresh registered one-use challenge H for this stop. Require `last_ns ≤ stop_ns < deadline_ns` and timely independent checks. |
+| `fd_slot,metadata` | Exact final two columns below. Preserve JSON nulls. |
+
+Before exec, `subject=H(compact({boot,pidns,tgid,tid,start,handle}))`, in that order, without LF. Both observers resolve it to the durable join and live handle. At actual exec, require equality of all six members, verify the executed image and use `H(compact(full §B birth))` without LF. Retain the association and prior positions. Refuse a changed handle, second join or unmatched birth.
+
+| Registered cut | `edge,phase,syscall,fd_identity` | `fd_slot` | `metadata` |
+|---|---|---|---|
+| Newborn join | `tree.birth,birth,null,null` | null | null |
+| Launcher `F_SETFD` entry | `tree.exec,entry,72,null` | null | null |
+| Paired `F_SETFD` return | `tree.exec,exit,72,null` | null | null |
+| Launcher `execveat` entry | `tree.exec,entry,322,null` | null | null |
+| Verified designated exec | `tree.exec,birth,null,file` | `6` | Observed routing memfd object |
+| Registered pre-request close-entry | `cli.before,entry,3,file` | Observed and independently registered slot | Observed object for that slot |
+
+The three `tree.exec` syscall tuples designate **setup for** the registered exec. Only the birth-phase event proves actual exec. The fd argument in `F_SETFD` or `execveat` remains part of the independent setup check. It does not select a metadata sample. `cli.before` at a registered launch close gives no credit for workload `before`.
+
+A present object has exactly `type,dev,ino,mount,mode,uid,nlink,flags,lease,seals` in order. Match type and identity to the independent object pin, stat, subject `fdinfo` and registered mount. Apply A17’s lease parser and scoped seals query, check all closes and compare every value. At designated exec require `type="memfd"` and `seals=15`. Missing evidence refuses the cut.
+
+**Stop ACK.** Send one authenticated compact datagram without LF. In order, its values are `1,B.campaign,B.pm,null,B.index,B.boot,reader.tgid,reader.start,subject.tgid,subject.start,tid,edge,phase,syscall,fd_identity,N,held.seq,held.cursor.previous,H(held line),stop_ns,deadline_ns`. Resolve the subject at the applicable cut. Compare the complete held bytes with the independent expected row.
+
+**Consume and resume.** The holder verifies the peer and live handles, B and checkpoint, joined identity, prefix position, registration, kernel sample, closures, time, prior proof, sequences and cursors. Fsync one `consume` with holder COMMON, the same action/row/subject/TID/`N`, `target=H(held line)`, matching challenge and actual in-interval `consumed_ns`. Send the existing authenticated consume return.
+
+The reader verifies that return and independently reopens the holder line. At `pre_release` and after controller release, apply the existing pending-stop, liveness, tracer, lease, loss and deadline checks. Attempt continuation once. Record reader COMMON and `STEP,target=H(held line),consumption=H(reopened consume line),resume_ns,result,errno`. A failed continuation records its outcome and latches inspection.
+
+Only successful recorded resume advances one prefix position and clears that stop’s pending state. Preserve its originals. Never manufacture a workload `result` or `exit` to clear a launch stop. Keep separately observed native returns and eventual terminal evidence. A missing or interrupted chain cannot advance the prefix or be retried as a fresh stop.
+
+**One use.** Prefix registration reserves `N` for one request and client. No launch transition inserts it into `used`, sets `active` or creates a job. `request` requires the complete successful prefix, no pending stop, the matching finalized caller, exact registered P:71 and fd 6 checks, correct phase and service, `active=None` and `N ∉ used`. Only then atomically spend `N` and set `active=N`.
+
+**Binding Round D sentence**
+
+> Bind the ordered client launch stops to the continuing checkpoint and independent request registration, enroll the actual join and exec identities, register each cut’s tuple, nonce, challenge and deadline, and require both independent samples and one verified consume before its single continuation.
+
+## 5. Insertions
+
+`docs/acceptance/b4/w3/g4-bind-design-record.md` after `:812`, before blank `:813` and the heading at `:814`
+
+> ## Addendum 18 · Admission of the designated client’s pre-request stops (round A-19)
+>
+> **Cause.** Attempt 29 stopped before editing. Slot-6 exec required a durable holder consume before the client could send the request that activated ordinary held-stop admission.
+>
+> **Authoring.** Read-only design against chain 76, `74843594c0a92b48d5846f3c935238fd262a3abd`.
+>
+> **Review.** Cross-family review pending at authoring. The parent records its disposition at filing.
+>
+> **Decision.** Admit the registered client launch prefix by the §D self-loop and §E forms in addendum 18 §4. Bind the pending request nonce without spending it. Verify the actual join-to-exec identity and consume each held stop before one continuation.
+>
+> **Change control.** This amends pre-request admission, COMMON subject and nonce meaning, and setup use of STEP and STOP. The authenticated request retains sole authority to activate the job. Owner veto stops Round C and reopens this decision.
+
+`scripts/b4/g4/protocol.md` §D after `:149`, before blank `:150`
+
+> In the waiting phase for each preparation verb, admit only the designated client’s independently registered launch prefix under addendum 18 §4. Each successful `held/consume/resume` advances one cut in the same phase. Keep the request nonce unspent and workload progress empty. Require the complete matching prefix before the authenticated `request` can spend that nonce.
+
+`scripts/b4/g4/protocol.md` §E after `:194`, before blank `:195`
+
+> Apply addendum 18 §4’s exact pre-request tuples. Use `before`, the intended row/verb, its registered unspent nonce, `step=row` and a unique per-cut step nonce. Before exec, `subject` names the six-member kernel join. At verified exec, link the full birth on the same handle and continue the writer’s TID position. The existing stop ACK and consume return bind the exact pending original.
+
+`docs/acceptance/b4/w3/g4-bind-design.md` after `:172`, before blank `:173`
+
+> After checkpoint, the designated client’s join, verified launch setup stops, actual slot-6 exec and any independently scheduled pre-request close-entry each take the addendum 18 §4 chain before one continuation. Compare the pending request registration at each cut. The client subsequently verifies its own fd 6 installation, and the service spends the nonce only on its authenticated request.
+
+Round D task, per-stop registration and release instructions
+
+> Bind the ordered client launch stops to the continuing checkpoint and independent request registration, enroll the actual join and exec identities, register each cut’s tuple, nonce, challenge and deadline, and require both independent samples and one verified consume before its single continuation.
+
+Round B-2 task, reducer and canonical-vector coverage
+
+> Replay the complete inactive launch prefix through the authenticated request transition, including four-null birth and both full slot-6 exec metadata cases, and prove refusal on a missing chain, mismatched join or caller, reused stop, or pre-spent request nonce.
+
+## 6. Round C consequence
+
+At every cut check the actual wait/event and `sample_task`. At birth close the task reads after pinning the join. At the three setup cuts use J2’s `reader_syscall`, entry/return checks and `exec_entry` as applicable, with the registered syscall-pair sample for entry/exit. Preserve the native zero return separately. `reader.c:2064–2084,2102–2108`, `g4-bind-design.md:168`.
+
+At exec use `exec_event` and the actual inventory, then `read_live_slot` with `slot_in_dirs(...,6,false,...)`. At close-entry use full `observe_held`, including `proc_pair`, actual `__NR_close`, argument zero and selected slot. Apply A17 in both principals. `reader.c:583–593,948–949,995–1008,2108`, `holder.c:839–850,2987–3004`.
+
+For **each** table row, close the sample, append and fsync its exact `held`, send its §4 ACK, wait for the authenticated return, verify the reopened `consume`, pass `pre_release`, then record the single actual resume and errno. At a setup cut this is the continuation performed by the projected `bootstrap_step`. Calling it again would release the stop twice.
+
+**Statement for both `PROJECTIONS.md` and `DELTA.md`**
+
+> Project the registered pre-request cuts in kernel order, with each cut’s J2 checks, scoped fd lifetimes and closes, fsynced `held`, ACK, reopened holder consume and single actual continuation. Record the join-to-exec reference change, continuous TID position and unspent request nonce. Identify any conditional close by its actual syscall and selected slot.
+
+No new wire key, syscall, reason, channel, tag or `_Static_assert` enters `reader.c`, `holder.c`, `PROJECTIONS.md` or `DELTA.md`. The new transition, use of existing tuples and kernel-join hash input are explicit projection changes.
+
+## 7. Round D scope
+
+The binding sentence in §4 governs registration and release. Pin the schedule and expected operands independently. Enroll actual kernel identities as observed. Match the full caller identity at exec to the later service registration. Establish whether a close-entry belongs before P:71 from the actual registered route. Neither a slot number nor an expected metadata object supplies an observation.
+
+## 8. Round B-2 scope
+
+- `_at_stop` needs an inactive-prefix branch for `held`, `consume` and `resume`. Keep the active workload branch intact. Check exact registered bytes, pending state, one-use stop position, links and deadlines. Clear the prefix stop on successful resume. `request` must check complete matching prefix and unspent `N` before its existing spend.
+- `_ingest` must resolve the kernel join at pre-exec cuts and preserve the writer’s TID position when the full birth becomes available. `check_ack` must resolve the same pre-exec subject for its identity comparison. Keep its 21 keys, order, proof calculation and exact expected-row check. At verified exec the ordinary full-birth comparison applies.
+- `ARROWS` remains the dispatch table for two-original milestone pairs. Implement the new §D self-loop through stop-event dispatch and private prefix state. `_pair`, the checkpoint validator, `_metadata` and `check_context` need no change. `prep_types.py:463–478,521–526,559–592,645–670,795–797,813–831`.
+- Add complete positive replays through request, including four-null birth, the three setup continuations and full slot-6 exec with `lease="read"` and `"none"`, seals 15. Check canonical LF bytes, compact ACK, exact consume/resume links, sequence continuity and unchanged `used` after each stop. Cover the registered close-entry variant.
+- Refuse omitted or partial chains, skipped or replayed cuts, premature request, failed resume, substituted caller or handle, wrong metadata, stale ACK, wrong consume proof and pre-spent `N`. Verify that a successful request spends exactly once and that replay refuses. Keep the existing active workload and withdrawn-arm rules distinct.
+
+## 9. Residual
+
+No G4 image has been executed. Attempt 29 created no files and issued no build. Round C’s own unit tests first exercise the native pre-request chain. Round B-2 owns testing the live request **transition** with independently supplied inputs. Reducer vectors cannot establish live peer origin, fsync, kernel timing or cross-process observation. `b4-w3-g4-impl-c-attempt29-blocked.log:19794–19813`.
+
+Native implementation, function dispositions, closed FD/syscall projections, encoder bounds, both builds and the live Round D schedule remain unverified. Checkout and bundle heads matched chain 76. The worktree was clean.
+
+## 10. Owner sentence
+
+Approve or veto freezing the designated client’s ordered pre-request `held/consume/resume` self-loop and join-to-exec identity rule while preserving the holder checkpoint, actual slot-6 observation, consume-before-release order and one-use nonce spend at the authenticated P:71 request.
+
+```text
+ADDENDUM_A19_START
+HEAD=74843594c0a92b48d5846f3c935238fd262a3abd
+quotes_checked=110
+files_written=0
+ADDENDUM_A19_END
+
+# B4 W3 · G4 reader binding · addendum 18 filing note (parent)
+
+Addendum 18 (round A-19) was filed at chain 77 after cross-family review r1 ACCEPTED (MUST 0, SHOULD 2, anchors_checked=109) by `deepseek/deepseek-v4-pro` (omp read,grep,glob, thinking high), 2026-12-23T03:40:37Z–03:53:38Z (`E/b4-w3-g4-bind-addendum-18-review-r1.log`, SHA-256 `120cef6d4038ff97a3c274ded7323f7df3d6e937a497f30a94d446bc94b94f81`), on the author’s final message `E/b4-w3-g4-bind-addendum-18-raw.md` (171 lines, SHA-256 `f7181729d3a733fb78c1f9e9c813f15fea1cda09f84e23a5335530e9d0ec262f`), copied by program from the last copy of `E/b4-w3-g4-bind-addendum-18-attempt1.log:1890–2060`, which is byte-identical to the stream copy at `:1716–1886` (authored read-only by `codex gpt-6.2-astra`, attempt 1, 61,802 tokens, quotes_checked=110, files_written=0). The copy filed below is byte-identical to that file. There is no re-wrapped file form: four lines exceed the 400-character limit — raw lines 37 (408, the §2 option-v table row, which cannot be folded whitespace-only), 43 (431), 82 (408) and 84 (411) — and the text is filed as reviewed; the Round C task verifier pins those four lines as exceptions. Review dispositions. SHOULD-1 (BR-8c) adopted: §6 says “Apply A17 in both principals” but names no holder sampler for the exec cut, and the holder functions it cites (`holder.c:839–850,2987–3004`) run `proc_pair` unconditionally (`holder.c:841`), the close-entry form only; the holder’s exec-time repeat is the `proc_pair`-free `fd_open`/`slot_in_dirs(...,6,false,...)` sample fixed as a Round C task rule at the addendum 17 filing, and the task re-pin for this filing restates it against addendum 18 §6 (the reviewer’s alternative anchor `holder.c:791` is noted); the reviewed §6 text is filed unchanged. SHOULD-2 (BR-9) recorded, not applied: the reviewer confirmed the four long lines and proposed this 356-character replacement for the option-v row — “| v. Reuse checkpoint or `confirm-arm` | Existing `clean → checkpointed` or LV02 confirm | `genesis`/`consume` or arm `held` | `_pair` or `confirm-arm` | No stop ACK/return for this client | No | Wrong subject/edge/phase/nonce under `protocol.md:138,147,161` | Redefines checkpoint or restores arm | Unavailable as clarification. Reject either amendment. |” — the row is filed as reviewed under the token-identity rule and the replacement is not adopted, the table row being the author’s own verdict text. BR-2 recorded that the §D paragraph after `protocol.md:149` is the home of the self-loop (the table at `:136–140` enumerates milestone advances, not every transition) and that the Change control line names all four amended meanings; BR-5 recorded that the join-to-exec digest change resets `tid_seq` in `_ingest` as it stands (`prep_types.py:559–592`), which §8 assigns to Round B-2. Decisions 1–3 are meaning amendments filed under the owner’s standing directive, reversible by veto; §10’s owner sentence is the change-control instrument. The parent applied the reviewed text: the record section was inserted after the addendum 17 section (after `:812` at HEAD `74843594`), verbatim with the “> ” insertion markers removed and its “review pending” line included, this note being the disposition it announces; `protocol.md` gains the §D paragraph after its `:149` and the §E paragraph after its `:194` (416 → 420 lines; the milestone table at `:136–140`, the held schema at `:162` and the stop-ACK form at `:196–198` are unrevised, their amended meanings being those stated in §3); `g4-bind-design.md` gains the paragraph after its `:172` (364 → 366 lines). The binding Round D sentence (§4) and the Round B-2 sentence (§5) bind those tasks when they are written. The Round C task edit (§6 consequence, the PROJECTIONS/DELTA statement, the holder exec-repeat rule above and the re-pinned line numbers) is applied with the task re-pin. Line numbers at HEAD `74843594` are cited as such; after this filing every record line from `:813` shifts by 190 (12 for the section, 178 for the block below), every design line from `:174` by 2, every protocol line from `:150` by 2 and every protocol line from `:195` by 4; the copy filed below shifts accordingly.
