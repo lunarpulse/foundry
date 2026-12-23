@@ -156,6 +156,8 @@ In the checkpointed service loop, resolve the first post-exec wait under addendu
 
 Before reader genesis, resolve the holder’s first post-exec wait under addendum 24 §4. Require a successful recorded continuation from the delivered paired exit or continuous native evidence of direct passage to the registered successor before forming B. The holder’s independent durable genesis consume qualifies the checkpoint. Both request nonces remain unspent.
 
+Addendum 25 §4 registers the pinned holder’s first monotonic `clock_gettime` entry before Round C. On direct passage, match the first actual wait on the joined handle to that registration and retain its fsynced native stop before forming B. Keep the entry pending through genesis publication. Round D verifies the live instance and its separate release.
+
 After completed service enrollment, admit the designated LV01 client’s three registered creator-side continuations as a checkpointed self-loop under addendum 20 §4. Require the matching durable join and all three successful service-TID continuations before the first client `held`. Keep the child’s stop pending, workload progress empty and the request nonce unspent.
 
 After the qualified LV01 seal/consume pair, admit the designated LV02 client’s three registered creator continuations as an `LV01 verified` self-loop under addendum 21 §4. Require the durable matching join and all three successful service-TID continuations before the first client `held`. Keep `active=None`, workload progress empty, the LV01 nonce spent and the LV02 nonce unspent.
@@ -220,6 +222,8 @@ For the designated client’s observed paired `execveat` return, use `tree.exec,
 The service’s conditional `tree.exec,exit,322,null` cut has null `fd_slot` and null `metadata`. Its durable entry-linked native `exec_return` authorizes one native resume targeting that exit. Both occupy the enrolled reader’s native stream only. The holder supplies no sample, stop ACK or consume return. An undelivered exit occupies no position.
 
 The holder’s pre-genesis `tree.exec,exit,322,null` cut has null `fd_slot` and null `metadata`. Its fsynced entry-linked native `exec_return` authorizes one native resume targeting that exit. The holder supplies no sample, ACK or consume. These originals occupy only the reader’s native stream. An undelivered exit occupies no position.
+
+The registered holder clock entry and its entry-targeted continuation occupy only the reader’s native stream. Its matched, fsynced stop authorizes one continuation after durable genesis publication and the registered release checks. The entry takes no §E position, stop ACK or holder consume.
 
 **Stop ACK**, one compact authenticated reader→holder datagram **without LF**, uses P:77's exact order:
 `schema_version,campaign,pm,pd,index,boot,observer_pid,observer_start,subject_pid,subject_start,tid,edge,phase,syscall,fd_identity,stimulus_nonce,seq,previous,proof,stop_ns,deadline_ns`.
