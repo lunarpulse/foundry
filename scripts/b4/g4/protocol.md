@@ -150,6 +150,8 @@ Row interval surrounds its steps. LV01 order is bootstrap, login, scope, configu
 
 In the waiting phase for each preparation verb, admit only the designated client’s independently registered launch prefix under addendum 18 §4. Each successful `held/consume/resume` advances one cut in the same phase. Keep the request nonce unspent and workload progress empty. Require the complete matching prefix before the authenticated `request` can spend that nonce.
 
+Before the first LV01 client launch cut, admit the registered service launch as a checkpointed self-loop under addendum 19 §4. Require the actual joined birth, clean exec and successful recorded continuations on the reader’s native stream. Keep the request nonce unspent and workload progress empty. Require the completed service pin at client-prefix entry and request.
+
 §I rows **F01–F10, D01–D14 and O01–O10** are the individual rejection table of this state machine. Each identifies the check, event, phase and refusal. A rejected comparison leaves its prior phase and journal position intact. Latch veto on detected loss. A one-sided bind preserves the unmatched durable original and closes admission permanently. Preserve all earlier null-PD records byte-for-byte. Exactly one authenticated bind pair can introduce PD. Even then claim, allocation and ticket are absent. P2 only inspects PD and the independently unchanged empty ticket namespace. A durable claim append at a later gate alone establishes allocation (C:34, C:54–58, C:70–74).
 
 ## §E Reader-channel record tags
@@ -196,6 +198,8 @@ Parse the subject slot’s complete `fdinfo`. A `lock:` record of the form `<N>:
 For `seals`, open only the confirmed, independently authorized nonsecret slot through the pinned subject `fd` directory with `O_RDONLY|O_CLOEXEC`. Check the reopened identity, query `F_GET_SEALS`, and close before append. Record the exact mask or zero for query `EINVAL` on an unsupported object. Refuse an unavailable query, failed close, out-of-range mask or registration mismatch.
 
 Apply addendum 18 §4’s exact pre-request tuples. Use `before`, the intended row/verb, its registered unspent nonce, `step=row` and a unique per-cut step nonce. Before exec, `subject` names the six-member kernel join. At verified exec, link the full birth on the same handle and continue the writer’s TID position. The existing stop ACK and consume return bind the exact pending original.
+
+The service launch cuts in addendum 19 §4 use the reader’s native bootstrap originals and actual continuation records. They produce no §E row, stop ACK or consume return and occupy no §E cursor position. The designated client’s launch cuts continue to use addendum 18 §4.
 
 **Stop ACK**, one compact authenticated reader→holder datagram **without LF**, uses P:77's exact order:
 `schema_version,campaign,pm,pd,index,boot,observer_pid,observer_start,subject_pid,subject_start,tid,edge,phase,syscall,fd_identity,stimulus_nonce,seq,previous,proof,stop_ns,deadline_ns`.

@@ -823,6 +823,18 @@ Both recovery replacements amend meaning. The first defines when the seal itself
 
 **Change control.** This amends pre-request admission, COMMON subject and nonce meaning, and setup use of STEP and STOP. The authenticated request retains sole authority to activate the job. Owner veto stops Round C and reopens this decision.
 
+## Addendum 19 · Release of the persistent custody service before the first request (round A-20)
+
+**Cause.** Attempt 30 stopped before editing. The service needed to reach clean exec before the designated client prefix, while the filed release rules covered the holder bootstrap and the client’s own stops.
+
+**Authoring.** Read-only design against chain 80, `179547d2c9bf7e6fc6640d5e136e46239b1ef671`.
+
+**Review.** Cross-family review pending at authoring. The parent records its disposition at filing.
+
+**Decision.** Admit the scoped reader-native service launch in addendum 19 §4. Register the joined birth against B before first resume, verify the clean image and absent slot 6 at exec, and require the completed chain before the client launch prefix.
+
+**Change control.** This widens the holder-scoped bootstrap exception and amends post-checkpoint admission and release authority. The holder’s checkpoint consume, the client’s per-stop consume and the service’s one-use spend at authenticated request retain their filed order. Owner veto stops Round C and reopens this decision.
+
 ## What acceptance does not change
 
 - The live `reader_required` refusal stays. `custody.py:884` refuses until L1–L9 of design §9 are
@@ -4066,3 +4078,168 @@ ADDENDUM_A19_END
 # B4 W3 · G4 reader binding · addendum 18 filing note (parent)
 
 Addendum 18 (round A-19) was filed at chain 77 after cross-family review r1 ACCEPTED (MUST 0, SHOULD 2, anchors_checked=109) by `deepseek/deepseek-v4-pro` (omp read,grep,glob, thinking high), 2026-12-23T03:40:37Z–03:53:38Z (`E/b4-w3-g4-bind-addendum-18-review-r1.log`, SHA-256 `120cef6d4038ff97a3c274ded7323f7df3d6e937a497f30a94d446bc94b94f81`), on the author’s final message `E/b4-w3-g4-bind-addendum-18-raw.md` (171 lines, SHA-256 `f7181729d3a733fb78c1f9e9c813f15fea1cda09f84e23a5335530e9d0ec262f`), copied by program from the last copy of `E/b4-w3-g4-bind-addendum-18-attempt1.log:1890–2060`, which is byte-identical to the stream copy at `:1716–1886` (authored read-only by `codex gpt-6.2-astra`, attempt 1, 61,802 tokens, quotes_checked=110, files_written=0). The copy filed below is byte-identical to that file. There is no re-wrapped file form: four lines exceed the 400-character limit — raw lines 37 (408, the §2 option-v table row, which cannot be folded whitespace-only), 43 (431), 82 (408) and 84 (411) — and the text is filed as reviewed; the Round C task verifier pins those four lines as exceptions. Review dispositions. SHOULD-1 (BR-8c) adopted: §6 says “Apply A17 in both principals” but names no holder sampler for the exec cut, and the holder functions it cites (`holder.c:839–850,2987–3004`) run `proc_pair` unconditionally (`holder.c:841`), the close-entry form only; the holder’s exec-time repeat is the `proc_pair`-free `fd_open`/`slot_in_dirs(...,6,false,...)` sample fixed as a Round C task rule at the addendum 17 filing, and the task re-pin for this filing restates it against addendum 18 §6 (the reviewer’s alternative anchor `holder.c:791` is noted); the reviewed §6 text is filed unchanged. SHOULD-2 (BR-9) recorded, not applied: the reviewer confirmed the four long lines and proposed this 356-character replacement for the option-v row — “| v. Reuse checkpoint or `confirm-arm` | Existing `clean → checkpointed` or LV02 confirm | `genesis`/`consume` or arm `held` | `_pair` or `confirm-arm` | No stop ACK/return for this client | No | Wrong subject/edge/phase/nonce under `protocol.md:138,147,161` | Redefines checkpoint or restores arm | Unavailable as clarification. Reject either amendment. |” — the row is filed as reviewed under the token-identity rule and the replacement is not adopted, the table row being the author’s own verdict text. BR-2 recorded that the §D paragraph after `protocol.md:149` is the home of the self-loop (the table at `:136–140` enumerates milestone advances, not every transition) and that the Change control line names all four amended meanings; BR-5 recorded that the join-to-exec digest change resets `tid_seq` in `_ingest` as it stands (`prep_types.py:559–592`), which §8 assigns to Round B-2. Decisions 1–3 are meaning amendments filed under the owner’s standing directive, reversible by veto; §10’s owner sentence is the change-control instrument. The parent applied the reviewed text: the record section was inserted after the addendum 17 section (after `:812` at HEAD `74843594`), verbatim with the “> ” insertion markers removed and its “review pending” line included, this note being the disposition it announces; `protocol.md` gains the §D paragraph after its `:149` and the §E paragraph after its `:194` (416 → 420 lines; the milestone table at `:136–140`, the held schema at `:162` and the stop-ACK form at `:196–198` are unrevised, their amended meanings being those stated in §3); `g4-bind-design.md` gains the paragraph after its `:172` (364 → 366 lines). The binding Round D sentence (§4) and the Round B-2 sentence (§5) bind those tasks when they are written. The Round C task edit (§6 consequence, the PROJECTIONS/DELTA statement, the holder exec-repeat rule above and the re-pinned line numbers) is applied with the task re-pin. Line numbers at HEAD `74843594` are cited as such; after this filing every record line from `:813` shifts by 190 (12 for the section, 178 for the block below), every design line from `:174` by 2, every protocol line from `:151` by 2 and every protocol line from `:196` by 4 (the blank lines `:150` and `:195` do not move); the copy filed below shifts accordingly. Chains 79/80 corrected the protocol paragraph spacing: each new paragraph follows the blank line that closes the preceding paragraph — the §D paragraph sits at `:151` and the §E paragraph at `:198`, as the design paragraph follows its blank — without changing any filed word.
+
+# B4 W3 · G4 reader binding · Addendum 19 (round A-20) · Release of the persistent custody service before the first request · as filed (E/b4-w3-g4-bind-addendum-19-raw.md)
+
+# B4 W3 · G4 reader binding · Addendum 19 (round A-20) · Release of the persistent custody service before the first LV01 request
+
+## 1. Gap confirmed
+
+**The filed design requires the service to reach verified exec before the client launch prefix, but supplies no rule for releasing the service to get there.** Adopt a scoped reader-bootstrap exception. The reader must durably register the actual joined birth against B before the service’s first instruction and verify the clean image and complete fd inventory before releasing exec.
+
+The checkout and bundle matched `179547d2c9bf7e6fc6640d5e136e46239b1ef671`. The worktree was clean. All supplied lengths and digest prefixes matched. Attempt 30 recorded no edit, build or executed image. `b4-w3-g4-impl-c-attempt30-blocked.log:6784–6803,6815–6824`.
+
+- **Topology confirmed.** The holder is the service’s real parent and the reader is its tracer. B contains the controller, reader and holder. The service joins B at its actual creation stop. Its private context follows verified clean exec. `design.md:53–54,71,81,113`, `protocol.md:104,128`.
+- **Position confirmed, with one qualification.** Genesis consumption precedes the first workload. “Before any other work” would exclude the holder bootstrap needed to form B. The order here is holder exec → B and checkpoint pair → service launch → client prefix with pinned service → authenticated request. `design.md:63,81`, `record.md:1571,3941–3943`, `protocol.md:122–128,138`.
+- **Release gap confirmed.** Addendum 7 r3 covers the holder before genesis. Addendum 18 decision 1 covers the designated client. Ordinary `_at_stop` requires `active` and compares the nonce to it. Only `request` sets it. A §E `resume` owes the exact `held` and `consume` proofs. `record.md:2010,2088–2089,3928,3934,3949–3953,3973`, `protocol.md:151,166`, `prep_types.py:673–684,813–831`.
+- **Role confirmed.** The service has no request-bearing §A action of its own. Its scheduled F children belong to jobs. A pre-request thread or internal child requires its own actual enrollment before first resume. That requirement supplies no release authority. `design.md:53–59`, `record.md:1588`, `protocol.md:104,124`.
+- **J2 precedent qualified.** J2 follows the helper’s payload birth and exec. It supplies primitives for one such launch, with no second-generation service launch. Its cited consume-gated release is the payload’s measured close entry. Calling it a G4 step-child release describes a projection. `reader.c:1586–1615,1929–1955,2060–2108`, `record.md:1615`.
+- **B-2 gap confirmed.** The replay supplies the service descriptor at request and then takes CLI stops. The arm case derives from a row stop. None replays a non-client, non-step service birth through exec and release. `test_g4_protocol.py:115–133,252–263,598–618`.
+
+| Kernel order | Stop and existing authority |
+|---|---|
+| 1. Holder’s creating syscall entry | Verify creator, registered site, syscall and flags. J2 records `clone_entry` and continues its helper. No filed post-checkpoint rule gives that continuation to the holder as service creator. `reader.c:1940–1950`, `record.md:3934`. |
+| 2. Creator event and child’s initial wait | The creator event supplies the kernel child ID. The initial wait supplies the stopped child. Either wait can arrive first. “For every downstream birth, record both kernel stops before releasing the child” is an evidence requirement. No filed service-release sentence follows it. `design.md:67,71`, `reader.c:1929–1939`. |
+| 3. Holder’s creating syscall return and service join | Continue the creator from its event to obtain its paired return. Match that return to the event and initial wait, acquire the live handle and register the join against B while the child remains stopped. The creator’s return and the child’s initial stop each need their own continuation. `design.md:81` requires registration but authorizes neither. |
+| 4. Service launcher `fcntl(4,F_SETFD,FD_CLOEXEC)` entry | Check the actual TID, syscall and all three arguments. The holder and client each have a filed rule for their own launcher. Neither reaches this service. `reader.c:2064–2074`, `record.md:2010,3912,3934`. |
+| 5. Paired `fcntl` exit | Verify the same entry, no error and native result zero. No filed service continuation. `reader.c:2075–2082`, `record.md:3913`. |
+| 6. Launcher `execveat` entry | Verify the pinned launcher, target and actual exec operands. No filed service continuation. `reader.c:2083–2107`, `record.md:3914`. |
+| 7. Service `PTRACE_EVENT_EXEC` | Verify actual image and complete fd inventory, including absence of slot 6. Finalize the service birth on the joined handle. The filed text requires these observations. Its stop ACK and independent consume have no service tuple here. `design.md:53,71,164–174`, `protocol.md:128,198–204`. |
+
+The service receives one initial release at the joined stop. The creator event, return and durable join do not create three child-release rights. The client’s conditional close-entry belongs to its own registration. `record.md:3916–3920`.
+
+## 2. Options evaluated
+
+`W` means checkpointed with `active=None`. `N` is the intended LV01 request nonce. A8 ordering means holder fsync → authenticated return → independent reopen → `pre_release` → tracer continuation.
+
+| Option | §D arrow | §E row or bootstrap record | Reducer transition | Stop ACK | A8 order at service stop? | N unspent? |
+|---|---|---|---|---|---|---|
+| i. Extend native bootstrap | W → W, service enrollment | Reader-native stop, join, exec and actual `resume` | Verify native chain and gate client prefix | None | No, explicit exception | Yes, never referenced |
+| ii. Extend A18 client prefix | W → W, extended prefix | `held/consume/resume` with service subject | Admit service cuts before client enrollment | 21 keys with actual service identity | Yes for service cuts | Yes, referenced |
+| iii. Separate enrollment pair | W → W per stop | New enrollment original, holder consume and linked actual resume | New pair and continuation dispatch | Revised proof referent and service correlation | Yes if return, reopen and barrier also change | Yes with independent enrollment identity |
+| iv. Wait for authenticated request | `request` then ordinary active stop | Ordinary `held/consume/resume` | Existing `request`, then `_at_stop` | Ordinary 21 keys after activation | Unreachable | Would already be spent |
+| v. Separate service stop nonce | W → W, service-specific | `held/consume/resume` with independent service nonce | New inactive branch and nonce domain | 21 keys with service identity and service nonce | Yes for service cuts | Yes, never referenced |
+
+| Option | Clause satisfied or breached | New surface and verdict |
+|---|---|---|
+| i | Preserves `design.md:71,81` and the subject restriction in `protocol.md:151`. Requires an express exception to `design.md:164`. | **Adopt as a meaning amendment.** Extends bootstrap authority to a named post-checkpoint launch and adds a prerequisite to the client prefix. |
+| ii | Would use actual service join/full birth and TID, `before,LV01,prepare-store,N`, `step=row`, unique per-cut `step_nonce`, and service TGID/start/TID in the ACK. `record.md:3943,3950–3953,3973` instead requires the joined client and already pinned service. | Reject as a meaning amendment to prefix order, COMMON subject and nonce meaning. It also needs an independent rule for the stopped creator. |
+| iii | Genesis is sequence 1, `prep.arm`, holder subject, clean → checkpointed. A second genesis violates `protocol.md:138,163`. A pair alone cannot prove actual resume under `protocol.md:166,204`. | Reject. A new tag, arrow, ACK referent and resume target are meaning amendments. Reusing genesis would also amend the checkpoint. |
+| iv | `protocol.md:124` assigns verification and spending to the service. `record.md:3943` requires its pin even before client launch. Queueing bytes cannot make a stopped service authenticate them. | Reject as unreachable. Moving the spend to the client or accepting before service exec would amend §C and §D. |
+| v | Avoids borrowing `N`, but §E still needs a truthful `action,id,stimulus` for service enrollment. A fresh digest supplies none. `protocol.md:157–166`, `prep_types.py:260–270`. | Reject as a meaning amendment to COMMON, nonce purpose and §D admission. A service ACK also cannot release the holder from its own creating syscall. |
+
+## 3. Decisions
+
+1. **Meaning amendment.** Add a reader-native `checkpointed → checkpointed` service-enrollment rule. It covers the registered creator-side launch stops, the service join, verified setup and clean exec. Addendum 7 r3 gains this post-checkpoint application by express exception. Its original holder sequence, including B and genesis after holder exec, stands. `record.md:2010,2088–2089`, `design.md:63,71,81,164`.
+2. **Meaning amendment to waiting-phase admission.** Require successful native service enrollment before the first A18 client cut. A18 decision 1 continues to govern every client launch stop. Its client-only §E rule gains no service subject. COMMON, STEP, ACK and the checkpoint pair retain their filed meanings. `protocol.md:138,151,157–166`, `record.md:3934,3941–3943`.
+3. **Scope clarification under decision 1.** Only independently classified service infrastructure may use this exception. Map each pre-request service thread or internal child to its actual creator, role and registered cuts. A client or F child retains its designated protocol even when the service creates it. `design.md:54–59`, `record.md:1588`.
+4. **Binding task placement.** File the §4 Round D sentence with per-stop registration and release, and the §5 Round B-2 sentence with reducer coverage. The new gate precedes A18’s first client cut. `record.md:3943,3981–3985,4041–4047`, `prep_types.py:813–829`.
+
+## 4. Service launch release
+
+Require the qualified checkpoint pair, exact B, its LF-inclusive genesis proof and holder consume, live enrolled reader and holder, no loss veto and the independently registered service-launch profile. Bind the existing native reader source and its continuing cursor to that checkpoint in the independent registration. A PID, expected image or supplied Boolean cannot establish completion.
+
+`design.md:71` specifies “image/fd inventory at the actual exec and exit on the reader's own stream.” J2 records native stops with `bootstrap_record` and continuations on the enrolled reader stream. The §5 design insertion authorizes that stream as release evidence at these cuts. Its native originals have their own source positions. They consume no §E sequence or cursor position.
+
+At each cut retain the actual wait status/event, TID, task sample, stop time, source position and applicable syscall information. Check the independently registered creator, role, pending stop, handle, tracer, deadline and unchanged loss. Finish and close applicable observations, append and fsync the original before continuation. Preserve the following stop-specific evidence.
+
+| Cut | Durable original and release condition |
+|---|---|
+| Creator entry | `clone_entry` with creator birth, checked creating syscall, flags and site. Release the holder once to reach its kernel creation event. Use the service’s registered parentage and flags. J2’s helper flags cannot establish those facts. |
+| Creator event | `birth_event` with creator, actual event and kernel child ID. Release only the creator once toward its paired return. Retain a child wait that arrives first. Keep the child stopped. |
+| Creator return | `clone_return` linked to entry, with the actual successful child ID. Reconcile it with the creator event and child wait. For this ordinary launch, finish the durable join before releasing the creator return once. |
+| Child initial wait | `birth_stop`, pinned task and live-handle original, then `birth_join` linking creator event, initial wait, return and handle. Verify boot, namespace, TGID, TID, start, parent, tracer and launcher identity. Durably register that actual join against B. Only then release the child’s initial stop once. |
+| `F_SETFD` entry and exit | Separate native `stop` originals. The first records the exact entry and operands. The second links the entry and records the successful zero return. Each original authorizes one continuation of its own pending stop. |
+| `execveat` entry | Native `exec_entry` with pinned task and launcher site, target fd/image, flags, checked path, argv, environment and pre-exec fd inventory. Continue once to the kernel exec event. |
+| Actual exec | Native `exec_event` with former TID, stopped task, observed executable identity/digest and complete post-exec fd inventory. Match the same join and handle, registered service image, permitted inventory and absent slot 6. Finalize the full §B birth durably before the one exec continuation. |
+
+For each continuation, recheck the pending stop and applicable vetoes immediately before ptrace. Append the native `resume` with exact stop reference, target TID, ptrace request, timing, actual return and errno. Use the registered tracer mode needed to observe the next cut. Only a successful recorded continuation advances that TID. The verified exec continuation completes the principal’s launch chain.
+
+The holder’s qualified genesis consume remains mandatory. For a native launch cut the holder supplies no independent stop sample, `held` consumption, ACK, return or A8 release barrier. The reader waits for durable local evidence and applicable registered launch barriers. The custodian may deliver private context only after supervised birth and clean exec. `design.md:53,65,81,164`, `protocol.md:204`.
+
+For an independently registered infrastructure thread or internal child born before the request, repeat the creator and two-half join checks at its actual stops before first resume. Apply only setup and exec cuts present in its registered profile. A thread sharing the service image owes its own enrollment and terminal evidence. An execing child owes its own verified image and slot-6-free inventory.
+
+Refuse a missing half or registration, wrong parent, flags, handle, TID, image or fd inventory, present slot 6, unclassified descendant, stale cursor, failed close, expiry or loss. A missing append, interrupted chain or uncertain continuation preserves the observed prefix for inspection and blocks further admission. Never reconstruct a release, issue a second resume or credit workload progress.
+
+**Binding Round D sentence**
+
+> Register the service launch against the qualified checkpoint, bind each actual creator and child stop to the reader’s native stream, require durable enrollment before first resume and verified slot-6-free exec before its single continuation, and pin that completed service before the designated client prefix.
+
+## 5. Insertions
+
+`docs/acceptance/b4/w3/g4-bind-design-record.md` after `:824` and blank `:825`, before the heading at `:826`
+
+> ## Addendum 19 · Release of the persistent custody service before the first request (round A-20)
+>
+> **Cause.** Attempt 30 stopped before editing. The service needed to reach clean exec before the designated client prefix, while the filed release rules covered the holder bootstrap and the client’s own stops.
+>
+> **Authoring.** Read-only design against chain 80, `179547d2c9bf7e6fc6640d5e136e46239b1ef671`.
+>
+> **Review.** Cross-family review pending at authoring. The parent records its disposition at filing.
+>
+> **Decision.** Admit the scoped reader-native service launch in addendum 19 §4. Register the joined birth against B before first resume, verify the clean image and absent slot 6 at exec, and require the completed chain before the client launch prefix.
+>
+> **Change control.** This widens the holder-scoped bootstrap exception and amends post-checkpoint admission and release authority. The holder’s checkpoint consume, the client’s per-stop consume and the service’s one-use spend at authenticated request retain their filed order. Owner veto stops Round C and reopens this decision.
+
+`scripts/b4/g4/protocol.md` §D after `:151` and blank `:152`
+
+> Before the first LV01 client launch cut, admit the registered service launch as a checkpointed self-loop under addendum 19 §4. Require the actual joined birth, clean exec and successful recorded continuations on the reader’s native stream. Keep the request nonce unspent and workload progress empty. Require the completed service pin at client-prefix entry and request.
+
+`scripts/b4/g4/protocol.md` §E after `:198` and blank `:199`
+
+> The service launch cuts in addendum 19 §4 use the reader’s native bootstrap originals and actual continuation records. They produce no §E row, stop ACK or consume return and occupy no §E cursor position. The designated client’s launch cuts continue to use addendum 18 §4.
+
+`docs/acceptance/b4/w3/g4-bind-design.md` after `:174` and blank `:175`
+
+> As an exception to the stop-consumption rule at :164, the reader may release each registered service launch stop once on its own durable native bootstrap evidence under addendum 19 §4. Register both birth halves and the live join against B before first child resume. Verify the clean image and complete fd inventory with slot 6 absent before exec release. The holder consumes no original at these cuts.
+
+Round D task, per-stop registration and release
+
+> Register the service launch against the qualified checkpoint, bind each actual creator and child stop to the reader’s native stream, require durable enrollment before first resume and verified slot-6-free exec before its single continuation, and pin that completed service before the designated client prefix.
+
+Round B-2 task, reducer and canonical-vector coverage
+
+> Replay the qualified checkpoint, native service launch, designated client prefix and authenticated request in order, and prove refusal on missing or unregistered service birth, release before registration, incomplete exec evidence, substituted service or any service stop submitted under the client’s nonce.
+
+## 6. Round C consequence
+
+- **Creation and join.** Project `bootstrap_record`, creator-side `bootstrap_step`, `join_birth`, live-handle registration and `birth_join` from `reader.c:1635–1668,1929–1955,1959–2001`. Track pending stops per actual TID. The service’s initial wait may precede the creator event. Creator continuation never clears the child’s pending stop.
+- **Setup.** Project `wait_stop`, `reader_syscall`, `simple_stop`, `exec_entry` and `bootstrap_record` from `reader.c:2064–2107`. For each §4 cut wait for its own verified, fsynced evidence, then record exactly one native setup continuation. Preserve the native `fcntl` return separately.
+- **Exec.** Project `exec_event`, post-task/image/fd sampling and linked `subject_resume` from `reader.c:2108–2129`. The pre-exec `bootstrap_step` guard at `reader.c:1589–1592` rejects an already exec’d child. Use the verified-event continuation path at exec. Preserve a separately observed exec syscall return when the registered tracing mode produces it.
+- **Holder.** `holder.c:839–850,2987–3004` supplies the descriptor-bearing independent sample for consume-gated cuts. It has no service-bootstrap invocation. Keep the distinct client exec-repeat rule filed at `record.md:4068`.
+- No new wire key, syscall, refusal reason, IPC channel, §E tag or `_Static_assert` enters `reader.c`, `holder.c`, `PROJECTIONS.md` or `DELTA.md`. The projected changes are the native stream’s authorized scope, per-TID tracking, checkpoint association and completed-service gate.
+
+**Statement for both `PROJECTIONS.md` and `DELTA.md`**
+
+> Project the holder’s creating stops and the service’s joined birth, setup and clean exec on the enrolled native reader stream. Show both kernel birth halves, registration against B, actual image and fd inventory with slot 6 absent, checked closes, and one linked actual resume per pending stop. Link the completed service pin to client-prefix admission without spending the request nonce.
+
+## 7. Round D scope
+
+The §4 sentence binds Round D. Independently fix creator, permitted flags, launcher and service image pins, operands, fd profiles, deadlines, source cursors and the per-TID traversal needed to reach the next registered cut. Register actual kernel identities when observed. Preserve B, both checkpoint originals and the full service identity across client launch, request and later milestones.
+
+## 8. Round B-2 scope
+
+- Add native service-launch replay in `transition` while checkpointed and inactive. Validate source originals, checkpoint association, stop order, causal links, registration before first release and successful continuations. Retain native progress separately from §E sequences, pending `held`, `completed`, `row_subject`, `active` and `used`. `prep_types.py:559–592,668–684,750–797`.
+- Set the verified service pin on completion. Require that exact pin at first client cut and again at `request`. At first request the current allowance `state.service in (None, service)` is insufficient. Require equality with the completed pin and the independently checked descriptor and custody birth. Only accepted `request` spends `N`. `prep_types.py:813–829`, `record.md:3943,3981`.
+- No A19 change to `_ingest`, `check_ack`, `check_context`, `ARROWS`, `_pair` or checkpoint validation. Native originals bypass §E ingestion. A18’s outstanding client join/TID and ACK work still applies. `prep_types.py:426–430,463–478,521–526,559–592,645–670`, `record.md:4043–4045`.
+- **Positive vectors.** Replay both permitted birth-wait arrival orders through the service’s verified exec release, the complete A18 client prefix and one successful request. Include a registered infrastructure TID. Check independent cursor continuity, unchanged §E position during native launch, empty workload progress and unspent `N` until the request.
+- **Refusal vectors.** Omit either birth half or the B registration, move a release before registration, substitute a handle or image, leave slot 6 present, interrupt or duplicate a continuation, or use a different service in fd 6. Submit a service `held` under the client’s `N`. Each fails at the offending cut. A partial native chain cannot admit the client or spend `N`.
+
+## 9. Residual
+
+No G4 image has been executed. Round C’s own unit tests first exercise the native service-launch chain. Function dispositions, fd/syscall projections, frame bounds and both builds remain unverified. Round B-2 tests the request transition with independently supplied originals and observations. Its replay cannot establish kernel timing, live peer origin, fsync durability or Round D’s actual schedule.
+
+## 10. Owner sentence
+
+Approve or veto freezing reader-only release for the registered service launch after durable birth enrollment and verified clean exec, with one continuation per stop, while preserving the holder checkpoint, the designated client’s consume-before-resume chain and the sole nonce spend at authenticated request.
+```text
+ADDENDUM_A20_START
+HEAD=179547d2c9bf7e6fc6640d5e136e46239b1ef671
+quotes_checked=56
+files_written=0
+ADDENDUM_A20_END
+```
+
+# B4 W3 · G4 reader binding · addendum 19 filing note (parent)
+
+Addendum 19 (round A-20) was filed at chain 81 after cross-family review r1 ACCEPTED (MUST 0, SHOULD 4, anchors_checked=56) by `deepseek/deepseek-v4-pro` (omp read,grep,glob, thinking high), 2026-12-23T04:43:30Z–04:54:36Z (`E/b4-w3-g4-bind-addendum-19-review-r1.log`, SHA-256 `bbdc6c26ab76d19b3e71c591881a7fb1690fa129a50add4b6e010b6080613b4a`), on the author’s final message `E/b4-w3-g4-bind-addendum-19-raw.md` (158 lines, SHA-256 `f10d16998ec6d8c2319831c1278414aaebb249337aa8bd577c5e9ad6bc51eaa5`), copied by program from the echo copy of `E/b4-w3-g4-bind-addendum-19-attempt1.log:1506–1664`, which is byte-identical to the stream copy at `:1345–1503` apart from one trailing blank line (authored read-only by `codex gpt-6.2-astra`, attempt 1, 56,697 tokens, quotes_checked=56, files_written=0). The copy filed below is byte-identical to that file, status block included. There is no re-wrapped file form: eight lines exceed the 400-character limit — raw lines 20 and 43 (406 each, §1 and §2 table rows), 50 (411), 73 (404), 75 (402), 77 (401), 111 (404) and 147 (401) — and the text is filed as reviewed; the Round C task verifier pins those eight lines as exceptions. Review dispositions. SHOULD-1 (BR-1b) adopted as a Round C and Round D task rule at the task re-pin: the reviewed §1 order “holder exec → B and checkpoint pair → service launch → client prefix” gates the release but names neither the refusal of a service-creating clone observed before the qualified checkpoint pair nor the holder’s obligation to clone only after its genesis consume (a holder that forks early sits stopped at `clone_entry` and cannot consume genesis); the ruling “Refuse a service-creating clone observed before the qualified checkpoint pair; the holder issues its service clone only after its genesis consume” is bound into the Round C task, and the reviewed §1/§4 text is filed unchanged. SHOULD-2 (BR-2c) recorded: the owner sentence’s “reader-only release” is accurate but reuses the phrase addendum 18 §2 rejected for the client; the addendum’s own term is the reader-native (bootstrap) release of decision 1 and the design paragraph, and the owner report says so. SHOULD-3 (BR-3/BR-8c) adopted at the task re-pin: §4’s “append and fsync the original before continuation” is the journal fsync already required for the reader at `g4-bind-design.md:164` and for the durable join at the record’s addendum 7 r3 lines (before this filing `:2010` and `:2088–2089`), not a new syscall; §6’s “no new syscall” sentence is read against that projection. SHOULD-4 (BR-9) recorded, not applied: the reviewer confirmed the eight long lines and proposed these replacements for the two table rows — line 20: “| 3. Holder's creating syscall return and service join | Continue the creator to its paired return; match it to the event and initial wait, register the join against B while the child stays stopped. The return and the child's initial stop each need their own continuation. \`design.md:81\` requires registration but authorizes neither. |”; line 43: “| ii | Would use actual service join/full birth and TID, \`before,LV01,prepare-store,N\`, \`step=row\`, per-cut \`step_nonce\`, service TGID/start/TID in the ACK; \`record.md:3943,3950–3953,3973\` requires the joined client and pinned service instead. | Reject: amends prefix order, COMMON subject, nonce meaning; also needs an independent stopped-creator rule. |” — the rows are filed as reviewed under the token-identity rule, being the author’s own verdict text. BR-4 recorded that the cut table assumes the clone/join pattern of `reader.c:1929–2001`, that `bootstrap_step` rejects a non-helper TID after its exec event (`reader.c:1589–1592`) and that `subject_resume` with purpose `trace_step` is a legal reader-only continuation because only `release_close` sets a consumption reference. BR-8 recorded that the existing positive vectors do not supply a completed service pin before `request`, so Round B-2 must replay the service launch first — a test change outside the six functions §8 keeps unchanged. Decisions 1–2 are meaning amendments filed under the owner’s standing directive, reversible by veto; §10’s owner sentence is the change-control instrument. The parent applied the reviewed text: the record section was inserted after the addendum 18 section (after `:824` at HEAD `179547d2`), verbatim with the “> ” insertion markers removed and its “review pending” line included, this note being the disposition it announces; `protocol.md` gains the §D paragraph after `:151` and its blank `:152` and the §E paragraph after `:198` and its blank `:199` (420 → 424 lines; the milestone table at `:136–140`, the held schema at `:164` and the stop-ACK form at `:200` are unrevised); `g4-bind-design.md` gains the paragraph after `:174` and its blank `:175` (366 → 368 lines). The binding Round D sentence (§4) and the Round B-2 sentence (§5) bind those tasks when they are written. The Round C task edit (§6 consequence, the PROJECTIONS/DELTA statement, the three task rules above and the re-pinned line numbers) is applied with the task re-pin. Line numbers at HEAD `179547d2` are cited as such; after this filing every record line from `:825` shifts by 177 (12 for the section, 165 for the block below), every design line from `:176` by 2, every protocol line from `:153` by 2 and every protocol line from `:200` by 4; the copy filed below shifts accordingly.
