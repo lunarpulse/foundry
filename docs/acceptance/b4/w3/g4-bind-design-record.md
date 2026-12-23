@@ -847,6 +847,18 @@ Both recovery replacements amend meaning. The first defines when the seal itself
 
 **Change control.** This widens addendum 19’s service-launch exception and amends waiting-phase admission. The checkpoint pair, client consume-before-release chain and one-use spend at authenticated request retain their filed meanings. Owner veto stops Round C and reopens this decision.
 
+## Addendum 21 · Creator release at the designated LV02 client’s birth (round A-22)
+
+**Cause.** Attempt 32 stopped before editing. The LV02 client’s first `held` requires a join whose paired return depends on two earlier service-TID continuations in `LV01 verified`.
+
+**Authoring.** Read-only design against chain 84, `15909f860568f617c48d7e9fcb1e4194a399c2fd`.
+
+**Review.** Cross-family review pending at authoring. The parent records its disposition at filing.
+
+**Decision.** After the qualified LV01 seal/consume pair, admit three native creator continuations for the designated LV02 client under addendum 21 §4. Require the durable join before return release and all three successful continuations before the newborn’s own `held`.
+
+**Change control.** This adds a service-TID release exception and an LV02 waiting-phase admission rule. The LV01 launch, both milestone pairs, the client’s per-stop consume and each nonce’s one-use spend retain their filed meanings. Owner veto stops Round C and reopens this decision.
+
 ## What acceptance does not change
 
 - The live `reader_required` refusal stays. `custody.py:884` refuses until L1–L9 of design §9 are
@@ -4420,3 +4432,170 @@ ADDENDUM_A21_END
 # B4 W3 · G4 reader binding · addendum 20 filing note (parent)
 
 Addendum 20 (round A-21) was filed at chain 83 after cross-family review r1 ACCEPTED (MUST 0, SHOULD 2, anchors_checked=72) by `deepseek/deepseek-v4-pro` (omp read,grep,glob, thinking high), 2026-12-23T05:35:59Z–05:51:46Z (`E/b4-w3-g4-bind-addendum-20-review-r1.log`, SHA-256 `5969baa585c2154915e987b0c34c7870674a1d28d28e3f0436775d817a602893`), on the author’s final message `E/b4-w3-g4-bind-addendum-20-raw.md` (158 lines, SHA-256 `7008e7fc9af61944e7337d45d38dd3820ec6b1cdcb9c40c82e105a431a716596`), copied by program from the echo copy of `E/b4-w3-g4-bind-addendum-20-attempt1.log:1798–1956`, which is identical to the stream copy at `:1637–1795` apart from the author’s one blank line between the owner sentence and the status fence and the echo copy’s one trailing blank line (authored read-only by `codex gpt-6.2-astra`, attempt 1, 62,929 tokens, quotes_checked=127, files_written=0). The copy filed below is byte-identical to that file, status block included. There is no re-wrapped file form: eleven lines exceed the 400-character limit — raw lines 7 (403), 37 (404), 38 (423), 45 (401), 53 (407), 55 (408), 65 (404), 67 (403), 131 (404), 139 (402) and 141 (409) — and the text is filed as reviewed; the Round C task verifier pins those eleven lines as exceptions. Review dispositions. SHOULD-1 (BR-3) adopted as a Round C task cite correction at the task re-pin: the reviewed §6 “Entry” row cites `reader.c:1083–1123` for `wait_stop`, `reader_syscall`, `sample_task` and `literal_at`, but that range holds only `birth_notification` and `join_birth`; the named functions live at `reader.c:196` (`reader_syscall`), `:438` (`literal_at`), `:835` (the `sample_task` call; it is defined in another translation unit), `:1083` (`birth_notification`), `:1618` (`wait_stop`), `:1635` and `:1940–1950`, and the reviewed §6 sentence “Use the existing journal fsync” cites the addendum 19 line that precedes this filing at `:4210` (the no-new-syscall sentence) where the fsync requirement itself is `g4-bind-design.md:164` and the addendum 19 §4 line at `:4144` (before this filing); the Round C task carries the corrected cites and the reviewed text is filed unchanged. SHOULD-2 (BR-9) recorded, not applied: the reviewer confirmed the eleven long lines and proposed these replacements for the two table rows — line 37: “| ii | The holder can sample a live service task and syscall via its registered proc/handle access; `holder.c:839–850,2987–3004` supplies no tracer event or paired-return proof. | Reject: needs creator STOP/COMMON semantics, an event-evidence rule and a new §D admission; no holder sample completes it. |”; line 38: “| iii | `design.md:54` allows a holder-subtree client; A19's holder rows still authorize creation of the **service**. Changing the LV01 creator changes registered parentage, creating site, flags and route evidence. `design.md:53–59`, `record.md:4140,4148`. | Reject: reparenting and admitting that launch are meaning amendments; no manifest bytes establish such a route. |” — the rows are filed as reviewed under the token-identity rule, being the author’s own verdict text. BR-1 recorded that `record.md:4135` (before this filing) makes the service the client’s creator (“even when the service creates it”), that `g4-bind-design.md:59` refuses any other creator, and that the join is a deadlock without the creator’s return (`reader.c:1929–2001` needs `have_initial` and `have_return`). BR-4 recorded that `subject_resume` (`reader.c:717–733`) requires only a recorded stop reference, an armed reader, a seized tracee and no loss veto — no consumption reference, holder barrier or live helper — that it carries `PTRACE_SYSCALL`, and that its `s->tid == r->child` guard must be generalized for the enrolled service TID (a Round C code change, not a new syscall). BR-5 recorded that J2 keeps the child stopped through the creator’s return and releases the return only after the durable join. BR-6 recorded that addendum 19 §4 (the infrastructure sentence before this filing at `:4160`) already releases the service as creator for pre-request infrastructure threads and internal children, so the designated client birth is the one birth excluded by addendum 19 decision 3 and this addendum’s client-birth-only scope is complete. BR-8 recorded that no existing vector supplies a creator chain before the client `held`; Round B-2 adds the positive and refusal vectors of §8. Decisions 1–2 are meaning amendments filed under the owner’s standing directive, reversible by veto; §10’s owner sentence is the change-control instrument. The parent applied the reviewed text: the record section was inserted after the addendum 19 section (after `:836` at HEAD `2d32092a`), verbatim with the “> ” insertion markers removed and its “review pending” line included, this note being the disposition it announces; `protocol.md` gains the §D paragraph after `:153` and its blank `:154` and the §E paragraph after `:202` and its blank `:203` (424 → 428 lines; the milestone table at `:136–140`, the held schema at `:166` and the stop-ACK form at `:204` are unrevised); `g4-bind-design.md` gains the paragraph after `:176` and its blank `:177` (368 → 370 lines). The binding Round D sentence (§4) and the Round B-2 sentence (§5) bind those tasks when they are written. The Round C task edit (§6 consequence, the PROJECTIONS/DELTA statement, the task rules above and the re-pinned line numbers) is applied with the task re-pin. Line numbers at HEAD `2d32092a` are cited as such; after this filing every record line from `:837` through `:4245` shifts by 12 (the section) and the lines after `:4245` by 177 (12 for the section, 165 for the block below), every design line from `:178` by 2, every protocol line from `:155` by 2 and every protocol line from `:204` by 4; the copy filed below shifts accordingly.
+
+# B4 W3 · G4 reader binding · Addendum 21 (round A-22) · Creator release at the designated LV02 `admit-local` client’s birth · as filed (E/b4-w3-g4-bind-addendum-21-raw.md)
+
+# B4 W3 · G4 reader binding · Addendum 21 (round A-22) · Creator release at the designated LV02 `admit-local` client’s birth
+
+## 1. Gap confirmed
+
+The qualified `verify-store` pair moves B from `checkpointed` to `LV01 verified` and clears `active`. The reader’s LV01 seal and the holder’s consume of that exact seal establish the predecessor. Neither original names a pending LV02 creator stop. The later `seal-admission` pair requires the LV02 work that this birth enables. `protocol.md:134,138–140`, `prep_types.py:513–526,645–670`.
+
+For the measured design, this addendum selects the live, enrolled custody service as the LV02 creator. Its exact creating TID must be independently registered and observed. The holder is the service’s real parent. Membership in the clean holder subtree alone does not select the client’s immediate creator. No G4 execution has established an actual LV02 TID. `design.md:53–55,59,71,81`, `protocol.md:12,104`.
+
+1. **Service TID, creating syscall entry.** No filed release. J2 records `clone_entry` and continues its helper to reach the kernel event. A19’s corresponding sentence releases the holder to create the service. A20’s sentence releases the service to create the LV01 client in `checkpointed`. `reader.c:1940–1950`, `record.md:4160,4304`, `protocol.md:155`.
+2. **Service TID, creation event.** No filed release. J2 records `birth_event` with the kernel child ID and continues the creator toward its syscall return. A19’s event row belongs to service launch. A20’s event authority has the same LV01 limit as its entry authority. `reader.c:1934–1938`, `record.md:4161,4304,4319–4321`, `protocol.md:206`.
+3. **Service TID, paired return.** No filed release. J2 records `clone_return` linked to the entry. The join needs that return, the event, initial wait and live handle. A19 and A20 require the join before return release for their respective births. Neither reaches the LV02 return. `reader.c:1953–1955,1994–2001`, `record.md:4162,4304`, `design.md:176,178`.
+4. **Client TID, initial stop, pending at the newborn join.** A18 governs this release in `LV01 verified`. Its first `held` names the joined client and actual client TID. The authenticated ACK binds that client’s TGID, start, TID and exact held proof. The holder’s verified consume permits one client continuation. `record.md:3958,3965,3974,3982,3986,3997–4003`, `protocol.md:151,202`.
+
+Items 1–3 give kernel order on the creator. Item 4 gives the first client release cut. The child wait may arrive before the creator event or while the return is pending. Retain it at its actual time. Holding the creator at entry or event prevents the paired return, hence the join, first `held`, request and LV02 seal. `record.md:4276`, `reader.c:1994–2001`.
+
+A18 fixes separate phases and `before` registrations for the two clients. A19 decision 3 confines its infrastructure exception to classified infrastructure. A20 is complete as filed for LV01, from its phase and nonce through its Round D instruction and owner sentence. No general stop rule supplies the missing creator tuple. `record.md:3965,3976,4145–4147,4265,4278,4284,4304–4306,4335,4411`, `design.md:164`.
+
+The B-2 replay drives both verbs. Its `admit-local` and `LV02-row-before-held` cuts supply an arm-confirmation example. Neither client birth has a creator vector there. A20’s binding replay covers the LV01 birth only. `test_g4_protocol.py:115–133,154–160,252–263,598–618`, `record.md:4395–4401`. Attempt 32 stopped at this gap. `b4-w3-g4-impl-c-attempt32-blocked.log:5301–5317`.
+
+## 2. Options evaluated
+
+`V` means `LV01 verified` with `active=None`. `U` means both request nonces remain unspent **until their respective authenticated requests**. At V, LV01’s nonce N1 is already in `used` and LV02’s distinct N2 is reserved and unspent. A8 orders holder fsync, authenticated return, reader reopen, `pre_release`, then tracer continuation. `protocol.md:124,139`, `design.md:65,164`, `record.md:4005`.
+
+| Option | §D arrow | §E row or bootstrap record | Reducer transition | Stop ACK | A8 at creator? | Both nonces |
+|---|---|---|---|---|---|---|
+| i. Second native loop | V → V | `clone_entry`, `birth_event`, `clone_return`, join and linked native resumes | Advance registered service position, gate first LV02 `held` | None | Express exception | U |
+| ii. Holder creates LV02 client | Would need V → V | Holder-native entry, event, return, join and resumes | Validate a different creator and launch | None proposed | Needs separate exception | U |
+| iii. Client `held` releases creator | Attempt A18 V → V | Client `held/consume/resume` | Would clear another TID’s stop | 21 keys name client | No valid creator consume | U, blocked |
+| iv. Register both launch profiles at checkpoint | Existing checkpoint, then each birth’s own loop | Registration only at checkpoint, A20 and option i originals at actual stops | Retain expected profiles, resolve actual identities later | None for registration or native cuts | Respective filed exceptions plus i | U |
+| v. Holder consumes each creator stop | Would need V → V | Proposed service `held/consume/resume` per stop | New inactive service-stop branch | Would need exact service TGID/start/TID and service proof | Required, event proof missing | U if only reserved |
+
+| Option | Clause satisfied or breached | New surface | Verdict |
+|---|---|---|---|
+| i | Same-B predecessor, service identity and separate client consume | LV02 native release authority and admission gate | Adopt as meaning amendment |
+| ii | `design.md:53–59` permits subtree membership. This route would require a new immediate-parent, holder-site, flags and handle profile under `record.md:3965`. A19 releases the holder only for service launch. | Topology change and a new holder release at each stop | Reject meaning amendment |
+| iii | `record.md:3974,3982,3997` binds the client subject and TID. Before the join its proof is unavailable. After the join it still names the wrong task. | Cross-TID reinterpretation of `held` and ACK | Reject meaning amendment |
+| iv | `design.md:81` permits expected profiles in advance and requires later births at their actual stops. Actual TIDs, joins, future milestone proofs and request operands cannot be certified at checkpoint. | No release surface beyond i | Accept profile registration as clarification only |
+| v | `design.md:164` requires independent verification. The holder can sample a stopped task and applicable syscall or slot, but the cited path supplies no independent tracer-event or paired-return proof. `holder.c:839–850,2987–3004`. | New §D admission and service STOP/COMMON, event and ACK semantics | Reject meaning amendment |
+
+## 3. Decisions
+
+1. **Meaning amendment to release authority.** Add a second, LV02-only V → V self-loop. A20 decision 1 remains complete and LV01-scoped. Its native authority is extended by this parallel decision. A19 decision 1 and scope clarification 3 gain an express exception on the creating service TID only. Their service-launch sequence and infrastructure classification stand. `record.md:4145–4147,4304`.
+2. **Meaning amendment to admission.** Apply the join-plus-three-successes gate of A20 decision 2 to the first LV02 `held`, with the qualified LV01 pair as additional predecessor. The filed LV01 gate stands. A18 decision 1 still governs every continuation of either client. COMMON, STEP, tags, ACK and milestone pairs keep their meanings. `record.md:3958,3965,4305`, `protocol.md:139–140,167–170`.
+3. **Clarification of registration and spend.** Round D may register both expected launch profiles against the checkpoint. Each resolves the actual service TID and child from independent evidence as available and executes only in its own phase. Early registration changes neither A18’s phase discipline nor A20 decision 2. No launch spends or restores either nonce. `design.md:81`, `record.md:3965–3967,4005,4305`.
+4. **Binding placement.** File the §4 sentence in Round D’s per-stop registration and release scope and the §5 B-2 sentence in its reducer and canonical-vector scope. Apply the three document insertions and the record section at the chain-84 anchors below. `record.md:4148,4307,848–850`, `protocol.md:155–157,206–208`, `design.md:178–180`.
+
+## 4. LV02 client birth creator release
+
+Require the qualified checkpoint and continuing B, live reader, holder and completed A19 service pin. Resolve the pin to its actual join, live handle, verified service image, slot-6-free exec inventory and successful exec continuation. Require the verified LV01 receipt and reader seal, and the holder’s qualified same-row consume targeting the LF-inclusive seal proof. A phase label alone is insufficient.
+
+Require V, empty new-row workload progress, absent PD and allocation, no loss veto, N1 spent and N2 unspent. Bind the independent LV02 profile to B, the LV01 predecessor pair, service birth, authorized service TID, image, site, syscall, operands, flags, expected real parent and client launcher, request registration, native source position and deadlines. Resolve future identities only when observed.
+
+The §5 §E and design sentences expressly authorize the enrolled reader’s native stream at these three stops. Use the evidence form in `record.md:4154–4156,4168,4315`. At each stop retain actual wait/status, event, TID, stopped-task sample, stop time, continuing native source position and applicable syscall or event information. Finish and close applicable observations and fsync the original before release.
+
+| Pending service stop | Durable original and authority for one continuation |
+|---|---|
+| Creating entry | `clone_entry` records full pinned creator birth, actual syscall and operands, flags and checked instruction-site mapping. Match the service image, exact TID and registered creation profile. The fsynced entry authorizes continuing that TID once toward the creation event. |
+| Creation event | `birth_event` records the same creator, actual kernel event and child ID from its event message. Match the outstanding entry and its successful linked continuation. Reconcile any early child wait. The fsynced event authorizes continuing only the service TID once toward the paired return. |
+| Paired return | `clone_return` references the entry and records the same creator and successful positive child ID. Require agreement with the event ID and initial-wait TID. Keep the return pending until the matched `birth_stop`, live `handle` and `birth_join` are durable and registered against B. Continue the service TID once, targeting `clone_return`. |
+
+`birth_join` retains `child,creator,fork_ref,handle_ref,initial_ref,return_ref,task`. Verify the stopped child’s boot, namespace, TGID, TID, start, actual parent, tracer, launcher and retained live handle. Keep an early initial wait pending under its own TID and original time. The return can wait for the child. Neither forming the join nor continuing the service clears the child stop.
+
+Immediately before each continuation recheck the exact pending TID and original, live handles, tracer, native cursor, applicable registered barriers, deadlines and loss. Record a native `resume` linked to that original with target TID, ptrace request, timing, actual return and errno. Only recorded success advances that TID. No creator cut occupies a §E position or obtains a holder sample, ACK, consume return or A8 barrier.
+
+After all three successes, resolve the still-pending child to A18’s six-member pre-exec subject. Its first `held` uses `before,LV02,admit-local,N2`, `step=row`, a distinct registered step nonce, `tree.birth,birth,null,null`, null slot and null metadata. Apply every COMMON, STEP, time, challenge and cursor field in `record.md:3969–3986`. Preserve the actual child stop time.
+
+The holder checks the canonical 21-key ACK, complete expected held bytes, independent stopped-child sample and live join, B, predecessor, nonce, position and deadline. It fsyncs one consume of the LF-inclusive held proof and sends the authenticated return. The reader verifies the return, reopens the consume, passes `pre_release`, rechecks vetoes and records one child resume. `record.md:3997–4003`.
+
+Refuse release before the qualified LV01 pair or at an unregistered site. Refuse wrong creator TID, role, parentage, image, handle, syscall or flags, mismatched child IDs, duplicate or unmatched waits, missing originals, stale cursor, failed close, expiry or loss. An early child wait is valid evidence and gives no release. An unaccounted child closes admission.
+
+On interruption, failed append, or failed or uncertain continuation, preserve the actual prefix and block further admission. Latch inspection on loss or uncertain release. Never infer success, retry a released stop, reset N1 or spend N2. Only the authenticated `admit-local` request after the complete A18 prefix may spend N2.
+
+**Binding Round D sentence**
+
+> Register the LV02 creating site, syscall, flags, parentage and exact enrolled service TID against B and the qualified LV01 seal/consume pair, verify one native continuation at each of its three creating stops, and retain the newborn’s initial stop for its own joined A18 consume and release.
+
+## 5. Insertions
+
+`docs/acceptance/b4/w3/g4-bind-design-record.md` after `:848` and blank `:849`, before `:850`.
+
+> ## Addendum 21 · Creator release at the designated LV02 client’s birth (round A-22)
+>
+> **Cause.** Attempt 32 stopped before editing. The LV02 client’s first `held` requires a join whose paired return depends on two earlier service-TID continuations in `LV01 verified`.
+>
+> **Authoring.** Read-only design against chain 84, `15909f860568f617c48d7e9fcb1e4194a399c2fd`.
+>
+> **Review.** Cross-family review pending at authoring. The parent records its disposition at filing.
+>
+> **Decision.** After the qualified LV01 seal/consume pair, admit three native creator continuations for the designated LV02 client under addendum 21 §4. Require the durable join before return release and all three successful continuations before the newborn’s own `held`.
+>
+> **Change control.** This adds a service-TID release exception and an LV02 waiting-phase admission rule. The LV01 launch, both milestone pairs, the client’s per-stop consume and each nonce’s one-use spend retain their filed meanings. Owner veto stops Round C and reopens this decision.
+
+`scripts/b4/g4/protocol.md` §D after `:155` and blank `:156`.
+
+> After the qualified LV01 seal/consume pair, admit the designated LV02 client’s three registered creator continuations as an `LV01 verified` self-loop under addendum 21 §4. Require the durable matching join and all three successful service-TID continuations before the first client `held`. Keep `active=None`, workload progress empty, the LV01 nonce spent and the LV02 nonce unspent.
+
+`scripts/b4/g4/protocol.md` §E after `:206` and blank `:207`.
+
+> At the designated LV02 client’s birth, the enrolled reader’s native `clone_entry`, `birth_event` and `clone_return` authorize one service-TID continuation each under addendum 21 §4. Record their linked native resumes. They occupy no §E position and produce no stop ACK or consume return. The joined client’s pending initial stop takes its own addendum 18 §4 `held/consume/resume`.
+
+`docs/acceptance/b4/w3/g4-bind-design.md` after `:178` and blank `:179`.
+
+> In `LV01 verified`, the enrolled custody service creates the designated `admit-local` client. After the qualified LV01 pair, the reader may continue the registered service TID once per creating stop on the durable native evidence in addendum 21 §4. Finish the join before releasing the creator return. The holder consumes no creator original. The newborn requires its own verified consume.
+
+Round D task, per-stop registration and release.
+
+> Register the LV02 creating site, syscall, flags, parentage and exact enrolled service TID against B and the qualified LV01 seal/consume pair, verify one native continuation at each of its three creating stops, and retain the newborn’s initial stop for its own joined A18 consume and release.
+
+Round B-2 task, reducer and canonical-vector coverage.
+
+> Replay both birth-wait orders from the qualified LV01 seal/consume pair through three native service continuations, the joined LV02 client’s complete A18 prefix and one authenticated `admit-local` request, and prove refusal on early creator release, wrong creator TID or role, LV01 nonce substitution, premature newborn resume, and interrupted or repeated continuation.
+
+## 6. Round C consequence
+
+| Service stop | J2 projection, evidence waited for and recorded resume |
+|---|---|
+| Entry | Project `wait_stop`, `birth_notification`, `reader_syscall`, `sample_task`, `literal_at` and `bootstrap_record` onto the registered service site. Wait for the qualified predecessor and fsynced native `clone_entry`. Record one linked service `trace_step` toward the event. `reader.c:1635,1940–1950`, corrected primitive locations in `record.md:4422`. |
+| Event | Use the creator wait, `reader_event` message and task recheck. Append native `birth_event` and retain any early `birth_stop`. Wait for the matching durable event and successful entry continuation. Record one linked service `trace_step` toward the return. `reader.c:1934–1938`, `record.md:4218,4378`. |
+| Return | Use `reader_syscall` paired-exit checks and append native `clone_return`. Use `join_birth`, live-handle registration, stopped-task recheck and `birth_join`. Wait for the durable B-registered join. Record one service `trace_step` targeting the return, leaving the client pending. `reader.c:1953–1955,1994–2001`, `record.md:4379`. |
+
+Project `subject_resume` for the already-exec’d service with its actual enrolled TID and registered tracing mode, including `PTRACE_SYSCALL` to observe the paired exit. J2’s `bootstrap_step` guard rejects an already-exec’d non-helper. Its child setup continuation cannot release the A18 newborn. `reader.c:1586–1615,2060–2108`, `record.md:4381,4422`.
+
+Use existing journal fsync. The holder’s independent sample stays at consume-gated cuts. No new wire key, syscall, refusal reason, channel, §E tag or `_Static_assert` enters the projected `reader.c`, `holder.c`, `PROJECTIONS.md` or `DELTA.md`. `design.md:164`, `record.md:4156,4222`, `holder.c:839–850,2987–3004`.
+
+**Statement for both `PROJECTIONS.md` and `DELTA.md`**
+
+> Show the qualified LV01 pair, completed service pin, LV02 site and parentage, each native stop and linked actual resume, and the return-linked join against B. Show both wait orders, per-TID pending states, checked closes, continuous native positions and the client’s four-null `held`. Preserve N1’s spend and show N2’s first spend at authenticated `admit-local`.
+
+## 7. Round D scope
+
+The §4 sentence binds Round D. Pin the service image, creator TID, allowed site and operands, expected parent and launcher, fd profile, traversal, source, barriers and deadlines. Compare the actual joined child and subsequent exec against the same B, service and LV02 request registration. A checkpoint profile cannot certify a future PID, LV01 receipt or successful continuation. `design.md:59,71,81,113`.
+
+## 8. Round B-2 scope
+
+Extend `transition` with ordered native replay in `Phase.STORE` while inactive. Resolve the actual LV01 pair, including the holder’s exact seal target. Preserve the qualified pair or its independently resolvable references across `verify-store`. At HEAD the stored `seal` field is assigned on `seal-admission`. It cannot establish the LV01 predecessor. `prep_types.py:645–670,750–797`.
+
+Advance the native source and per-TID pending states at the registered cuts. Gate the first LV02 `held` on the durable matched join, three successful linked creator resumes and still-pending child. Gate `request` on the complete matching A18 prefix, finalized caller, service, fd 6, exact P:71 registration and unused N2 before atomic spend. `record.md:3982,4005`, `prep_types.py:426–430,813–831`.
+
+A21 adds no change to `_ingest`, `check_ack`, `check_context`, milestone `ARROWS`, `_pair` comparison rules or the checkpoint validator. A18’s join-aware ingestion and ACK comparison still apply to the client. Native creator replay advances no §E sequence, tip, cursor or workload state. `prep_types.py:260–270,463–478,521–526,559–592,673–682,700–733,779–797`, `record.md:4397`.
+
+**Positive vectors.** Replay child-wait-first and creator-event-first, including return pending until the initial wait. Verify three exact service resumes, continuous native positions, unchanged §E position at creator cuts, the child’s independent `held/consume/resume`, complete registered launch prefix and one accepted `admit-local`. Assert N1 stays spent and N2 enters `used` only at request.
+
+**Refusal vectors.** Release before the qualified LV01 pair, including a seal without its consume. Substitute holder, helper, wrong service TID or role. Replay LV01’s nonce in `before,LV02,admit-local` or replay the LV01 tuple or proof. Mismatch site, flags, IDs, handle or join. Skip, repeat or interrupt a continuation. Resume the newborn before join or consume, use its ACK on the service, or repeat the request.
+
+## 9. Residual
+
+No G4 image has been executed. Attempt 32 created no files and issued no build. Round C’s own unit tests first exercise the projected native LV02 birth chain. Function dispositions, fd and syscall projections, encoder bounds, both builds and Round D’s actual registration remain unverified. `b4-w3-g4-impl-c-attempt32-blocked.log:5309–5317`.
+
+Round B-2 tests admission, ordering, refusal and nonce effects from independently supplied originals. Those vectors cannot establish live kernel delivery, peer origin or fsync durability. Checkout and bundle heads matched chain 84, the tree was clean, and the three raw addenda matched their filed copies byte for byte.
+
+## 10. Owner sentence
+
+Approve or veto one native service-TID continuation at each registered LV02 creating entry, event and paired return after the qualified LV01 pair, with the durable join before return release and all three successes before the newborn’s own A18 `held`, preserving the LV01 rule, milestone pairs, §E wire forms, client consume-before-resume order and each nonce’s sole spend at authenticated request.
+```text
+ADDENDUM_A22_START
+HEAD=15909f860568f617c48d7e9fcb1e4194a399c2fd
+quotes_checked=127
+files_written=0
+ADDENDUM_A22_END
+```
+
+# B4 W3 · G4 reader binding · addendum 21 filing note (parent)
+
+Addendum 21 (round A-22) was filed at chain 85 after cross-family review r1 ACCEPTED (MUST 0, SHOULD 1, anchors_checked=71) by `deepseek/deepseek-v4-pro` (omp read,grep,glob, thinking high), 2026-12-23T12:45:48Z–12:58:32Z (`E/b4-w3-g4-bind-addendum-21-review-r1.log`, SHA-256 `0429eae3100a69f175cc79b8170a5b537c8ae326d4ed206baa5cac328a0380ce`), on the author’s final message `E/b4-w3-g4-bind-addendum-21-raw.md` (160 lines, SHA-256 `b1ba098a1c407d59f4dba8129d65ced9594d904409fa7f9762249e0084896fcf`), copied by program from the echo copy of `E/b4-w3-g4-bind-addendum-21-attempt1.log:1568–1728`, which is identical to the stream copy at `:1405–1565` apart from the author’s one blank line between the owner sentence and the status fence and the echo copy’s one trailing blank line (authored read-only by `codex gpt-6.2-astra`, attempt 1, 52,527 tokens, quotes_checked=127, files_written=0). The copy filed below is byte-identical to that file, status block included. There is no re-wrapped file form: nine lines exceed the 400-character limit — raw lines 7 (408), 16 (410), 44 (414), 49 (406), 51 (401), 53 (409), 63 (426), 131 (406) and 143 (415) — all prose, none a table row; the text is filed as reviewed and the Round C task verifier pins those nine lines as exceptions. The authoring task wrote nine of its parent-reading record cites without their colon (`record.md `4304`` for `record.md:4304`); the author read them as line numbers. Review dispositions. SHOULD-1 (BR-2c/BR-10v) recorded and applied as a Round C task cite correction at the task re-pin: the reviewed §2 option iv row and decision 3 cite `g4-bind-design.md:81` for “permits expected profiles in advance”, but that line is a constraint — “Register service and each subsequent actual birth at its held creation point, linking it to B. Never predict a future PID or put a later birth into an earlier record.” — not a permit; the substance stands because §4 resolves future identities only when observed and §7 says a checkpoint profile cannot certify a future PID, and “expected profiles in advance” is grounded in the already-filed launch-profile sentences: addendum 19 §4 (“independently registered service-launch profile”, the line at `:4164` after this filing, `:4152` before it), addendum 20 §4 (“independently retained client-launch profile”, `:4325` after, `:4313` before) and addendum 18’s expected-request registration row (`:3988` after, `:3976` before); the reviewer’s own cites `record.md:4153,4307` were off (a blank line and the addendum 20 decision-4 line) and are not carried. The reviewed text is filed unchanged. BR-1 recorded that the gap is real, that the service is the LV02 client’s creator (`record.md:4147` before this filing, “even when the service creates it”; `g4-bind-design.md:59` refuses any other creator) and that the join is a deadlock without the creator’s return (`reader.c:1929` loops until both halves exist; `return_ref` is a `birth_join` operand at `:1999`). BR-2 recorded that the insertions state the exception exactly and the Change control line names both changed meanings, that decision 3 is a genuine clarification and that the owner sentence is accurate. BR-3 recorded that every named native kind and field exists, that “fsync the original” is the existing journal fsync (`g4-bind-design.md:164`, the addendum 19 line at `:4168` after this filing and the addendum 20 filing note at `:4434`), not a new syscall. BR-4 recorded that `subject_resume` (`reader.c:717–733`) requires only a recorded stop reference, an armed reader, a seized tracee and no loss veto, issues `PTRACE_SYSCALL` (`:772`), and that its `s->tid == r->child` guard must be generalized for the enrolled service TID (a Round C code change). BR-5 recorded that J2 keeps the child pending through the creator’s return and releases the return only after the durable join. BR-6 enumerated every pre-request birth — LV01 client (addendum 20 §4), LV02 client (this §4), service threads and internal children (the addendum 19 §4 infrastructure sentence at `:4184` after this filing), either client’s exec-in-place (addendum 18 §4); F children are post-request — and found the scope complete. BR-7 recorded the four anchors exact and no wire, tag, reason, channel or `_Static_assert` change. BR-8 recorded that native creator replay in `Phase.STORE` is representable with private state, that the stored `seal` is assigned only at `seal-admission` (`prep_types.py:669`) so the LV01 predecessor must be preserved across `verify-store`, and that no existing vector supplies a creator chain before the client `held` (Round B-2 adds them). BR-10 recorded that a second LV02-only loop is safer than re-opening addendum 20 decision 1, that the two §D notes cannot overlap (only two designated clients exist) and that every other option is refused by filed text. Decisions 1–2 are meaning amendments filed under the owner’s standing directive, reversible by veto; §10’s owner sentence is the change-control instrument. The parent applied the reviewed text: the record section was inserted after the addendum 20 section (after `:848` at HEAD `15909f86`), verbatim with the “> ” insertion markers removed and its “review pending” line included, this note being the disposition it announces; `protocol.md` gains the §D paragraph after `:155` and its blank `:156` and the §E paragraph after `:206` and its blank `:207` (428 → 432 lines; the milestone table at `:136–140`, the held schema at `:170` and the stop-ACK form at `:212` are unrevised); `g4-bind-design.md` gains the paragraph after `:178` and its blank `:179` (370 → 372 lines). The binding Round D sentence (§4) and the Round B-2 sentence (§5) bind those tasks when they are written. The Round C task edit (§6 consequence, the PROJECTIONS/DELTA statement, the task rules above, the SHOULD-1 cite correction and the re-pinned line numbers) is applied with the task re-pin. Line numbers at HEAD `15909f86` are cited as such; after this filing every record line from `:849` through `:4422` shifts by 12 (the section) and the lines after `:4422` by 179 (12 for the section, 167 for the block below), every design line from `:179` by 2, every protocol line from `:156` by 2 and every protocol line from `:207` by 4; the copy filed below shifts accordingly.
