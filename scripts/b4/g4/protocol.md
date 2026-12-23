@@ -189,6 +189,10 @@ Metadata is present together with fd_slot and matches fd_identity.dev/ino. It ha
 
 At a native held stop, the independent registration selects the observations. Check wait/event and task at every stop, the syscall pair for entry/exit, and the numbered descriptor when slot and metadata are present. Preserve registered nulls in `held`. Complete the selected observations and closes before append, fsync and ACK.
 
+Parse the subject slot’s complete `fdinfo`. A `lock:` record of the form `<N>: LEASE ACTIVE READ <pid> <maj:min:ino> <start> EOF` gives `lease:read` with kernel whitespace between tokens. No lease record gives `lease:none`. Recognized nonlease locks, including `FLOCK` and `POSIX`, do not count. Refuse write, breaking, malformed or ambiguous lease evidence.
+
+For `seals`, open only the confirmed, independently authorized nonsecret slot through the pinned subject `fd` directory with `O_RDONLY|O_CLOEXEC`. Check the reopened identity, query `F_GET_SEALS`, and close before append. Record the exact mask or zero for query `EINVAL` on an unsupported object. Refuse an unavailable query, failed close, out-of-range mask or registration mismatch.
+
 **Stop ACK**, one compact authenticated reader→holder datagram **without LF**, uses P:77's exact order:
 `schema_version,campaign,pm,pd,index,boot,observer_pid,observer_start,subject_pid,subject_start,tid,edge,phase,syscall,fd_identity,stimulus_nonce,seq,previous,proof,stop_ns,deadline_ns`.
 Types in this order are 1, ID, H, null, X, BOOT, PID, U+, PID, U+, PID, STOP, H, U+, H, H, TIMES. Previous is the held reader cursor's previous digest; proof names the exact just-fsynced held line. Resolve proof to explicit allocation:null, B, step, challenge, prior cursor and per-TID sequence in that original. Compare all fields to the independently registered outstanding tuple. Match both live handles, peer credentials and the earliest edge/lease/certificate/request/stage/job deadline. Holder fsyncs its one-use marker before any tracer continuation. The ACK cannot be synthesized from a public G4 response.

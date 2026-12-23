@@ -799,6 +799,18 @@ Both recovery replacements amend meaning. The first defines when the seal itself
 
 **Change control.** This clarifies addendum 15’s first decision sentence and design §6. It preserves §E null semantics, addendum 8’s stop ordering, the checkpoint validator and product-state observation ownership. Owner veto stops Round C and reopens held-sample selection.
 
+## Addendum 17 · Observation sources for registered slot metadata (round A-18)
+
+**Cause.** Round C attempt 28 stopped before editing because the slot-6 exec row requires a seal mask that J2’s `slot_in_dirs` does not return. Its slot sample also lacks a lease value. `b4-w3-g4-impl-c-attempt28-blocked.log:6763–6781`.
+
+**Authoring.** Read-only design against chain 74, `fcbf0104ce9314ca8a9844d0205d65d8e7e94951`.
+
+**Review.** Cross-family review pending at authoring. The parent records its disposition at filing.
+
+**Decision.** Observe the lease on the subject’s open file description through its complete `fdinfo`. Query inode seals through the observer’s own identity-checked reopen of the independently authorized nonsecret slot. The reader completes and closes its sample before `held`. The holder independently repeats it before `consume`.
+
+**Change control.** This clarifies the observation sources in addendum 16, design §§5–6 and protocol §E. The private-fd prohibition, wire schema, checkpoint validator and release order remain in force. Owner veto stops Round C and reopens this source decision.
+
 ## What acceptance does not change
 
 - The live `reader_required` refusal stays. `custody.py:884` refuses until L1–L9 of design §9 are
@@ -3700,3 +3712,167 @@ ADDENDUM_A17_END
 # B4 W3 · G4 reader binding · addendum 16 filing note (parent)
 
 Addendum 16 (round A-17) was filed at chain 73 after cross-family review r1 ACCEPTED (BR-1–BR-10 TRUE, MUST 0, SHOULD 0, anchors_opened=52) by `deepseek/deepseek-v4-pro` (omp read,grep,glob, thinking high), 2026-12-20T17:01:58Z–17:06:19Z (`E/b4-w3-g4-bind-addendum-16-review-r1.log`, SHA-256 `d517212337ccc9fe404e94e4dcf2a749b4128d94efb59ba1c163ff8706c7a706`), on the applied text `E/b4-w3-g4-bind-addendum-16.md` (117 lines, SHA-256 `76259dc509b4b7a5674944be4fdd607c3964d5abf903e89e8aca17fde4e2e02e`). That text differs from the author's final message (`E/b4-w3-g4-bind-addendum-16-raw.md`, 113 lines, SHA-256 `14d193e2defcd8bf50560466ff2dc0bfbee27bc397ae057ace0be6b1a7fba968`, authored read-only by `codex gpt-6.2-astra`, attempt 2, 42,458 tokens, quotes_checked=60, files_written=0, `E/b4-w3-g4-bind-addendum-16.log`) only as `E/b4-w3-g4-bind-addendum-16.diff` (20 lines, 4 hunks, SHA-256 `7cc1b6f0ed12b6363e89f53f6d38f81b7f1a07f7847d59e41fef3f01571cf107`) records: four prose lines over the 400-character limit (411, 402, 408, 416 characters; raw lines `9,11,28,86`) were folded at whitespace into eight lines with every token unchanged; the three options/sample-table rows over 400 characters (raw `:21`, 408; `:22`, 402; `:38`, 402) are the author's and are exempt. Token check: the raw and applied token multisets are identical. Attempt 1 of the authoring task stopped under the first-contradiction rule on a parent-reading error — the task called `reader.c:997` the only call site of `observe_held` while the filed addendum 15 names the holder's independent call at `holder.c:2996`; the task was corrected (`E/b4-w3-g4-bind-addendum-16-task.md`, 218 lines) and attempt 1 authored nothing. The author also corrected one parent-reading bullet in §1 item 3: the subject opens the descriptor and the reader learns `l->slot` from the observed open return; the parent confirmed `reader.c:948–949` and `read_live_slot` at `:583–593` after authoring. The parent applied the reviewed text: the record section was inserted after the addendum 15 section (after the blank `:777` at HEAD `bce8d352`) with the “> ” insertion markers removed, verbatim, its “review pending” line included, this note being the disposition it announces; the Round D paragraph and the Round B-2 paragraph were appended to the addendum 15 quotation after `:646` (12 lines, 98-column wrap of the addendum's §5 blockquote, tokens unchanged, one “>” separator line, before the blank `:647`); `g4-bind-design.md` gains the two clarification paragraphs after its `:166` (filed paragraphs preserved, one blank line between each, 358 → 362 lines); `protocol.md` gains the clarification note after its `:188` as one paragraph (410 → 412 lines; the held schema at `:162` is unchanged). The Round C task edit (the PROJECTIONS/DELTA statement scoping task `:478–483` and `:311–315`) is applied with the task re-pin. Line numbers at HEAD `bce8d352` are cited as such; after this filing every record line from `:647` shifts by 12 and from `:778` by 24; every design line from `:167` shifts by 4; every protocol line from `:189` shifts by 2; the copies filed below shift accordingly.
+
+# B4 W3 · G4 reader binding · Addendum 17 (round A-18) · Observation sources for §E slot metadata · as filed (E/b4-w3-g4-bind-addendum-17.md)
+
+# B4 W3 · G4 reader binding · Addendum 17 (round A-18) · Observation sources for §E slot metadata
+
+## 1. Gap confirmed
+
+**At the designated `tree.exec` stop, the reader must verify both `lease` and `seals` before appending `held`.** Addendum 16 requires verification of every registered field. J2 supplies neither value. The ruling is to read `lease` from the subject’s own `fdinfo` and query `seals` on an identity-checked descriptor opened by the observer under the narrow §5 scope below.
+
+1. **Wire and client.** `protocol.md:188` fixes all ten fields, `lease` to `none/read`, and `seals` to 0..15. It says “Public slot metadata is never a passed fd.” Its final sentence requires independently authorized scoped sources. The designated client separately checks its local installation against registration after exec, including slot 6 and mask 15. `protocol.md:128`,
+   `prep_types.py:424–434`.
+2. **Cut and timing.** `protocol.md:162,190` requires an independently observed, still-stopped tuple. `g4-bind-design.md:164,168,170` puts reads and closes before append, fsync and ACK. `b4-w3-g4-bind-addendum-16.md:38,67,84` and `g4-bind-design-record.md:3619,3622` require the slot-6 comparison with syscall null. None identifies a held-stop source for either field.
+3. **Authority.** `g4-bind-design.md:107` permits scoped observation and forbids private fd reopen. It does not identify a registered magic link as a scoped source. The designated slot contains a bounded nonsecret routing description. A private leased view has a different custodian and access boundary. `protocol.md:128`, `g4-bind-design.md:41,54,120,195`.
+4. **J2.** `slot_in_dirs` follows the numbered link for target stat and parses subject `ino:`, `mnt_id:` and octal `flags:`. `F_GETFD` cross-checks CLOEXEC only for `self`. `read_live_slot` uses `false` and closes both directories. Inventory uses the same primitive. Stat supplies the base file kind, with the subtype qualification in §4. `holder.c:664–691,786–800`, `reader.c:583–593,949,963`.
+5. **Custody precedents.** `body_description` checks its own fd with `fstat`, `F_GET_SEALS` and `F_GETFL`. `final_custody` compares device, inode and mount before querying seals and requires all four bits. The custody lease check queries the description carrying the read lease. None of these calls observes the pending reader stop. `custody.py:203–212,253–261`, `parent.py:714–725,747–750`.
+6. **Seal probe.** On `6.17.0-41-generic`, the successful `/proc/self/fd` reopen matched device, inode, mount and mask 15. It had its own flags. Regular-file, directory, pipe, pidfd and socket queries reported `EINVAL` on the tested descriptors. The three helper tracebacks establish no cross-process reopen result. `b4-w3-g4-a18-seal-probe.log:1–41`.
+7. **Lease probes.** Own and inherited descriptions returned `F_RDLCK`; a fresh description of the same inode returned `F_UNLCK` and lacked the lease line. A mask-15 memfd accepted a read lease and retained mask 15 on reopen. The directory rejected lease installation. The displayed memfd `fdinfo` had no `seals:` field. `b4-w3-g4-a18-lease-probe.log:1–10`, `b4-w3-g4-a18-lease-probe-2.log:1–3`.
+8. **B-2.** The context registration carries an **expected** top-level `seals=15`, and descriptor value 7 is refused. `_metadata` already admits both lease values and the full seal range. The replay, golden `held` and derived arm vector lack a populated slot/metadata pair. No clause makes registration the observed value of either §E field. `test_g4_protocol.py:115–118,123–133,252–263,598–618`,
+   `prep_types.py:247–253`.
+
+Checkout and bundle heads matched chain 74. The worktree was clean. All listed input lengths and hash prefixes matched. Attempt 28 stopped before an edit or build. Attempt 2 correctly identified the private-reopen restriction and the open-description distinction. `b4-w3-g4-impl-c-attempt28-blocked.log:6763–6781,6784–6801`, `b4-w3-g4-bind-addendum-17-attempt2.log:928–936`.
+
+## 2. Options evaluated
+
+**`seals`**
+
+| Option | J2 or Round D primitive reused | Clause satisfied or breached | New surface | Verdict |
+|---|---|---|---|---|
+| Copy the registration | Round D expected tuple | Breaches independent observation in `protocol.md:162,190` | Expected value becomes evidence | Reject |
+| Carry `check_context` back or release first | Client-local descriptor check | Client runs after exec release. `g4-bind-design.md:164` requires the durable reader original before release. | Reordered release or retrospective attestation | Reject |
+| Observer reopens the confirmed public slot | `fd_open`, `fd_stat`, custody `F_GET_SEALS`, checked close | Satisfies `protocol.md:188,190` within the explicit `g4-bind-design.md:107` scope in §5 | One temporary read-only descriptor and one existing `fcntl` command newly used at this cut | Adopt as a scoped clarification |
+| Holder alone verifies | `independent_held`, `holder.c:2987–2996` | Supplies the second observation. The reader still lacks its own pre-append original. | Transfers reader responsibility | Reject as a substitute |
+| Subject passes a descriptor or reports a value | No authorized held-stop primitive | Descriptor transfer breaches `protocol.md:188`. A reported number lacks reader provenance under `protocol.md:162`. | Descriptor rights or subject attestation | Reject both |
+
+**`lease`**
+
+| Option | J2 or Round D primitive reused | Clause satisfied or breached | New surface | Verdict |
+|---|---|---|---|---|
+| Parse subject `fdinfo` | Complete bounded `read_text` already inside `slot_in_dirs` | Observes the selected description at the required cut under `protocol.md:190` | Local `lock:` parser, no additional syscall | Adopt as a clarification |
+| `F_GETLEASE` on reopen | Custody command, fresh description | Can report `F_UNLCK` while the selected description holds `F_RDLCK`. `b4-w3-g4-a18-lease-probe.log:2–8` | Wrong description becomes evidence | Reject |
+| `pidfd_getfd` then `F_GETLEASE` | Pinned pidfd, custody command | Would duplicate the selected description. Exceeds the closed syscall set and scoped metadata authority in `g4-bind-design.md:107,195`. | Syscall 438 on amd64 and a subject-description alias | Reject |
+| Copy the registration | Round D expected tuple | Breaches `protocol.md:162,190`. Seals 15 is compatible with either lease value. | Expected value becomes evidence | Reject |
+
+## 3. Decisions
+
+1. **Clarify the eight existing projections.** Bind the observed slot to the registered subject, number and identity. Compare all projected values exactly. J2’s `equal_slot` omits fields required by §E, including UID and link count. Its success alone is insufficient. `holder.c:664–691,824–830`, `protocol.md:188`, `g4-bind-design-record.md:3622`.
+2. **Clarify `lease`.** Parse all `lock:` records in the same complete subject `fdinfo` sample used for inode, mount and flags. Accept one unambiguous active read lease or the observed absence of a lease. Refuse a write, breaking, contradictory or unclassifiable lease before any reopen. `holder.c:439–465,671–691`, `b4-w3-g4-a18-lease-probe.log:1–9`.
+3. **Clarify `seals` with an explicit §5 carve-out.** Design §5 forbids *private* fd reopen. For the independently identified nonsecret slot-6 object, a metadata-only query fits its scoped-source allowance. Registration of a number alone confers no such access. General permission to reopen private objects would be a meaning amendment and is rejected. `g4-bind-design.md:41,54,107,120`,
+   `protocol.md:128,188`.
+4. **Require two samples.** The reader records its observed values on agreement. Before `consume`, the holder independently repeats the same selection, observations, comparisons and closes for its registered slot and verifies the reader original. A missing observation, mismatch or failed close prevents that principal’s next durable step. `g4-bind-design.md:164`, `holder.c:2987–2996`,
+   `g4-bind-design-record.md:3622–3627`.
+5. **File the Round D sentence with per-stop registration and release instructions, and the Round B-2 sentence with positive §E held-vector coverage.** Keep `observe_held` as the full close-entry form and preserve the checkpoint validator. `reader.c:995–1008`, `g4-bind-design-record.md:798–800,3659–3666`, `prep_types.py:463–478`.
+
+## 4. Metadata observation
+
+Each row applies to a registered, present slot. “Refuse” means the reader emits no `held` for that sample. At a registered descriptor-free cut, preserve null `fd_slot`, `fd_identity` and `metadata` together.
+
+| Field | Observation source | J2 or Round D precedent | Comparison with registration | Recorded when absent |
+|---|---|---|---|---|
+| `type` | `slot_in_dirs` target `st_mode & S_IFMT` for the base kind. Resolve a special kind through an independently identified object of known kind. | `holder.c:664–680`, designated creation and identity check in `parent.py:4925,714–719` | Exact §E enum. For slot 6, match the observed regular inode and mount to the pinned memfd created for that exec. | Refuse an unproved kind |
+| `dev` | Target `st_dev` | `holder.c:676,826` | Equal to metadata and `fd_identity.dev` | Refuse |
+| `ino` | Target `st_ino` and subject `fdinfo` `ino:` | `holder.c:676–679,826–828` | Both agree with metadata and `fd_identity.ino` | Refuse |
+| `mount` | Subject `fdinfo` `mnt_id:` in decimal | `holder.c:679`, `parent.py:717–719` | Exact positive mount ID | Refuse |
+| `mode` | Target `st_mode & 07777` | `holder.c:664–676`, `custody.py:205–209` | Exact permission and special bits | Refuse |
+| `uid` | Target `st_uid` | `holder.c:664–676`, `custody.py:205–209` | Exact numeric UID | Refuse |
+| `nlink` | Target `st_nlink` | `holder.c:664–676`, `custody.py:205–209` | Exact count, including an observed zero | Refuse |
+| `flags` | Subject `fdinfo` `flags:` parsed in octal, including CLOEXEC | `holder.c:680–688` | Exact numeric flags of the subject slot | Refuse |
+| `lease` | Complete subject `fdinfo` lock records | `holder.c:677`, `custody.py:253–255`, lease probe lines 2–8 | Exact `read` or `none` | `none` on established absence of a lease. Incomplete evidence refuses. |
+| `seals` | `F_GET_SEALS` on the observer’s identity-checked scoped reopen | `custody.py:203–212`, `parent.py:714–725,747–750` | Exact mask in 0..15, exactly 15 at designated exec. Never mask off unknown bits. | `0` on observed zero or query `EINVAL` for an unsupported object. Missing query refuses. |
+
+`S_IFREG` alone cannot distinguish `memfd` from `regular`, and target mode alone supplies no `pidfd` discriminator. The kind pin must come from independent creation or acquisition evidence. A type label supplied for comparison cannot establish its own provenance.
+
+For seals, first establish that the still-pending slot selects the authorized object. Open only its decimal leaf relative to the pinned subject `fd` directory with `O_RDONLY|O_CLOEXEC`. Compare `fstat` device/inode with the sampled target and verify the mount against the identity pin. Perform the query and check the close. No payload read, write, lease query or descriptor transfer is authorized.
+
+Only `EINVAL` **from `F_GET_SEALS` on the verified fd** represents unsupported seals. An open failure, inaccessible magic link, identity ambiguity, other query error or failed close refuses. The host’s `EINVAL` results for already-held descriptors do not prove that every descriptor kind can be reopened. An unsupported query cannot satisfy the slot-6 requirement of 15.
+
+**Binding Round D sentence**
+
+> Round D fixes the expected slot identity and metadata independently; while the registered stop is pending, the reader observes `lease` from the subject’s `fdinfo` and `seals` through its own scoped, identity-checked descriptor, closes and compares before `held`, and the holder independently repeats the rule before `consume`, with either principal refusing on missing evidence or disagreement.
+
+## 5. Insertions
+
+**`docs/acceptance/b4/w3/g4-bind-design-record.md` after `:800`, before blank `:801` and the heading at `:802`**
+
+> ## Addendum 17 · Observation sources for registered slot metadata (round A-18)
+>
+> **Cause.** Round C attempt 28 stopped before editing because the slot-6 exec row requires a seal mask that J2’s `slot_in_dirs` does not return. Its slot sample also lacks a lease value. `b4-w3-g4-impl-c-attempt28-blocked.log:6763–6781`.
+>
+> **Authoring.** Read-only design against chain 74, `fcbf0104ce9314ca8a9844d0205d65d8e7e94951`.
+>
+> **Review.** Cross-family review pending at authoring. The parent records its disposition at filing.
+>
+> **Decision.** Observe the lease on the subject’s open file description through its complete `fdinfo`. Query inode seals through the observer’s own identity-checked reopen of the independently authorized nonsecret slot. The reader completes and closes its sample before `held`. The holder independently repeats it before `consume`.
+>
+> **Change control.** This clarifies the observation sources in addendum 16, design §§5–6 and protocol §E. The private-fd prohibition, wire schema, checkpoint validator and release order remain in force. Owner veto stops Round C and reopens this source decision.
+
+**`docs/acceptance/b4/w3/g4-bind-design.md:107`, append to the paragraph — scoped-source clarification**
+
+> Solely to query inode seals at a pending registered stop, an observer may reopen the decimal slot in the pinned subject’s `fd` directory when the independently verified identity selects an authorized nonsecret object, including the designated thin-client routing memfd; this permits only identity checks, `F_GET_SEALS` and close on the temporary descriptor.
+
+**`docs/acceptance/b4/w3/g4-bind-design.md` after `:170`, before blank `:171`**
+
+> Observe `lease` from the selected subject description’s complete `fdinfo`. For `seals`, apply the §5 scoped reopen with `O_RDONLY|O_CLOEXEC`, verify device, inode and mount, query `F_GET_SEALS` and check the close. Compare all observed fields with registration before appending `held`. The holder independently repeats the same sample before consumption.
+
+**`scripts/b4/g4/protocol.md` after `:190`, before blank `:191`**
+
+> Parse the subject slot’s complete `fdinfo`. A `lock:` record of the form `<N>: LEASE ACTIVE READ <pid> <maj:min:ino> <start> EOF` gives `lease:read` with kernel whitespace between tokens. No lease record gives `lease:none`. Recognized nonlease locks, including `FLOCK` and `POSIX`, do not count. Refuse write, breaking, malformed or ambiguous lease evidence.
+>
+> For `seals`, open only the confirmed, independently authorized nonsecret slot through the pinned subject `fd` directory with `O_RDONLY|O_CLOEXEC`. Check the reopened identity, query `F_GET_SEALS`, and close before append. Record the exact mask or zero for query `EINVAL` on an unsupported object. Refuse an unavailable query, failed close, out-of-range mask or registration mismatch.
+
+**Round D task, per-stop registration and release instructions**
+
+> Round D fixes the expected slot identity and metadata independently; while the registered stop is pending, the reader observes `lease` from the subject’s `fdinfo` and `seals` through its own scoped, identity-checked descriptor, closes and compares before `held`, and the holder independently repeats the rule before `consume`, with either principal refusing on missing evidence or disagreement.
+
+**Round B-2 task, positive §E held-vector coverage**
+
+> Add two canonical `tree.exec` `held` vectors with phase `birth`, syscall null, slot 6, matching device/inode identity, full memfd metadata and seals 15, one for an active read lease and one for no lease line; round-trip each LF-terminated original and verify its compact ACK against an independently supplied expected row with the existing `check_ack`.
+
+## 6. Round C consequence
+
+Check wait/event and `sample_task` at every stop. Descriptor-free birth retains all four nulls. At slot-6 exec use `read_live_slot` with `slot_in_dirs(...,6,false,...)` and skip `proc_pair`. At close-entry retain full `observe_held`, including `proc_pair`, registered `close` and argument zero. Apply the selected metadata rules inside the slot sample. `holder.c:839–850`,
+`g4-bind-design-record.md:3616–3620`.
+
+Check every temporary descriptor and directory close before reader append → fsync → ACK. The holder resamples and durably consumes the exact reader original. The reader verifies the return and reopened consume original before `pre_release` and the existing resume checks. The checkpoint validator is unchanged. `reader.c:583–593`, `g4-bind-design.md:164`, `protocol.md:164,190`.
+
+**Statement for both `PROJECTIONS.md` and `DELTA.md`**
+
+> Registered slot stop: use the `read_live_slot` directory pattern and `slot_in_dirs`, parse `lock:` in the same subject `fdinfo` read, reopen the authorized decimal slot, check identity, issue `F_GET_SEALS`, and check every close before `held`. The close-entry form remains `observe_held`. The holder independently performs the applicable sample and closes before `consume`.
+
+No new key, syscall, reason, channel, tag or `_Static_assert` enters `holder.c`, `reader.c`, `PROJECTIONS.md` or `DELTA.md`. `openat`, `fstat`, `fcntl` and `close` already have J2 call sites. The new `fcntl` command at this cut and temporary fd lifetime belong in the projections. `holder.c:242–250,684,848`, `g4-bind-design-record.md:3670`.
+
+## 7. Round D scope
+
+The §4 sentence binds per-stop registration. The Round D creator pins the actual nonsecret routing memfd and its identity, creates it with `MFD_ALLOW_SEALING`, and installs the four required seals. The designated client retains its own later `check_context` comparison. Registration, native stop observation and client installation each have their own evidence. `custody.py:215–222`,
+`parent.py:4925`, `protocol.md:128`.
+
+## 8. Round B-2 scope
+
+Add both §5 vectors to `scripts/b4/tests/test_g4_protocol.py` alongside the previously required descriptor-free birth case. The exec cases encode `lease:"read"` and `lease:"none"` respectively. Raw `fdinfo` text remains outside the wire object. These vectors test canonical bytes, identity pairing and ACK binding. Round C tests the native observations.
+
+`_metadata` already accepts both objects. `check_ack` hashes the full LF-inclusive `held` original and compares its exact bytes with the encoded expected row. `check_context` already requires local slot 6 and seals 15. All three functions and the checkpoint validator stay unchanged. `prep_types.py:247–253,314–318,424–434,463–478`.
+
+## 9. Residual
+
+No G4 image has been executed. Round C’s own unit tests first exercise both native observation paths, including distinguishing a subject read lease from the reopened description and obtaining the seal mask through the scoped reopen. Native implementation, function dispositions, closed projections, frame maxima and both builds remain unverified. `b4-w3-g4-impl-c-attempt28-blocked.log:6770–6781`.
+
+The host’s ordinary creation without `MFD_ALLOW_SEALING` started at mask 1 and refused adding 15 with `EPERM`. The probed `MFD_NOEXEC_SEAL` variant produced 47, outside §E. Round D’s actual creator and cross-process access remain unqualified. The full image/fd inventory at actual exec is a later qualification obligation. Slot 6 establishes one inventory member. `b4-w3-g4-a18-seal-probe.log:1–14`,
+`g4-bind-design.md:71,170`.
+
+## 10. Owner sentence
+
+Approve or veto freezing the subject’s `fdinfo` as the lease source and the observer’s identity-checked, nonsecret slot reopen as the seal source for both independent samples, preserving private-fd isolation, the §E wire schema, the checkpoint validator and consume-before-resume ordering.
+
+```text
+ADDENDUM_A18_START
+HEAD=fcbf0104ce9314ca8a9844d0205d65d8e7e94951
+quotes_checked=64
+files_written=0
+ADDENDUM_A18_END
+```
+
+# B4 W3 · G4 reader binding · addendum 17 filing note (parent)
+
+Addendum 17 (round A-18) was filed at chain 75 after cross-family review r1 ACCEPTED (MUST 0, SHOULD 2, anchors_checked=57) by `deepseek/deepseek-v4-pro` (omp read,grep,glob, thinking high), 2026-12-23T02:38:56Z–02:50:02Z (`E/b4-w3-g4-bind-addendum-17-review-r1.log`, SHA-256 `738fcb58b24c1d18862ebbd34da2a34956ddf0664383945e33cbf3f3c3df2119`), on the applied text `E/b4-w3-g4-bind-addendum-17.md` (157 lines, SHA-256 `1fbb50387d45c9f77715e33ad1dfba252c05588abdc92a0d8094dc6c1360157e`). That text differs from the author’s final message (`E/b4-w3-g4-bind-addendum-17-raw.md`, 150 lines, SHA-256 `7a21395997f91d5e8ab1ff8f703ca1e8b80e6ba7a038d7740848191a27ebb437`, authored read-only by `codex gpt-6.2-astra`, attempt 3, 57,842 tokens, quotes_checked=64, files_written=0, `E/b4-w3-g4-bind-addendum-17-attempt3.log:1532–1681`) only as `E/b4-w3-g4-bind-addendum-17.diff` (41 lines, 6 hunks, SHA-256 `359678253653049a9c4c27e667fe3b07819e08adb3efdd0defb7b538e74f6616`) records: seven prose lines over the 400-character limit (401, 421, 410, 424, 410, 420, 427 characters; raw lines `7,14,43,44,114,126,138`) were folded at whitespace into fourteen lines with every token unchanged; the token multisets of the raw and applied texts are identical (2,639 words). Authoring attempts 1 and 2 stopped under the first-contradiction rule: attempt 1 on a parent error (the seal-probe log had been appended to after its digest was taken, so the task cited 37 lines where 41 existed), attempt 2 on design `:107`’s private-fd-reopen sentence and on the open-file-description nature of leases — a fresh reopen’s `F_GETLEASE` cannot report the subject’s lease. Both points are ruled in §2 and §3 of the addendum. Host probes on `6.17.0-41-generic`: `E/b4-w3-g4-a18-seal-probe.log` (41 lines, SHA-256 `7ad933603055f267…`; three Python tracebacks are the probe’s own helper errors), `E/b4-w3-g4-a18-lease-probe.log` (10 lines, `439b29075ecef795…`), `E/b4-w3-g4-a18-lease-probe-2.log` (3 lines, `407bedbf4563a6ab…`), and the post-authoring cross-process probe `E/b4-w3-g4-a18-xproc-probe.log` (8 lines, SHA-256 `dc880f13fb54e3ba37dd639b9f790ce5695920e11f720ca0bb3f43a3540bc82c`): a same-uid observer that is not the tracer, under `yama ptrace_scope` 1, reopened `/proc/<pid>/fd/<n>` of a sealed memfd with equal `dev`/`ino` and read `F_GET_SEALS` 15 through its own description, while its own `F_GETLEASE` was 2 and the subject’s `fdinfo` carried the `LEASE  ACTIVE    READ` line; an `O_WRONLY` reopen of a write-sealed memfd succeeds (the seal refuses writes, not the open), so the design’s `O_RDONLY|O_CLOEXEC` wording is a rule, not a kernel guarantee. Review dispositions. SHOULD-1 (BR-6) adopted: `independent_held` (`holder.c:2987–2996`) calls `observe_held`, which always runs `proc_pair` (`holder.c:841`), so it is the close-entry form only; the holder’s exec-stop repeat composes its own `fd_open`/`slot_in_dirs(...,6,false,...)` sample without `proc_pair`, mirroring `read_live_slot`. That sentence is applied as a Round C task rule at the task re-pin; the reviewed §6 text is filed unchanged. SHOULD-2 (BR-10) adopted by this note: the §9 sentence “Round D’s actual creator and cross-process access remain unqualified” is superseded by “Round D’s actual creator, the tracer-side reader reopen and the full image/fd inventory at actual exec remain unqualified; the same-uid non-tracer reopen of a sealed memfd is shown by `b4-w3-g4-a18-xproc-probe.log`.” BR-2 recorded that the `:107` grant is a real new grant placed under owner veto; the owner sentence in §10 is the change-control instrument. The parent applied the reviewed text: the record section was inserted after the addendum 16 section (after `:800` at HEAD `fcbf0104`), verbatim with the “> ” insertion markers removed and its “review pending” line included, this note being the disposition it announces; `g4-bind-design.md` gains the appended sentence at its `:107` and the clarification paragraph after its `:170` (362 → 364 lines); `protocol.md` gains the two clarification paragraphs after its `:190` as two paragraphs (412 → 416 lines; the held schema at `:162` and the ten-field note at `:188` are unchanged). The Round D sentence (§4) and the Round B-2 sentence (§5) bind those tasks when they are written. The Round C task edit (§6 statement, the holder exec-repeat rule above and the re-pinned line numbers) is applied with the task re-pin. Line numbers at HEAD `fcbf0104` are cited as such; after this filing every record line from `:801` shifts by 12, every design line from `:172` by 2 and every protocol line from `:192` by 4; the copy filed below shifts accordingly.
