@@ -173,6 +173,8 @@ Observe `lease` from the selected subject description’s complete `fdinfo`. For
 
 After checkpoint, the designated client’s join, verified launch setup stops, actual slot-6 exec and any independently scheduled pre-request close-entry each take the addendum 18 §4 chain before one continuation. Compare the pending request registration at each cut. The client subsequently verifies its own fd 6 installation, and the service spends the nonce only on its authenticated request.
 
+Keep syscall tracing through the first post-event classification. For the no-close direct branch, match and fsync the first entry, continue the client once with signal zero under `PTRACE_CONT`, and supervise it through the service’s authenticated receive. Reopen the service’s pre-spend original and qualify coverage before admitting that request under addendum 27 §4.
+
 As an exception to the stop-consumption rule at :164, the reader may release each registered service launch stop once on its own durable native bootstrap evidence under addendum 19 §4. Register both birth halves and the live join against B before first child resume. Verify the clean image and complete fd inventory with slot 6 absent before exec release. The holder consumes no original at these cuts.
 
 After the custody service completes its registered launch, the reader may release its TID once at each registered creating stop of the designated LV01 client on the durable native evidence in addendum 20 §4. Finish the client join before releasing the creator return. The holder consumes no creator original. The client’s initial release requires its own verified consume.

@@ -920,6 +920,18 @@ Both recovery replacements amend meaning. The first defines when the seal itself
 **Change control.** This extends A11 decisions 1 and 6, §D checkpoint admission, §E proof scope and the loss-target exception, and supersedes A25's unchanged-checkpoint-validator statement (`record.md:5302`) only as to genesis-consume admission and loss replay. Addendum 26 §4 governs genesis coverage for both survivors.
 A8 held-stop handling, A9 controller ownership and A25 launch releases retain their filed meanings. Owner veto stops Round C and reopens this decision.
 
+## Addendum 27 · First client syscall entry on the no-close route (round A-28)
+
+**Cause.** Attempt 38 stopped before editing. A22 retained the first post-event wait but gave an unmatched entry no release on the route to P:71.
+
+**Authoring.** Read-only design against chain 96, `406f72978ed4a6159fd0e4cf35f81d08b822ca01`.
+
+**Review.** Cross-family review pending at authoring. The parent records the disposition at filing.
+
+**Decision.** Keep syscall tracing through classification. On the registered no-close route, the fsynced first-entry observation authorizes one native `PTRACE_CONT`. Require continuous supervision and independent reopen of the service’s authenticated pre-spend receive under addendum 27 §4.
+
+**Change control.** This amends A22 §4, the client release selector and §D prefix completion. A18’s registered cuts retain their holder chains. The service spends the nonce once at authenticated admission. Owner veto stops Round C and reopens this decision.
+
 ## What acceptance does not change
 
 - The live `reader_required` refusal stays. `custody.py:884` refuses until L1–L9 of design §9 are
@@ -5535,3 +5547,181 @@ ADDENDUM_A27_END
 # B4 W3 · G4 reader binding · addendum 26 filing note (parent)
 
 Addendum 26 (round A-27) was filed at chain 95 after cross-family review r2 ACCEPTED (MUST 0, SHOULD 0, anchors_checked=19) by `deepseek/deepseek-v4-pro` (omp read,grep,glob, thinking high), 2026-12-23T21:20:48Z–21:22:47Z (`E/b4-w3-g4-bind-addendum-26-review-r2.log`, SHA-256 `d98524182d4e31636df4d8ec1d7f46bac3e9fb5f53977c608a63be455be29390`), on the reviewed text `E/b4-w3-g4-bind-addendum-26-r3.md` (187 lines, SHA-256 `10d08319d4904288d4821ffe7dfd264323534374ca383d844eec40c0f93a0f77`). That text is the author’s form-only revision r3 of its re-wrap r2 `E/b4-w3-g4-bind-addendum-26-r2.md` (186 lines, SHA-256 `b32a3074624bf1b8f152a94ade4ce34e72d71a304abce774bff78900e2b5079f`): review r1 of the r2 returned WITHHELD (MUST 1, SHOULD 1, anchors_checked=112, 2026-12-23T21:01:02Z–21:10:55Z, `E/b4-w3-g4-bind-addendum-26-review-r1.log`, SHA-256 `f2b47f849be105d6d9d9b845adab10fcc11890f8ce194aaf34224ca503693216`), and the same author applied both findings read-only (`E/b4-w3-g4-bind-addendum-26-r3-task.md`, SHA-256 `b2827c0639d9986209079e857890a5842e1e2c41d297ba6fb3b45b118ecf48cd`; `E/b4-w3-g4-bind-addendum-26-r3.log`, 2026-12-23T21:15:59Z–21:16:58Z, 16,646 tokens, lines_opened=275, quotes_checked=15, files_written=0): MUST-1 — the §5 Change control line named only “A11 decisions 1 and 6” and did not record the supersession of A25’s unchanged-checkpoint-validator statement — the author adopted the reviewer’s required sentence verbatim, split into two blockquote lines at the sentence boundary (r2 line 114 → r3 lines 114–115); SHOULD-1 — §8’s “The checkpoint validator gains the bounded proof check” named the manifest/entry validator (`prep_types.py:781–792`, kept verbatim by A-6, A-7, A-8 and A11 decision 6) where §8 means the `_pair` admission — replaced by “The checkpoint `_pair` admission gains the bounded proof check.” (r2 line 162 → r3 line 163). The parent spliced the two `L<N>:` blocks by program (`E/splice-a27-r3.py`, `E/b4-w3-g4-bind-addendum-26-r3.diff`, SHA-256 `72f958f765b997f14d8d25664bee46d81c60e139379862279bcc16b9a57d19cf`), verifying by program that the :114 block is whitespace-token-identical to the reviewer’s r1 line 13, that the :163 paragraph differs from the r2 only in that sentence, and that every other line is identical to the r2 (re-verified at this filing). The r2 is the author’s re-wrap of its own final message `E/b4-w3-g4-bind-addendum-26-raw.md` (170 lines, SHA-256 `479c900d06f8c7e241bc74c6e9acd679bc899413fd8d726d3d63ac0303751996`; copied by program from the last `codex` block of `E/b4-w3-g4-bind-addendum-26-attempt2.log`, the echo copy `:1725–1894`, identical to the stream copy at `:1553–1722`; `E/extract-raw-a27.py`). The raw had sixteen lines over the 400-character form limit — raw lines 11 (407), 12 (440), 14 (441), 16 (438), 62 (415), 78 (443), 80 (446), 82 (423), 86 (405), 88 (452), 132 (450), 134 (446), 144 (419), 148 (413), 150 (418) and 158 (423), all prose (two numbered items of §1 and fourteen paragraphs) — so the author re-wrapped only those lines read-only (`E/b4-w3-g4-bind-addendum-26-r2.log`, 2026-12-23T20:50:11Z–20:51:24Z, 13,677 tokens, quotes_checked=16, lines_opened=179, files_written=0) and the parent spliced its sixteen two-line replacement blocks by program (`E/splice-a27-r2.py`, `E/b4-w3-g4-bind-addendum-26-r2.diff`, SHA-256 `ad67e116dc0dd2f71e65e6262a31c19d8c3bac022e0b5240f66ca2473dd222c5`), verifying whitespace-token identity of every replaced line against the raw before writing (re-verified at this filing); the longest r3 line is 397 and the filed text (r3 lines 1–179) is within the 180-line limit. The raw was authored read-only by `codex gpt-6.2-astra`, attempt 2, 56,091 tokens, quotes_checked=135, files_written=0, 2026-12-23T20:44:53Z–20:48:10Z, on the corrected task `E/b4-w3-g4-bind-addendum-26-task.md` (SHA-256 `8bc7e98b380b1e80b3879a5788d65a63a728acfed7b4134a49b77fc418e7a1a4`); attempt 1 (2026-12-23T20:29:43Z–20:30:33Z, 36,753 tokens) stopped on two errors in the parent’s task — the parent had treated A8’s consume return (`protocol.md:232`) as a witness for the genesis consume, and had miscited the HEAD line of the attempt-37 status block — and wrote nothing; its task, pre-hashes and log are preserved as `E/b4-w3-g4-bind-addendum-26-task-attempt1.md`, `E/b4-w3-g4-bind-addendum-26-attempt1-pre-hashes.txt` and `E/b4-w3-g4-bind-addendum-26-attempt1.log`. The copy filed below is byte-identical to the r3 file, status block included (the §5 insertions carry none of it). The cause was Round C attempt 37 (`E/b4-w3-g4-impl-c-attempt37-blocked.log:8119–8136`): the holder may die after writing a complete genesis `consume` at sequence 2 and before any proof of its fsync; the reader can reopen identical bytes whether the holder died before fsync or after its return; the checkpoint is qualified by “the holder’s independent durable genesis consume” (`protocol.md:157`) but the only registered holder→reader message authenticates an outstanding `held` (`:232`), A11’s `sync_proof` covered only the seal cuts (`:185`), and L04/L05 had no cell for “complete consume, durability unconfirmed”. Review r1 dispositions (on the r2; all on text unchanged in the r3 except the two replaced lines): BR-1 the gap is real and `loss.pending` is null at this cut (`_pair` requires `s.pending is None`), the attempt-9 rule places the loss at 3, the corrected reducer anchors and the J2 reading are exact; BR-2 decision 1 is a meaning amendment consistent with A11’s reasons, the three-stage form is applied verbatim, the holder’s cutoff is defined by the reducer’s consume interval, the `:185` replacement changes only the writer column and the reader’s own genesis needs no proof (durable by publication, `:398`); BR-3 the reader’s local gate has no §E effect and both nonces stay unspent; BR-4 the loss table is implementable — U’s `H(G)` is compared to the qualified marker with `h0` as the boundary because the pair was never ingested, W’s post-`dir` cursor is reachable after the `_pair` extension, “both positions” extends A11 decision 4 (defensible), no new §I row is needed; BR-5 L02 matches A9 and `:183`; BR-6 found MUST-1; BR-7 the `:756–774` loss branch must change for a clean-state loss and the vectors are complete; BR-8 all five anchors exact, no wire key, tag, reason, channel or `_Static_assert` change, `:183`’s “two seal cuts” may stand because the `:245` paragraph supplies the third-cut rule; BR-9 the projections split correctly between `holder.c` and `reader.c`, the reader journal fsync is the A24 “design-required fsync” precedent (`:5097`), no sequence expectation is broken, all sixteen raw→r2 pairs token-identical; BR-10 no simpler option satisfies the clause. The reviewer’s r1 anchors `record.md:1951` (a BR-18 answer) and `:5112` (blank) were wrong and no finding depended on them; the review r2 task corrected them and review r2 confirmed DR-1 MUST-1 resolved and the “A25 launch releases retain their filed meanings” sentence true, DR-2 every decision 1–5 under a named change-control item, DR-3 SHOULD-1 resolved, DR-4 the diff limited to the two hunks with BR-1 to BR-10 unaffected, DR-5 form. Decisions 1, 2, 3 and 5 are meaning amendments filed under the owner’s standing directive, reversible by veto; §10’s owner sentence is the change-control instrument. The parent applied the reviewed text: the record section was inserted after the addendum 25 section (after its Change control line `:908` at HEAD `c8d7f1a0`, before the blank `:909`), verbatim with the “> ” insertion markers removed and its “review pending” line included, this note being the disposition it announces; `protocol.md` gains the §D paragraph after `:157` and its blank `:158`, has its `sync_proof` row at `:185` replaced in place (table contiguous), and gains the §E paragraph after `:245` and its blank `:246` (448 → 452 lines; the milestone table at `:136–140`, the §E rows `:176–186` other than `sync_proof`, the §I row table from `:371` and the L04/L05 rows are unrevised); `g4-bind-design.md` gains the paragraph after `:188` and its blank `:189` (380 → 382 lines). The Round D sentence (§5) and the Round B-2 sentence (§5) bind those tasks when they are written. The Round C task edit (§6 consequence, §8 vectors, the task rules and the re-pinned line numbers) is applied with the task re-pin. Line numbers at HEAD `c8d7f1a0` are cited as such; after this filing every record line from `:909` shifts by 13 (the section) and the copy filed below is new; every protocol line from `:159` through `:185` shifts by 2, the `sync_proof` row is `:187`, every protocol line from `:186` through `:246` shifts by 2 and every protocol line from `:247` by 4; every design line from `:190` by 2.
+
+# B4 W3 · G4 reader binding · Addendum 27 (round A-28) · Release of the designated client’s first post-exec entry on the no-close route · as filed (E/b4-w3-g4-bind-addendum-27-r2.md)
+
+# B4 W3 · G4 reader binding · Addendum 27 (round A-28) · Release of the designated client’s first post-exec entry on the no-close route
+
+## 1. Gap confirmed
+
+A22 deliberately withholds release authority from an unregistered stop. The omission is the absence of a rule by which the no-close client can reach the authenticated request. Its future request cannot authorize a continuation the tracer must issue before the client can send it. `record.md:4739–4745,4823`
+
+1. **Verified exec event.** The original five launch cuts comprise one `tree.birth` and four `tree.exec` rows. A18 assigns the three setup stops both §E tuples and §D admission. At verified exec, the holder consumes the slot-6 held original. The reader records the event and releases it once with `PTRACE_SYSCALL`. `record.md:4015,4031,4057–4066; reader.c:781,2102,2108,2117,2124`
+2. **Paired `execveat` exit, if delivered.** The first wait must match the joined client, outstanding syscall 322 and successful zero return. Retain the entry-linked `exec_return`. The reopened holder consume of this exit’s own held line authorizes one continuation. `reader.c:2125–2131; record.md:4729–4737; protocol.md:222`
+3. **First entry if the exit is undelivered.** A valid syscall-entry wait stops the client before execution. J2 classifies the wait and returns it pending. The non-exit arm issues no continuation. The cited J2 function establishes the handoff to its caller, with no generic release for an unmatched entry. `reader.c:196–217,2124–2134; record.md:4688,4739`
+4. **Registered close-entry.** On the direct close route the first non-exit wait must match syscall 3, argument zero and the independently selected slot. Keep that very wait for its `cli.before` chain. A close elsewhere in the interpreter does not satisfy this cut. `record.md:4013,4017,4064,4680,4739`
+5. **Unregistered close or other entry.** Before A27 neither has release authority on the no-close route. Continuing with syscall tracing would expose further entry/exit stops. The client checks fd 6 and opens the private socket. The sources establish neither the first interpreter syscall number nor a count through send. `record.md:4741; custody.py:206,917–940,1100; design.md:93,97;
+   lane.py:1012–1020`
+6. **Signal, group-stop, ptrace event or terminal wait.** These can intervene at any point. None qualifies as the first syscall entry. Preserve its actual wait status and apply the loss or termination rules. An unexpected event cannot stand for an omitted return. `reader.c:53,196–217; design.md:137; protocol.md:247`
+7. **Request send and service receive.** Even a first entry at the send precedes transmission. P:71 admission requires actual peer authentication, independent context and registration checks, then the service’s one atomic spend. A22 names the boundary but supplies no reopenable pre-spend receive original. `protocol.md:120–130; design.md:94; record.md:4078,4741`
+
+A22 rejected reader-only release **of a delivered exit**. Its objection to `PTRACE_CONT` **at the event** has two parts. Suppression destroys the delivery discriminator on either route. A registered close also requires entry tracing. The exact phrase “covered direct passage when it is undelivered” is in the owner sentence. The Round D sentence requires continuous reader evidence.
+`record.md:4697–4706,4749,4823`
+
+## 2. Options evaluated
+
+| Option | Authorizing observation and form | Who releases, with which request | Verdict |
+|---|---|---|---|
+| i. Trace every transit stop | Independently registered traversal plus each fsynced same-TID entry or paired exit | Reader, one `PTRACE_SYSCALL` per native stop | Reject. No source establishes an adequate interpreter count |
+| ii. Change request at first entry | No-close registration plus fsynced first-entry original linked to successful traced event release | Reader, one zero-signal `PTRACE_CONT` | **Adopt** |
+| iii. Register send entry | Each transit original as in i, then registered send tuple and its own consume | Reader, `PTRACE_SYSCALL` through send | Reject. Does not remove transit or prove receipt |
+| iv. `PTRACE_CONT` at exec | Existing event consume proves only the event | Reader, `PTRACE_CONT` before classification | Reject on both routes under A22 |
+| v. Consume every transit stop | Per-stop registered `held`, authenticated ACK, reopened holder `consume` | Reader, one `PTRACE_SYSCALL` and §E `resume` per consume | Reject. No registered schedule or journal-byte bound for this traversal |
+| vi. Mandate close | Actual registered `cli.before,entry,3,file` and its consume | Reader releases the matched close once | Reject. Requiring a close does not make it the first entry |
+
+| Option | Coverage to P:71 | Count, TID or order deviation | New surface |
+|---|---|---|---|
+| i. Trace every transit stop | Continuous native waits and resumes plus authenticated service receive | Retain first excess, wrong or unpaired wait. Refuse coverage | Per-stop client exception, records and route-specific cap |
+| ii. Change request at first entry | Native release, continuously supervised interval and reopened pre-spend receive | Retain offending wait, failed attempt or gap. Refuse under §4 | One native client release and one service receive gate |
+| iii. Register send entry | Send entry still needs actual authenticated receive | Refuse excess, wrong caller, wrong socket or unmatched send | Adds a cut, syscall/slot registration, §E chain and transit cap |
+| iv. `PTRACE_CONT` at exec | Event plus receipt leaves exit delivery indeterminate | Even perfect counts and matching TID cannot recover the suppressed observation | Would redefine omission by tracing policy |
+| v. Consume every transit stop | All chains plus authenticated receive | Refuse excess, missing pair, wrong TID or cursor gap | Three canonical LF lines, ACK and return per stop, distinct challenges, nonces and reducer positions |
+| vi. Mandate close | Still needs evidence to receipt. A prior interpreter entry remains stopped | Refuse if first entry differs. Continued syscall tracing also stops at close return | Changes client, protocol §C and A18’s conditional cut |
+
+For i and iii a defensible cap would have to bound **actual waits**, including both halves of returning calls, for the pinned interpreter and route before launch. For v the byte cost is the sum of the actual three LF-inclusive line lengths at every successful cut, with three global increments and the respective writer increments. None of these rejected designs admits an unbounded fallback.
+
+## 3. Decisions
+
+1. **Meaning amendment to A22 §4.** Keep `PTRACE_SYSCALL` at the verified event. Register the first-entry observation described in §4 as one native release authority on the no-close route. Its independently matched original authorizes one `PTRACE_CONT` without a holder consume. The bound is one attempt per designated launch. `reader.c:717–733,781,2124–2132; record.md:4739–4745`
+2. **Meaning amendment to §D prefix completion.** In either inactive waiting phase, require a service-owned pre-spend receive original and reader coverage through that occurrence. Add a native observation to direct-branch replay. The §E cut set, A18 decision 1 for every listed cut, and the milestone arrows retain their scope. `record.md:4031,4038,4076–4078,4712–4713; protocol.md:124,134`
+3. **Release-mode decision.** A delivered exit and a registered close retain their own holder-consumed releases. Use `PTRACE_SYSCALL` when the registered close is still ahead. At the last consumed exit or close before a registered run to P:71, select `PTRACE_CONT` for that same authorized attempt. This fixes the request selector without granting a second release. `record.md:4735–4739,4791`
+4. **Clarification of scope.** Protocol `:128` still governs fd 6 and both endpoints. Protocol `:222` still assigns the omitted exit zero §E positions. The native exception qualifies the general consume-before-continuation language only for the single observation in decision 1. File the binding sentences in §§7–8 with per-stop registration and reducer vectors respectively. `design.md:164,174;
+   protocol.md:222,232–234`
+
+## 4. Continuation and coverage
+
+**Registration.** Before event release, bind B, phase, row, unspent stimulus nonce, successful prefix, full client birth and live handle, tracer and service births, native sources and cursors, pinned endpoint, route and earliest deadline. Register the discriminator as the *first actual amd64 syscall wait on that client after this event’s successful `PTRACE_SYSCALL`*. Its ordinal and source are
+fixed independently of its syscall number.
+
+Register which client cuts the tracing mode must observe. Select `PTRACE_CONT` only for a tail with no outstanding client syscall cut through receipt. If a later required cut on that TID needs syscall tracing, registration must identify an independently observable stop and authorized re-arm before it. Refuse an unsupported schedule before switching. Other TIDs retain their own tracing and stop
+obligations.
+
+**Authorizing original.** Reconcile from the event resume to the first wait under one wait owner. Check TID, pinned handle, stopped task, tracer, raw wait status, syscall-stop signal, event zero, complete syscall-info entry and amd64 architecture. An exit takes A22. A scheduled close takes A18. On the no-close route only, fsync the matched entry on the enrolled reader native stream before release.
+
+Retain source position and predecessor, B and launch-registration reference, event-resume reference, birth/TID/handle reference, raw wait, classification, syscall-info length, architecture, operation, actual syscall number, task-sample reference, stop time and frozen deadline. Record no request body, arbitrary syscall operands or descriptor contents. An ordinary `close` can match the ordinal
+without acquiring `cli.before` authority.
+
+**One attempt.** The reader verifies the durable entry reference, exact pending wait, unused release position, `active=None`, unspent nonce and live coverage. Apply the reader’s controller barrier and repeat the veto checks on return. Issue `PTRACE_CONT` with signal zero. Record the entry target, TID, no-close purpose, actual request and signal, begin/end, result and errno on the native stream.
+Persist success before credit.
+
+Neither native original advances §E or the count of successful registered cuts. A missing attempt record after a possible release is uncertain release. Latch inspection. Never retry. The bound counts attempts, including failures. It places no invented limit on ordinary interpreter syscalls running under `PTRACE_CONT`.
+
+**Boundary original.** Register a service-owned, read-only-to-the-reader native evidence source and its next position before launch. On the pinned §G receive, the service authenticates the actual peer and datagram, compares the exact ten P:71 fields, resolves the checked fd-6 context and ordered predecessors, and holds that occurrence before nonce consumption or job construction. Fsync its receive
+observation there.
+
+That original binds the service birth and source predecessor, receive occurrence and interval, endpoint identity, observed peer credentials and joined caller birth, B, phase, row, unspent nonce, and references to the exact received nonsecret request bytes and matching independent registration. Preserve framing and authentication results. Only the service owns this source. A registration, reply,
+public receipt or client send observation cannot substitute.
+
+The reader independently reopens that specific receive original and its scoped operands at the registered position. Compare the actual receive with the same caller, service, B, endpoint, request and nonce. Reconcile event release, first wait, actual continuation and all intervening reportable waits, native positions, handle/peer liveness, tracer, lease, deadline and loss observations through the
+receive.
+
+`PTRACE_CONT` suppresses ordinary syscall stops. Coverage here means the traced discriminator, successful switch, uninterrupted supervision of reportable events, and positive authenticated receipt on this registered tail. It makes no claim to have sampled intervening ordinary syscalls. A pending unexpected wait, missing interval or unreconciled source prevents boundary qualification.
+
+Fsync the reader’s qualification targeting both the native release and the service receive. Keep the service occurrence pending until the admission gate independently reopens that qualification. Serialize its final live coverage and loss check with admission of this exact occurrence. Only the service’s atomic transition spends the nonce and activates the job. A crash between originals leaves the
+request unspent. A later job failure preserves an actual spend.
+
+**Close route.** If the exit is undelivered, retain the successful traced event release and match the first wait directly to the registered close. Keep the wait pending for its existing holder chain. An earlier unmatched entry refuses coverage. If the exit is delivered, complete its chain first. At a registered run-to-request tail, the final consumed cut supplies the release reference for the same
+receipt check.
+
+**Refusals.** Wrong birth, TID, handle, route, packet, endpoint or substituted target gives `packet_binding`. Excess attempt, duplicate source position, out-of-order or missing wait, unexpected signal/group-stop/event, dropped record or unprovable interval gives `reader_coverage_required`. Expiry gives `deadline`. Retain actual evidence, including a failed continuation’s errno. Loss or uncertain
+release latches `inspection_only`.
+
+Apply A26’s registered checkpoint observation before entering this prefix. It cannot certify later transit. During transit apply the ordinary survivor rule. Preserve physical positions, last complete §E tip, affected source cursor, first unknown byte, actual detector and time. The native entry creates no §E pending hash. Preserve native evidence separately, including any torn tail.
+`protocol.md:159,185,247–249; record.md:918–921`
+
+The holder can record its own observed peer loss and release ordering, including overlap or unknown. Only the surviving controller attributes `reader-death` and extends its own cursor. On holder death the surviving reader vetoes continuation. Never apply the genesis-specific target exception here. A pre-admission loss leaves this nonce unspent. `design.md:137–141,190; holder.c:5526–5566`
+
+## 5. Insertions
+
+`record.md` after `:921` and blank `:922`, before `:923`:
+
+> ## Addendum 27 · First client syscall entry on the no-close route (round A-28)
+>
+> **Cause.** Attempt 38 stopped before editing. A22 retained the first post-event wait but gave an unmatched entry no release on the route to P:71.
+>
+> **Authoring.** Read-only design against chain 96, `406f72978ed4a6159fd0e4cf35f81d08b822ca01`.
+>
+> **Review.** Cross-family review pending at authoring. The parent records the disposition at filing.
+>
+> **Decision.** Keep syscall tracing through classification. On the registered no-close route, the fsynced first-entry observation authorizes one native `PTRACE_CONT`. Require continuous supervision and independent reopen of the service’s authenticated pre-spend receive under addendum 27 §4.
+>
+> **Change control.** This amends A22 §4, the client release selector and §D prefix completion. A18’s registered cuts retain their holder chains. The service spends the nonce once at authenticated admission. Owner veto stops Round C and reopens this decision.
+
+`protocol.md` §D after `:161`:
+
+> Before either request spend, apply addendum 27 §4. Match the registered final client release to the service’s actual authenticated pre-spend receive and the reader’s independently reopened coverage qualification. Keep the phase, workload and nonce state through this check. Admit the same pending occurrence once.
+
+`protocol.md` §E after `:222`:
+
+> On the registered no-close route the first syscall entry after the traced exec-event release may authorize one native continuation under addendum 27 §4. Its stop and continuation occupy only the reader’s native stream. The omitted exit occupies no position. Each registered client cut retains its own held, consume and resume.
+
+`design.md` after `:174`:
+
+> Keep syscall tracing through the first post-event classification. For the no-close direct branch, match and fsync the first entry, continue the client once with signal zero under `PTRACE_CONT`, and supervise it through the service’s authenticated receive. Reopen the service’s pre-spend original and qualify coverage before admitting that request under addendum 27 §4.
+
+## 6. Round C consequence
+
+Project `wait_stop`, `reader_syscall`, `sample_task`, `proc_pair`, `simple_stop` and the enrolled append/fsync path. Retain the entry/event/resume links. Add a bound of one to per-launch native reader state. Reserve it before attempting ptrace. Project a distinct `subject_resume` purpose and select the actual request explicitly. `reader.c:196–217,717–733,781,2102–2133; record.md:4789–4793`
+
+Do not impersonate `exit_only` to obtain `PTRACE_CONT`. J2 also equates every close entry with `release_close` at `reader.c:730–733`. Distinguish a registered held close from an ordinary first-entry close by registration and target. Preserve disarm, holder veto, handle and deadline checks. Poll peer handles and waits throughout the receive gate. `design.md:65,137; holder.c:5526–5566,6668–6677`
+
+The new surfaces are native evidence forms, scoped cross-reopen of the service receive and reader qualification, and a pre-spend admission gate. Budget those forms and file accesses explicitly. They require no new protocol key, syscall number, GATES reason, socket channel, §E tag or `_Static_assert` in `reader.c`, `holder.c`, `PROJECTIONS.md` or `DELTA.md`. J2 remains pinned.
+
+Statement for both `PROJECTIONS.md` and `DELTA.md`:
+
+> Show the traced event release, first-wait discriminator, exact authority and request for each continuation, native positions, one-attempt state, source and fd lifetimes, scoped reopens and closes, loss interval, frame bounds, pre-spend receive and atomic admission. Account separately for each existing §E chain and each new native original.
+
+## 7. Round D scope
+
+Binding insertion with per-stop registration and release:
+
+> Register the route, first-wait predicate, tail tracing obligations, source positions, service receive gate and deadline for each client, verify the actual first wait and its single authorized continuation, and establish uninterrupted coverage through the independently reopened authenticated receive while its nonce remains unspent.
+
+## 8. Round B-2 scope
+
+Binding insertion with reducer and canonical-vector coverage:
+
+> Replay each client’s traced exec-event release through the actual delivered or direct branch and authenticated pre-spend receive, require exactly the registered releases and continuous originals, and refuse excess, wrong-TID, signal, loss, replay and dropped-observation cases before any new nonce spend.
+
+Extend the inactive prefix validator and `request` guard. Track unresolved delivery, qualified first entry, single native attempt and qualified receive by source position. Keep native replay separate from `_ingest`. The ordinary `loss` transition still vetoes unconditionally and retains the last validated prefix. Discard any outstanding eligibility to spend.
+`prep_types.py:559–592,673–682,700–733,750–774; record.md:4805–4809`
+
+A27 adds no wire change to `_ingest`, `check_ack` or `check_context`. A18’s existing join-aware work still applies. Preserve A26 checkpoint qualification. The vectors at `test_g4_protocol.py:115–133,154–160,252–263,598–618` do not exercise this gate.
+
+For LV01 and LV02, test direct entry → native continuation → receive → qualification → one spend, including an ordinary first-entry close. Test delivered exit → registered close, direct registered close, and delivered exit on the no-close route. Check exact source positions, empty workload, registered prefix increments and unchanged `used` until admission. N1 remains spent throughout the LV02
+prefix.
+
+Inject a second attempt, wrong TID, signal/group-stop/event, failed or uncertain release, peer loss before/during/after release, duplicate native original, dropped wait, stale receive, premature spend and replayed request. Reject an event resumed with `PTRACE_CONT` offered as evidence of omission. Check each survivor’s cursor, target and pending field, including loss between receive and
+qualification.
+
+## 9. Residual
+
+Checkout and bundle heads matched, the tree was clean, and the supplied lengths and digest prefixes matched. Raw A22 matched its filed copy. Attempt 38’s final message and status matched their echo. No G4 image has been executed and no fixture has produced an undelivered designated-client exit in the supplied evidence. `record.md:4815–4819; b4-w3-g4-impl-c-attempt38-blocked.log:8054–8065`
+
+Native implementation, both builds, projection bounds, route eligibility, service staging and live loss ordering remain unverified. Round D owns live registration, observation and the pre-spend gate. Round B-2 owns replay, refusal and nonce-state tests. Synthetic direct-branch evidence cannot establish kernel delivery.
+
+## 10. Owner sentence
+
+Approve or veto one native `PTRACE_CONT` on the independently matched first entry of the designated no-close client, with continuous supervision and a reopened authenticated pre-spend receive, preserving every registered holder-consumed cut, the §E wire forms and the service’s sole atomic nonce spend.
+
+```text
+ADDENDUM_A28_START
+HEAD=406f72978ed4a6159fd0e4cf35f81d08b822ca01
+quotes_checked=136
+files_written=0
+ADDENDUM_A28_END
+```
+
+# B4 W3 · G4 reader binding · addendum 27 filing note (parent)
+
+Addendum 27 (round A-28) was filed at chain 97 after cross-family review r1 ACCEPTED (MUST 0, SHOULD 2, anchors_checked=60) by `deepseek/deepseek-v4-pro` (omp read,grep,glob, thinking high), 2026-12-23T22:20:26Z–22:27:35Z (`E/b4-w3-g4-bind-addendum-27-review-r1.log`, SHA-256 `ac26f0741a6bae0f26215a5015928084c4069ec550a5310563f8fefe9ad1bbfd`), on the reviewed text `E/b4-w3-g4-bind-addendum-27-r2.md` (171 lines, SHA-256 `443835f82a32fa275a53f7a1ebea2bbb1eae002e3325d8192d6803f73bdcc8b4`). That text is the author’s form-only re-wrap r2 of its own final message `E/b4-w3-g4-bind-addendum-27-raw.md` (145 lines, SHA-256 `4030e63ec79726aa807c71802ee2cc07d890d6c90a118ba027e095939bc21e8d`; copied by program from the last `codex` block of `E/b4-w3-g4-bind-addendum-27-attempt1.log`, the stream copy `:1605–1749` identical to the echo copy `:1752–1896`; `E/extract-raw-a28.py`). The raw had twenty lines over the 400-character form limit — raw lines 11 (404), 15 (414), 21 (421), 25 (439), 26 (404), 35 (420), 39 (439), 41 (409), 45 (436), 47 (428), 51 (419), 53 (458), 55 (407), 59 (462), 61 (415), 63 (433), 65 (433), 121 (429), 125 (403), 127 (404) (seventeen prose items and the seven-column §2 option table) — so the author re-wrapped those lines and split the table read-only (`E/b4-w3-g4-bind-addendum-27-r2-task.md`, SHA-256 `2392b4fe8a73148749004a0a6f7d93899841fd16d3f9d00d1958ec0e535695a0`; `E/b4-w3-g4-bind-addendum-27-r2.log`, 2026-12-23T22:06:58Z–22:08:36Z, 20,898 tokens, lines_opened=154, quotes_checked=66, files_written=0) and the parent spliced its seventeen prose continuation blocks and nine table lines by program (`E/splice-a28-r2.py`, `E/b4-w3-g4-bind-addendum-27-r2.diff`, SHA-256 `a7cf302ff167edf33f0970cde52dea9331aa90010d1486972e54563dd63550ea`), verifying whitespace-token identity of the prose outside the table and the verbatim cell mapping (Table A takes the original columns 1, 2, 3 and 7, Table B the columns 1, 4, 5 and 6; all 49 original header and body cells once, each option cell twice; re-verified at this filing); the longest r2 line is 400 and the filed text (r2 lines 1–164) is within the 180-line limit. The raw was authored read-only by `codex gpt-6.2-astra`, attempt 1, 65,487 tokens, quotes_checked=136, files_written=0, 2026-12-23T21:57:36Z–22:01:29Z, on the task `E/b4-w3-g4-bind-addendum-27-task.md` (SHA-256 `4b8486dbaacfde2c4c679f685a429210f80c0bd92d49612cf2e262604abd7930`). The copy filed below is byte-identical to the r2 file, status block included (the §5 insertions carry none of it). The cause was Round C attempt 38 (`E/b4-w3-g4-impl-c-attempt38-blocked.log:8048–8065`): the designated client’s `execveat` exit may be undelivered on the no-close route, A22 §4 retained the first post-event wait but gave an unmatched entry no release (`record.md:4739–4743` at HEAD), and the Python client’s first interpreter syscalls (fcntl/read on fd 6, `custody.py:917–940`) can never reach the registered P:71 send. Review r1 dispositions: BR-1 the gap is real, the J2 reading is right and the seven-stop list is complete; BR-2 the discriminator is exact, reader-native fsync is the filed A24/A25 projection requirement rather than a contradiction of §6, and the bound of one is implementable through a new `subject_resume` purpose and the existing `reader_coverage_required` refusal and `inspection_only` latch; BR-3 the service pre-spend hold before `consume(req)` is consistent with the one atomic spend, and the new cross-process dependency is named in §6 but not in §I (SHOULD-1); BR-4 the release selector is sound and the close-route undelivered case fails closed by design; BR-5 the coverage amendment is coherent and advances no §E or prefix position; BR-6 the A26 and A9 survivor statements are accurate; BR-7 the Round B-2 extension and vectors are complete; BR-8 all four anchors exact and the change control names A22 §4, the release selector and §D prefix completion; BR-9 the projections are all `reader.c`; BR-10 no simpler option is sound. SHOULD-1 — §I’s loss table does not name the new pre-spend receive gate; the reviewer suggested an L13 row for reader death between the service receive-fsync and the reader qualification (retain the pending occurrence, nonce unspent, `inspection_only`, surviving controller attributes `reader-death`) and judged §4 and §8 to specify the behavior, so this is not a MUST; recorded, not substituted, for the author’s next revision of §I. SHOULD-2 — the §D paragraph is anchored after `:161` (A25) rather than after `:167` (A22’s `execveat`-exit paragraph) that it qualifies; the paragraph is self-contained and defers to “addendum 27 §4”, so it is filed at the author’s anchor and the ordering note is recorded for the author. Decisions 1 and 2 are meaning amendments filed under the owner’s standing directive, reversible by veto; §10’s owner sentence is the change-control instrument. The parent applied the reviewed text: the record section was inserted after the addendum 26 section (after its Change control block `:920–921` at HEAD `406f7297`, before the blank `:922`), verbatim with the “> ” insertion markers removed and its “review pending” line included, this note being the disposition it announces; `protocol.md` gains the §D paragraph after `:161` and its blank `:162` and the §E paragraph after `:222` and its blank `:223` (452 → 456 lines; the milestone table `:136–141`, the §E rows, the §I rejection table from `:169` and every L row are unrevised); `g4-bind-design.md` gains the paragraph after `:174` and its blank `:175` (382 → 384 lines). The Round D sentence (§7) and the Round B-2 sentences (§8) bind those tasks when they are written. The Round C task edit (§6 consequence, §8 vectors, the task rules and the re-pinned line numbers) is applied with the task re-pin. Line numbers at HEAD `406f7297` are cited as such; after this filing every record line from `:922` shifts by 12 (the section) and the copy filed below is new; every protocol line from `:163` through `:223` shifts by 2 and every protocol line from `:224` by 4; every design line from `:176` by 2.
