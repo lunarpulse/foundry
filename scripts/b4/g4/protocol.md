@@ -152,6 +152,8 @@ In the waiting phase for each preparation verb, admit only the designated client
 
 Before the first LV01 client launch cut, admit the registered service launch as a checkpointed self-loop under addendum 19 §4. Require the actual joined birth, clean exec and successful recorded continuations on the reader’s native stream. Keep the request nonce unspent and workload progress empty. Require the completed service pin at client-prefix entry and request.
 
+In the checkpointed service loop, resolve the first post-exec wait under addendum 23 §4. Require the delivered exit’s successful native continuation or continuous evidence of direct passage to the pending LV01 creating entry before releasing that entry under addendum 20. Keep the pin through client admission and request. Launch leaves workload empty and both nonces unspent.
+
 After completed service enrollment, admit the designated LV01 client’s three registered creator-side continuations as a checkpointed self-loop under addendum 20 §4. Require the matching durable join and all three successful service-TID continuations before the first client `held`. Keep the child’s stop pending, workload progress empty and the request nonce unspent.
 
 After the qualified LV01 seal/consume pair, admit the designated LV02 client’s three registered creator continuations as an `LV01 verified` self-loop under addendum 21 §4. Require the durable matching join and all three successful service-TID continuations before the first client `held`. Keep `active=None`, workload progress empty, the LV01 nonce spent and the LV02 nonce unspent.
@@ -212,6 +214,8 @@ At the designated LV01 client’s birth, the service TID’s `clone_entry`, `bir
 At the designated LV02 client’s birth, the enrolled reader’s native `clone_entry`, `birth_event` and `clone_return` authorize one service-TID continuation each under addendum 21 §4. Record their linked native resumes. They occupy no §E position and produce no stop ACK or consume return. The joined client’s pending initial stop takes its own addendum 18 §4 `held/consume/resume`.
 
 For the designated client’s observed paired `execveat` return, use `tree.exec,exit,322,null`, null `fd_slot` and null `metadata` with the full post-exec subject and a unique registered step nonce. The stop ACK binds this held line and the holder consumes it once. An undelivered exit occupies no §E position.
+
+The service’s conditional `tree.exec,exit,322,null` cut has null `fd_slot` and null `metadata`. Its durable entry-linked native `exec_return` authorizes one native resume targeting that exit. Both occupy the enrolled reader’s native stream only. The holder supplies no sample, stop ACK or consume return. An undelivered exit occupies no position.
 
 **Stop ACK**, one compact authenticated reader→holder datagram **without LF**, uses P:77's exact order:
 `schema_version,campaign,pm,pd,index,boot,observer_pid,observer_start,subject_pid,subject_start,tid,edge,phase,syscall,fd_identity,stimulus_nonce,seq,previous,proof,stop_ns,deadline_ns`.

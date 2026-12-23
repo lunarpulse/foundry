@@ -871,6 +871,18 @@ Both recovery replacements amend meaning. The first defines when the seal itself
 
 **Change control.** This amends the registered client cut set and completion of each waiting-phase prefix. The three pre-exec setup cuts, creator gates, wire forms and sole nonce spend at each authenticated request retain their filed meanings. Owner veto stops Round C and reopens this decision.
 
+## Addendum 23 · Release of the persistent custody service’s observed exec syscall return (round A-24)
+
+**Cause.** Attempt 34 stopped before editing. J2 can receive the service’s paired syscall exit after the verified exec event has used its one continuation and before the service reaches the LV01 creating entry.
+
+**Authoring.** Read-only design against chain 88, `95f785a1c1a2dd4269e1b99c8d9339f1bdd50b4d`.
+
+**Review.** Cross-family review pending at authoring. The parent records its disposition at filing.
+
+**Decision.** Register the conditional eighth A19 §4 row for the service. Its checked, fsynced native `exec_return` authorizes one linked continuation. A continuously observed direct successor resolves the undelivered branch.
+
+**Change control.** This amends A19’s registered cut set, its completion at exec-event resume and A20’s completed-service gate. The event retains one release, A20 retains its three creator cuts, and A22 governs the client’s own exit. Owner veto stops Round C and reopens this decision.
+
 ## What acceptance does not change
 
 - The live `reader_required` refusal stays. `custody.py:884` refuses until L1–L9 of design §9 are
@@ -4783,3 +4795,167 @@ ADDENDUM_A23_END
 # B4 W3 · G4 reader binding · addendum 22 filing note (parent)
 
 Addendum 22 (round A-23) was filed at chain 87 after cross-family review r1 ACCEPTED (MUST 0, SHOULD 1, anchors_checked=62) by `deepseek/deepseek-v4-pro` (omp read,grep,glob, thinking high), 2026-12-23T17:02:08Z–17:11:29Z (`E/b4-w3-g4-bind-addendum-22-review-r1.log`, SHA-256 `896d2e81df76934ad57941408ace26f57a3f9a75daee60cfb21f85b7f2b129b5`), on the author’s final message `E/b4-w3-g4-bind-addendum-22-raw.md` (165 lines, SHA-256 `2dae3561e202a1117f66a212f77305b7967d4466de3056262290cb164e675893`), copied by program from the echo copy of `E/b4-w3-g4-bind-addendum-22-attempt1.log:1803–1968`, which is identical to the stream copy at `:1635–1800` apart from the stream’s one blank line between the owner sentence and the status fence and the echo copy’s one trailing blank line (authored read-only by `codex gpt-6.2-astra`, attempt 1, 70,545 tokens, quotes_checked=162, files_written=0, 2026-12-23T16:48:09Z–16:51:32Z). The copy filed below is byte-identical to that file, status block included. There is no re-wrapped file form: twelve lines exceed the 400-character limit — raw lines 23 (440), 47 (411), 49 (422), 54 (403), 64 (403), 66 (411), 70 (401), 80 (401), 124 (423), 126 (401), 136 (408) and 140 (421) — all prose, none a table row; the text is filed as reviewed and the Round C task verifier pins those twelve lines as exceptions. The cause was Round C attempt 33 (`E/b4-w3-g4-impl-c-attempt33-blocked.log:6750–6769`): J2’s `clean_exec` waits once more after releasing the verified exec event and, on a syscall exit, records `exec_return` and issues a second continuation (`reader.c:2124–2131`) that no filed rule authorized. Review dispositions. SHOULD-1 (the record insertion’s Change control line) recorded: §4 explicitly qualifies “the three `tree.exec` syscall tuples designate setup” (`g4-bind-design-record.md:4005` at HEAD `86ab78fc`, `:4017` after this filing) but the Change control line names only the registered client cut set and prefix completion; the reviewer’s replacement line is carried at the Round C task re-pin as the binding sentence for that qualification — the reviewed text is filed unchanged. BR-1 recorded that the gap is real (the addendum-7 r3 “Resume once” enumeration `:395,2046`, the six-row addendum 18 table `:3996–4003` at HEAD, `:4005`, the preservation-only sentence `:4015`, the addendum 19–21 service-TID exceptions `protocol.md:206–210`, `g4-bind-design.md:164,174`), that J2 is described exactly (the event resume at `:2124`, the new wait and `reader_syscall` at `:2125`, the conditional `exec_return` linked to `exec_entry` through `&m->exec_ref` at `:2127–2131`) and that kernel delivery of the exec syscall exit stays unmeasured. BR-2 recorded that decisions 1 and 2 are meaning amendments, that decision 2 is consistent with the one-use rule, the prefix rule and the request transition (`prep_types.py:813–831`), and that decision 3 is a clarification. BR-3 recorded that `tree.exec,exit,322,null` is a valid stop with null `fd_slot`/`metadata` matching `:4005` and the post-exec subject resolution (`:3994` at HEAD), that the exit sample carries no syscall number (`reader.c:196–215`, `PTRACE_SYSCALL_INFO_EXIT` is `{rval,is_error}`) and that pairing the exit to the outstanding checked entry is exactly J2’s method and sufficient. BR-4 recorded that the direct branch is decidable by positive evidence (the next wait’s kind and source position, the loss-free cursor, the matched close-entry original) with the refusal rule as the fail-closed fallback; no unimplementable sentence. BR-5 recorded that `observe_held` (`holder.c:839–850`, `sample_task` `:594`, `proc_pair` `:657`) and the holder’s `independent_held` path (`:2987–3004`) already supply the sample and the native-record check, so projecting them for the exit is not a new capability, and that the consume → authenticated return → independent reopen → one continuation order matches `g4-bind-design.md:164` and `protocol.md:212` at HEAD (`:216` after this filing). BR-6 recorded that every projected step is an existing function, that `bootstrap_step` refuses a post-exec child so the exit uses `subject_resume`, that “the existing journal fsync” is the fsync already required by `g4-bind-design.md:164` (the reader has none) and that the same-ptrace-attempt `resume` row is representable. BR-7 recorded the four anchors exact and no wire, tag, reason, channel or `_Static_assert` change. BR-8 recorded that the reducer scope is consistent with `prep_types.py:673–682` and the addendum 18 Round B-2 notes, that the vectors are complete for both orders and both routes, and that no existing vector changes. BR-9 recorded the residual as accurate, the form within limits and the owner sentence accurate. BR-10 recorded that no smaller option satisfies the clause: a conditional `PTRACE_CONT` needs a new filed sentence and loses post-exec coverage, reading the exit as the `execveat` entry’s “successful return” is forbidden by the addendum-7 r3 enumeration, dropping the close cut violates `:4003` and `g4-bind-design.md:174` when a close is scheduled, and refusing the exit blocks the close route on a delivering kernel. Decisions 1–2 are meaning amendments filed under the owner’s standing directive, reversible by veto; §10’s owner sentence is the change-control instrument. The parent applied the reviewed text: the record section was inserted after the addendum 21 section (after its Change control line `:860` at HEAD `86ab78fc`, before the blank `:861`), verbatim with the “> ” insertion markers removed and its “review pending” line included, this note being the disposition it announces; `protocol.md` gains the §D paragraph after `:157` and its blank `:158` and the §E paragraph after `:210` and its blank `:211` (432 → 436 lines; the milestone table at `:136–140`, the held schema at `:170` and the stop-ACK form at `:216` are unrevised); `g4-bind-design.md` gains the paragraph after `:180` and its blank `:181` (372 → 374 lines). The Round D sentence (§4 and §5) and the Round B-2 sentence (§5) bind those tasks when they are written. The Round C task edit (§6 consequence, the PROJECTIONS/DELTA statement, the task rules above, the SHOULD-1 qualification binding and the re-pinned line numbers) is applied with the task re-pin. Line numbers at HEAD `86ab78fc` are cited as such; after this filing every record line from `:862` through `:4601` shifts by 12 (the section) and the lines after `:4601` by 184 (12 for the section, 172 for the block below), every design line from `:182` by 2, every protocol line from `:159` through `:212` by 2 and every protocol line from `:213` by 4; the copy filed below shifts accordingly.
+
+# B4 W3 · G4 reader binding · Addendum 23 (round A-24) · Release of the persistent custody service’s delivered `execveat` return · as filed (E/b4-w3-g4-bind-addendum-23-raw.md)
+
+# B4 W3 · G4 reader binding · Addendum 23 (round A-24) · Release of the persistent custody service’s delivered `execveat` return
+
+## 1. Gap confirmed
+
+**The reader’s fsynced native `exec_return` should authorize one continuation of the service TID from that exit. This requires a meaning amendment.** At chain 88 the verified event already has its one release, and the registered service launch ends there. Attempt 34 identified the missing authority before editing. `record.md:4190–4192`, `b4-w3-g4-impl-c-attempt34-blocked.log:5462–5479`.
+
+| Kernel order on the service TID | Filed release authority at chain 88 |
+|---|---|
+| 1. Newborn initial wait | “Only then release the child’s initial stop once.” First reconcile the holder’s creator event and return with the child wait and live handle. Fsync the join and register it against B. The holder’s three creating stops have separate originals. `record.md:4184–4187` |
+| 2. `fcntl(4,F_SETFD,FD_CLOEXEC)` entry | Native `stop` records the exact entry and operands. “Each original authorizes one continuation of its own pending stop.” `record.md:4188`, `reader.c:2064–2074` |
+| 3. Paired `F_SETFD` exit | The same sentence governs a second native `stop` linked to the entry, after checking `is_error=0` and `rval=0`. `record.md:4188`, `reader.c:2075–2082` |
+| 4. `execveat` entry | Fsync the checked `exec_entry`. “Continue once to the kernel exec event.” `record.md:4189`, `reader.c:2102–2108` |
+| 5. `PTRACE_EVENT_EXEC` | “Finalize the full §B birth durably before the one exec continuation.” Verify image, complete inventory and absent slot 6 on the joined handle. J2 targets `&event` for this resume. `record.md:4190`, `reader.c:2117`, `reader.c:2124` |
+| 6. Paired `execveat` syscall exit, if delivered | No filed release. J2 reads the next stop, checks the exit result, records `exec_return` against `m->exec_ref`, resumes against the new reference and waits again. `reader.c:2125–2133` |
+| 7. LV01 client’s creating entry | After completed service enrollment, A20 directs the reader to “release only this entry once toward the registered kernel event.” Authority is the checked, durable service-TID `clone_entry`. `protocol.md:155`, `record.md:4341–4345` |
+
+A19 §4 has seven rows, with two distinct stops in the `F_SETFD` row. Its continuation, holder exception, scope, refusals and Round D sentence govern registered cuts. “Preserve a separately observed exec syscall return” requires evidence. “One linked actual resume per pending stop” specifies linkage. Neither registers the exit. `record.md:4182–4190,4192–4202,4244,4250`, `design.md:176`.
+
+A20 starts at the creating entry. A21 projects syscall tracing on the exec’d service for a later creator pair. A22 registers the exit for designated clients, whose stops require holder consumption. The service’s creator is the holder, which supplies no launch-stop sample. `record.md:3982,4194,4351,4570,4663–4664,4676,4774`, `design.md:53`, `protocol.md:208,214`.
+
+J2 contains one `exec_return` record site. The exact name is absent from the pinned protocol, design, reducer and test files. J2 can represent either kernel order. The filed service rules can preserve the observed return but cannot release it or distinguish both orders in the completion gate. `reader.c:2127–2133`, `record.md:4192,4244`.
+
+Reachability is conditional. With `PTRACE_SYSCALL`, a delivered paired exit stops this TID before it can execute the new image’s creating call. A21’s projection supports the tracing primitive. It supplies no measurement of delivery at service exec. `reader.c:781`, `record.md:4570`.
+
+## 2. Options evaluated
+
+W denotes `checkpointed` with `active=None` and empty workload progress. N1 and N2 are the LV01 and LV02 request nonces. “Gate” means completed service enrollment before the A20 creator releases and the first client `held`.
+
+| Option | §D arrow | §E row or bootstrap record | Reducer transition | Gate | Both nonces unspent? |
+|---|---|---|---|---|---|
+| i. Register native exit | W → W, A19 | Native `exec_return` and linked `resume` | Resolve delivered or direct branch | Yes, §4 | Yes |
+| ii. Holder consumes service exit | W → W, extended to service consumption | Native exit plus new service use of §E `held/consume/resume` | Admit inactive service subject and validate A8 chain | Only after amended chain or covered direct passage | Yes, even if referenced |
+| iii. Use `PTRACE_CONT` at event | W → W at event | Native event resume only | No covered transition to creating entry | Unproved | Yes |
+| iv. Use event authority twice | W → W at event | Spent native `exec_event` | Would reuse cleared pending event | Invalid on delivery | Yes |
+| v. Refuse delivered exit | W → W at event, halt at exit | Retain native observation | Block on delivery | Blocked on delivery | Yes |
+
+| Option | Kernel-conditional case | Clause satisfied or breached | New surface | Verdict |
+|---|---|---|---|---|
+| i | Check the delivered exit or prove the direct successor | One native original per registered stop, as at `design.md:176` | Eighth A19 row and conditional completion | Adopt, meaning amendment |
+| ii | Both orders expressible with independent direct evidence | Changes A19’s no-holder rule and the holder’s role at launch. A22’s client subject cannot authenticate a service stop. `record.md:4194,4682–4688` | Service §E registration, ACK, holder sample, consume, reopen and barrier | Reject meaning amendment |
+| iii | Suppresses the observation | No filed stop restores syscall tracing before the required creating entry. A later creation event is too late. `reader.c:781`, `record.md:4343` | New intervening stop or weaker creator gate | Reject |
+| iv | Delivered exit is a distinct pending stop. Direct branch needs no second release. | No filed sentence permits reuse. A19 forbids a second resume. `record.md:4192,4198` | Would change native reference and release cardinality | Reject meaning amendment |
+| v | Halts safely on delivery. Direct passage still needs positive evidence. | Preserves one-use authority but blocks the required LV01 route on delivery. `protocol.md:153–155` | None for refusal | Valid refusal at HEAD, insufficient for admission |
+
+## 3. Decisions
+
+1. **Meaning amendment to A19 decision 1 and §4.** Extend the existing service-enrollment self-loop by the conditional eighth row in §4 below. Qualify A19’s §6 Exec bullet to require the observed return’s own durable original before its one release. “The one exec continuation” still means exactly one from the verified event. `record.md:4169,4189–4192,4244`, `design.md:176`.
+2. **Meaning amendment to completion and A20 admission.** Supersede A19 §4’s unconditional completion at event resume. Require the resolved branch before admitting the creating entry for release. A20’s three creator continuations and durable join still precede the first client `held`. Require the completed pin again at request. `record.md:4170,4192,4343–4345`, `protocol.md:153–155`.
+3. **Clarification of ownership.** Keep native service evidence outside §E. The holder consumes genesis and each designated client’s own held original under its filed rule. A22 decisions 1–2, the milestone pairs and both authenticated request spends retain their meanings. `record.md:4194,4663–4664`, `protocol.md:138–140,151,208,214`.
+4. **Binding placement.** File the §4 sentence with Round D per-stop registration and release, and the §5 B-2 sentence with reducer and canonical-vector coverage. File the §5 insertions at their chain-88 anchors. `record.md:4172,4666`.
+
+## 4. Service exec-return release
+
+Require the qualified checkpoint pair, exact B, continuing enrolled native reader source, live reader, holder and joined service handle, and the registered launch. Require the checked `exec_entry`, its successful continuation, the verified slot-6-free `exec_event` on that join, durable full service birth and successful event-targeted resume. `record.md:4176–4180,4189–4194`.
+
+| Eighth A19 §4 row, after Actual exec | Registered edge, phase, syscall, fd identity | `fd_slot` | `metadata` | Native authority |
+|---|---|---|---|---|
+| First post-event service wait, if paired syscall exit | `tree.exec,exit,322,null` | null | null | Fsynced service `exec_return` linked to its `exec_entry` across its verified `exec_event` |
+
+At the first post-event service wait, verify TID, pinned post-exec task, live handle, tracer, wait status and syscall operation. For `PTRACE_SYSCALL_INFO_EXIT`, read `is_error` and `rval` and require both zero. Resolve 322 from the outstanding entry. The exit supplies the result. The event proves exec. The null descriptor operands require no slot sample. `record.md:4680`, `design.md:168`.
+
+Finish and close applicable reads. Append and fsync the checked native `exec_return` with the entry reference, actual stop evidence, time and source position. Verify the event and its resume in the same continuous chain. Wait for local durability and applicable registered launch barriers. Immediately recheck the pending stop, handle, tracer, liveness, cursor, loss veto and frozen deadline.
+
+That exit original supplies stop-specific authority for one `subject_resume` on the service TID with `PTRACE_SYSCALL`. Record the native `resume` targeting the exit original, with TID, request, timing, actual result and errno. Only recorded success advances the service. The holder supplies no sample, `held`, consume, ACK, return or A8 barrier. The cut occupies no §E position.
+
+On direct passage, retain the successful event resume and the first actual service wait matched to the independently registered LV01 creating entry, including its native source position and durable `clone_entry`. Record the direct branch in enrollment replay from these originals and uninterrupted, loss-free coverage in the registered mode. Keep that same entry pending for its A20 release.
+
+On that branch the event resume is the last launch continuation. Record no exit original, return value, resume or cursor increment for an omitted stop. A missing record, timeout, absence flag or later client observation cannot prove omission. On either branch a supplied service descriptor cannot establish completion. `record.md:4176,4258–4260,4690–4694`.
+
+Complete the service pin on the qualified native launch through successful exit-targeted resume if delivered, or through positively evidenced direct passage. On the direct branch, observing and recording the pending creating entry establishes the successor before A20 authorizes its release. A20 then checks its own `clone_entry`, event, return and durable join. Neither branch spends N1 or N2.
+
+Refuse an error or nonzero result, missing entry pair, wrong handle, wrong-TID exit at this cut before the client prefix, early, intervening, duplicate or late exec exit, or a second release under one registration. Refuse an unregistered successor, gap, stale cursor, failed sample or close, expiry, loss or missing durable link. A20’s separately paired `clone_return` retains its own authority.
+
+Preserve the observed prefix on failed or uncertain resume. Block admission and never retry the stop. Latch inspection on loss or uncertain release. The exit grants no authority over another TID or workload step. `record.md:4196–4198`, `prep_types.py:750–774`.
+
+**Binding Round D sentence**
+
+> Register the service’s conditional syscall-322 exit after verified slot-6-free exec, require its fsynced entry-linked native `exec_return` for one exit-targeted continuation if delivered, and otherwise prove direct passage to the still-pending LV01 creating entry from continuous native evidence before authorizing that entry’s release.
+
+## 5. Insertions
+
+`record.md:872–874`, after blank line 873 and before “What acceptance does not change”.
+
+> ## Addendum 23 · Release of the persistent custody service’s observed exec syscall return (round A-24)
+>
+> **Cause.** Attempt 34 stopped before editing. J2 can receive the service’s paired syscall exit after the verified exec event has used its one continuation and before the service reaches the LV01 creating entry.
+>
+> **Authoring.** Read-only design against chain 88, `95f785a1c1a2dd4269e1b99c8d9339f1bdd50b4d`.
+>
+> **Review.** Cross-family review pending at authoring. The parent records its disposition at filing.
+>
+> **Decision.** Register the conditional eighth A19 §4 row for the service. Its checked, fsynced native `exec_return` authorizes one linked continuation. A continuously observed direct successor resolves the undelivered branch.
+>
+> **Change control.** This amends A19’s registered cut set, its completion at exec-event resume and A20’s completed-service gate. The event retains one release, A20 retains its three creator cuts, and A22 governs the client’s own exit. Owner veto stops Round C and reopens this decision.
+
+`protocol.md:157–159`, §D after blank line 158.
+
+> In the checkpointed service loop, resolve the first post-exec wait under addendum 23 §4. Require the delivered exit’s successful native continuation or continuous evidence of direct passage to the pending LV01 creating entry before releasing that entry under addendum 20. Keep the pin through client admission and request. Launch leaves workload empty and both nonces unspent.
+
+`protocol.md:214–216`, §E after blank line 215.
+
+> The service’s conditional `tree.exec,exit,322,null` cut has null `fd_slot` and null `metadata`. Its durable entry-linked native `exec_return` authorizes one native resume targeting that exit. Both occupy the enrolled reader’s native stream only. The holder supplies no sample, stop ACK or consume return. An undelivered exit occupies no position.
+
+`design.md:182–183`, after blank line 183.
+
+> Extend the native service-launch exception at :176 to the conditional exit in addendum 23 §4. Verify the service’s zero syscall result against its checked entry across verified slot-6-free exec. Release once on the exit’s own fsynced native original. Complete enrollment on its successful recorded resume or on continuous evidence of direct passage to the registered LV01 creating entry.
+
+Round D per-stop registration and release, as placed in §3 decision 4.
+
+> Register the service’s conditional syscall-322 exit after verified slot-6-free exec, require its fsynced entry-linked native `exec_return` for one exit-targeted continuation if delivered, and otherwise prove direct passage to the still-pending LV01 creating entry from continuous native evidence before authorizing that entry’s release.
+
+Round B-2 reducer and canonical-vector coverage, as placed in §3 decision 4.
+
+> Replay both service post-exec orders through the LV01 creating entry, creator join and releases, client prefix and authenticated request, and prove refusal on a bad, missing, wrong-TID or late exit pair, unsupported omission, incomplete service pin or second release under one registration.
+
+## 6. Round C consequence
+
+Project `wait_stop`, `reader_syscall`, the pinned task sample and `simple_stop(m,first,"exec_return",NULL,&m->exec_ref,&entry)` on the enrolled native reader stream. Here `entry` receives the new exit original’s reference. Bind that reference to the actual service TID. Use the journal fsync required by A19. `reader.c:1635,2125–2131`, `record.md:4180,4243–4244,4572`.
+
+After durability, registered barriers and the §4 rechecks, project `subject_resume(...,first,&entry,"trace_step",...)` and record the result of that single ptrace attempt. Then wait for the creating entry. On direct passage hand the existing pending wait to A20. The pre-exec `bootstrap_step` guard rejects an exec’d child. `reader.c:717–733,781,1586–1592,2124–2133`, `record.md:4570`.
+
+A19 §6 preservation gains release authority solely at the registered service exit. The holder’s independent sample and consume path remains for consume-gated cuts. No new key, syscall, refusal reason, channel, §E tag or `_Static_assert` enters the projected `reader.c`, `holder.c`, `PROJECTIONS.md` or `DELTA.md`. `holder.c:839–850,2987–3004`, `record.md:4245–4246,4572`.
+
+**Statement for both `PROJECTIONS.md` and `DELTA.md`**
+
+> Show the service’s checked syscall-322 entry, verified slot-6-free exec and event resume, then the fsynced paired native exit and its one linked actual resume or the covered direct creating entry. Show checked closes, native cursor continuity, the completed service pin and A20’s separate creator releases before the first client `held`, with each nonce spent only at its own authenticated request.
+
+## 7. Round D scope
+
+The §4 sentence binds Round D. Independently pin the launch profile, joined handle and full service identity, source and cursor, tracing mode, entry/event pairing, conditional successor, site, operands, barriers and deadlines. Register the actual stops as observed. Keep the first creating entry pending until the completed-service gate and its own release checks pass. `record.md:4180,4254,4343`.
+
+## 8. Round B-2 scope
+
+Extend A19’s native replay in `transition` while checkpointed and inactive. Event-resume success leaves branch resolution pending. Validate native originals and their source positions. Complete the pin by either §4 route. Require that pin at A20’s first release, first client `held` and request. Require exact equality with the independently verified service at request. `record.md:4258–4259`.
+
+Native progress stays separate from §E sequence, pending consume, row subject, workload and `used`. A23 changes neither `_ingest`, `check_ack`, `check_context`, client `_at_stop`, milestone `ARROWS`, `_pair` nor checkpoint validation. A18–A22’s filed reducer work still applies. `prep_types.py:426–430,463–478,521–526,559–592,639–682,700–733,779–797,813–831`, `record.md:4260,4756–4758`.
+
+**Positive vectors.** From the qualified checkpoint replay the service join and setup through event → paired exit → creating entry and event → creating entry. For both, verify the complete A20 creator/join sequence, A18/A22 client prefix and one accepted LV01 request. Check exact resume targets, continuous cursors, unchanged §E position during native steps and no synthetic exit on direct passage.
+
+Assert `active=None`, empty workload and both nonces unspent until the first authenticated request. That request spends N1 alone. Preserve N2 for its own request. Existing request, ordinary interval, arm and descriptor vectors do not exercise these orders. `test_g4_protocol.py:115–133,154–160,252–263,598–618`.
+
+**Refusal vectors.** Test error and nonzero results separately, unpaired, wrong-TID or early exit, late service exec exit after completion, two releases under either original, and failed or uncertain resume. Attempt omission with an exit present, a cursor gap or silence. Reject early creator release, first client `held` or request on an incomplete pin. Assert no new spend.
+
+## 9. Residual
+
+No G4 image has been executed. Delivery of the post-event syscall exit on the service TID is unmeasured. Attempt 34 issued no build. Source projection, function dispositions and builds remain unverified. Round B-2 tests branch resolution, gate order, one-use linkage and nonce effects from independent originals. Replay cannot establish live kernel delivery or fsync durability.
+
+## 10. Owner sentence
+
+Approve or veto freezing one reader-native release on the service’s own fsynced, entry-linked `exec_return`, with covered direct passage when undelivered, while preserving the event’s single release, the holder checkpoint, A20’s creator cuts, A22’s client consumes, §E wire forms and each nonce’s sole spend at its authenticated request.
+```text
+ADDENDUM_A24_START
+HEAD=95f785a1c1a2dd4269e1b99c8d9339f1bdd50b4d
+quotes_checked=84
+files_written=0
+ADDENDUM_A24_END
+```
+
+# B4 W3 · G4 reader binding · addendum 23 filing note (parent)
+
+Addendum 23 (round A-24) was filed at chain 89 after cross-family review r1 ACCEPTED (MUST 0, SHOULD 1, anchors_checked=81) by `deepseek/deepseek-v4-pro` (omp read,grep,glob, thinking high), 2026-12-23T17:48:25Z–17:54:19Z (`E/b4-w3-g4-bind-addendum-23-review-r1.log`, SHA-256 `5dbcef71639e1338bbd875c7fc091ac4cd15b137a1b086a1f48f9e27b06bf5a3`), on the author’s final message `E/b4-w3-g4-bind-addendum-23-raw.md` (157 lines, SHA-256 `a721177e59a36324111418e8024eb812d33a152d6df84e78d5682a1a643915d1`), copied by program from the echo copy of `E/b4-w3-g4-bind-addendum-23-attempt1.log:1402–1559`, which is identical to the stream copy at `:1242–1399` (both carry one blank line between the owner sentence and the status fence; the program dropped it and the echo copy’s trailing blank lines) (authored read-only by `codex gpt-6.2-astra`, attempt 1, 60,847 tokens, quotes_checked=84, files_written=0, 2026-12-23T17:39:08Z–17:43:31Z). The copy filed below is byte-identical to that file, status block included. There is no re-wrapped file form: no line exceeds the 400-character limit (the longest is exactly 400). The cause was Round C attempt 34 (`E/b4-w3-g4-impl-c-attempt34-blocked.log:5462–5479`): after the reader releases the persistent custody service’s verified `PTRACE_EVENT_EXEC` (addendum 19 §4’s “Actual exec” row and its one exec continuation), J2’s `clean_exec` waits once more and, on a syscall exit, records `exec_return` and issues a second continuation (`reader.c:2124–2131`) that no filed rule authorized for the service TID. Review dispositions. SHOULD-1 (the §D insertion order is non-monotonic) adopted at filing: §5 anchors the §D note after `protocol.md:157` and its blank `:158` at HEAD `95f785a1`, which would place the service exit note between addendum 21’s and addendum 22’s §D notes although it extends the addendum 19 service-launch note; the parent applied the reviewer’s primary correction and filed it after `protocol.md:153` and its blank `:154`, directly under the service-launch note it extends — the reviewed text is filed unchanged. BR-1 recorded that the gap is real (the seven-row addendum 19 §4 table `g4-bind-design-record.md:4182–4190` at HEAD `95f785a1`, the preservation-only sentence `:4244`, the linkage-form statement `:4250`, the design exception `g4-bind-design.md:176`), that J2 is described exactly (the event release at `reader.c:2124`, the new wait and `reader_syscall` at `:2125`, the conditional `exec_return` linked to `exec_entry` through `&m->exec_ref` at `:2127–2131`) and that kernel delivery of the exec syscall exit stays unmeasured. BR-2 recorded that decisions 1 and 2 are meaning amendments naming all three changed meanings (A19’s registered cut set, its completion at exec-event resume, A20’s completed-service gate), that decision 2 is consistent with addendum 20’s admission (`:4329`, `:4343–4345`), its §8 pin rule and the request transition (`prep_types.py:813–831`), and that decision 3 is a clarification. BR-3 recorded that `tree.exec,exit,322,null` with null `fd_slot`/`metadata` matches addendum 22’s row (`:4676`) and first-wait checks (`:4680`), that null operands select no sample (`g4-bind-design.md:168`), that the exit sample carries no syscall number (`reader.c:196–215`) but pairing through `&m->exec_ref` to the outstanding checked entry is sufficient (the exec event is delivered mid-`execveat`, so the only following syscall exit is its return), and that the native `exec_return` plus `resume` targeting the exit original is consistent with `protocol.md:208` and the continuation form `:4192`. BR-4 recorded that the direct branch is decidable by positive evidence (the next stop’s kind — a syscall entry matched to the registered LV01 creating entry — plus loss-free cursor continuity plus the creating entry’s durable `clone_entry`) and that keeping that entry pending for its addendum 20 release is consistent with `:4343`. BR-5 recorded that the no-holder rule matches addendum 19’s (`:4194`) and addendum 20’s (`:4351`), that the holder’s stream access and creator role are unchanged and that addendum 22’s client consume (`protocol.md:214` at HEAD) is untouched. BR-6 recorded that every projected step is an existing J2 function, that `bootstrap_step`’s post-exec guard (`reader.c:1586–1592`) routes the continuation through `subject_resume`, that “the journal fsync required by A19” is the design-level fsync (`g4-bind-design.md:164`; the reader has none) and that “`entry` receives the new exit original’s reference” is faithful to `reader.c:2129`. BR-7 recorded all four anchors exact, the Round D sentence quoted verbatim, no wire key, tag, reason, channel or `_Static_assert` change and no contradiction with the cited lines. BR-8 recorded that the reducer scope is consistent with `prep_types.py:673–682` and addendum 19’s Round B-2 notes, that the positive and refusal vectors cover both orders and that the existing vectors (`test_g4_protocol.py:115–133`, `:154–160`, `:252–263`, `:598–618`) do not exercise these orders. BR-9 recorded the residual as accurate, the form within limits and the owner sentence accurate. BR-10 recorded that no smaller option satisfies the clause: `PTRACE_CONT` at the event loses the syscall tracing addenda 20–21 need (`:4570`) with no filed stop to restore it, the `F_SETFD` sentence (`:4188`) is scoped to syscall-72 entry and exit, extending addendum 22’s row to the service forces a holder consume of a service stop against `:4194`, and refusing a delivered exit blocks the LV01 route on a delivering kernel. Decisions 1–2 are meaning amendments filed under the owner’s standing directive, reversible by veto; §10’s owner sentence is the change-control instrument. The parent applied the reviewed text: the record section was inserted after the addendum 22 section (after its Change control line `:872` at HEAD `95f785a1`, before the blank `:873`), verbatim with the “> ” insertion markers removed and its “review pending” line included, this note being the disposition it announces; `protocol.md` gains the §D paragraph after `:153` and its blank `:154` (review SHOULD-1, see above) and the §E paragraph after `:214` and its blank `:215` (436 → 440 lines; the milestone table at `:136–140`, the §I row table from `:171` and the service-launch note at `:153` are unrevised); `g4-bind-design.md` gains the paragraph after `:182` and its blank `:183` (374 → 376 lines). The Round D sentence (§4 and §5) and the Round B-2 sentence (§5) bind those tasks when they are written. The Round C task edit (§6 consequence, the PROJECTIONS/DELTA statement, the task rules above and the re-pinned line numbers) is applied with the task re-pin. Line numbers at HEAD `95f785a1` are cited as such; after this filing every record line from `:874` through `:4785` shifts by 12 (the section), every design line from `:184` by 2, every protocol line from `:155` through `:215` by 2 and every protocol line from `:216` by 4; the copy filed below shifts accordingly.
