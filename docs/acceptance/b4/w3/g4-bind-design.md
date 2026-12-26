@@ -195,6 +195,8 @@ At the active LV01 `before` row’s paired syscall return, continue the register
 
 On each designated row client, qualify both active row returns under addendum 38 §4. Preserve the same subject through the independently consumed `after` cut. Trace the final return through its registered terminal path, release the observed exit event once and reconcile terminal inspection with the real parent’s raw reap.
 
+Bind both active cuts of each row to one waitable, joined service child distinct from the request sender. Trace that child from its consumed exec release through any delivered exec exit and each separately bounded ordinary interval under addendum 39 §4. Require the same pending `before` entry and continuous same-birth coverage through `after`.
+
 After the verified client exec event, retain any observed paired syscall return on the reader’s native stream. At that exit apply addendum 22 §4 and the independent consume-before-release order at :164. Verify the zero result and record one actual continuation against the exit’s own consumed held original. Establish a direct successor from continuous evidence when the exit is undelivered.
 
 Extend the native service-launch exception at :176 to the conditional exit in addendum 23 §4. Verify the service’s zero syscall result against its checked entry across verified slot-6-free exec. Release once on the exit’s own fsynced native original. Complete enrollment on its successful recorded resume or on continuous evidence of direct passage to the registered LV01 creating entry.
