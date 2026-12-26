@@ -162,6 +162,8 @@ At checkpoint the holder qualifies its genesis consume by the three §E proof st
 
 Addendum 25 §4 registers the pinned holder’s first monotonic `clock_gettime` entry before Round C. On direct passage, match the first actual wait on the joined handle to that registration and retain its fsynced native stop before forming B. Keep the entry pending through genesis publication. Round D verifies the live instance and its separate release.
 
+From the successful holder clock-entry release, reconcile the separately bounded native holder traversal under addendum 31 §4. Require its prefix through the checkpoint observation alongside the addendum 26 proof. Carry the same position and counts through later registered cuts and authorized teardown to the holder’s classified exit event.
+
 Before either request spend, apply addendum 27 §4. Match the registered final client release to the service’s actual authenticated pre-spend receive and the reader’s independently reopened coverage qualification. Keep the phase, workload and nonce state through this check. Admit the same pending occurrence once.
 
 After completed service enrollment, admit the designated LV01 client’s three registered creator-side continuations as a checkpointed self-loop under addendum 20 §4. Require the matching durable join and all three successful service-TID continuations before the first client `held`. Keep the child’s stop pending, workload progress empty and the request nonce unspent.
@@ -242,6 +244,8 @@ After the LV02 creator return, each qualified ordinary service stop authorizes o
 The holder’s pre-genesis `tree.exec,exit,322,null` cut has null `fd_slot` and null `metadata`. Its fsynced entry-linked native `exec_return` authorizes one native resume targeting that exit. The holder supplies no sample, ACK or consume. These originals occupy only the reader’s native stream. An undelivered exit occupies no position.
 
 The registered holder clock entry and its entry-targeted continuation occupy only the reader’s native stream. Its matched, fsynced stop authorizes one continuation after durable genesis publication and the registered release checks. The entry takes no §E position, stop ACK or holder consume.
+
+Each qualified ordinary holder entry or paired exit authorizes one reader-issued, zero-signal `PTRACE_SYSCALL` on its own fsynced native stop under addendum 31 §4. Fsync the linked attempt. Transit occupies only the native stream. Registered cuts retain their releases. The holder’s own exit-event wait takes the filed exit-only continuation.
 
 **Stop ACK**, one compact authenticated reader→holder datagram **without LF**, uses P:77's exact order:
 `schema_version,campaign,pm,pd,index,boot,observer_pid,observer_start,subject_pid,subject_start,tid,edge,phase,syscall,fd_identity,stimulus_nonce,seq,previous,proof,stop_ns,deadline_ns`.
