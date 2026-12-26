@@ -1016,6 +1016,18 @@ A8 held-stop handling, A9 controller ownership and A25 launch releases retain th
 
 **Change control.** This amends active child launch admission and pending-state retirement. Creator reservations, ordinary service caps, designated-client prefixes, workload results, exit and reap retain their filed meanings. Owner veto stops Round C and reopens this decision.
 
+## Addendum 35 · Ordinary stops and the workload return on an active F child (round A-36)
+
+**Cause.** Attempt 46 stopped before editing. The active F child lacked a release from its recorded workload return and from ordinary syscall stops between registered cuts.
+
+**Authoring.** Read-only design against chain 112, `6731b62b1e98894e96dd4b2a4ffed162b8d9d325`.
+
+**Review.** Cross-family review pending at authoring. The parent records its disposition at filing.
+
+**Decision.** Apply addendum 35 §4. Release each qualified ordinary F-child stop once on its fsynced native original. Release the stopped workload return once on its native original qualified by its durable §E result. Require continuous replay to the next registered cut or exit event.
+
+**Change control.** This adds bounded reader-native release and private replay on the active F TID. Registered consumes, service K, deadlines, §E positions, result and exit targets, exit-only release and real-parent reap retain their filed meanings. Owner veto stops Round C and reopens this decision.
+
 ## What acceptance does not change
 
 - The live `reader_required` refusal stays. `custody.py:884` refuses until L1–L9 of design §9 are
@@ -7115,3 +7127,175 @@ Approve or veto clearing each registered child launch position on its own consum
 # B4 W3 · G4 reader binding · addendum 34 filing note (parent)
 
 Addendum 34 (round A-35) was filed at chain 111 after cross-family review r1 ACCEPTED (MUST 0, SHOULD 0, anchors_checked=27) by `deepseek/deepseek-v4-pro` (omp read,grep,glob, thinking high), 2026-12-26T09:06:12Z–09:18:04Z (`E/b4-w3-g4-bind-addendum-34-review-r1.log`, SHA-256 `7b6936638e7c0cb3a04a6cb4d5d0b3ba7caf332de58be47755a94ab2d26d8e7a`), on the reviewed text `E/b4-w3-g4-bind-addendum-34-r2.md` (173 lines, SHA-256 `5204c568d92e37c4f734cb88cc9ae3fa1ca1805d4e3b3f31df84e81ec62c96f2`); no second round was needed. Derivation: the author’s final message `E/b4-w3-g4-bind-addendum-34-raw.md` (165 lines, SHA-256 `94459ff797ed6c403dc56b934d545b43aa694e8ed0c2300d5799d7d503b87234`; copied by program from the last `codex` block of `E/b4-w3-g4-bind-addendum-34-attempt2.log`, the stream copy `:1322–1494` identical to the echo copy `:1497–1669`) had eight lines over the 400-character form limit — raw lines 52 (406), 53 (417), 60 (407), 79 (406), 81 (419), 83 (410), 85 (408), 89 (403) (longest 419 at raw 81; the four tables and every blockquote line were within the limit) — and under `E/b4-w3-g4-bind-addendum-34-r2-task.md` (SHA-256 `2efdfa12532f832bdae85a2244d2a7e646269e2cf1545884054d677c489553d4`) the author re-wrapped those lines token-identically into two lines each (two numbered decisions with three-space continuations, six prose paragraphs; no merge; 165 → 173 lines) read-only (`E/b4-w3-g4-bind-addendum-34-r2.log`, 2026-12-26T08:57:05Z–08:57:51Z, 6,596 tokens, lines_opened=167, quotes_checked=17, files_written=0) and the parent spliced its eight blocks by program (`E/splice-a35-r2.py`, `E/b4-w3-g4-bind-addendum-34-r2.diff`, SHA-256 `12cb95d920a4759fe0f3f3db79b9654fc3c881f9002a7c24f0e1562d4e3a6bbf`), verifying whitespace-token identity of every block and the verbatim carry of every other line; the longest r2 line is 400. One parent slip recorded: the r2 task listed the lengths of raw lines 52, 53 and 60 transposed (417/407/406); the author’s measurement (406/417/407) is the one above and the lines were the same eight. The raw was authored read-only by `codex gpt-6.2-astra`, authoring attempt 2, 53,716 tokens, quotes_checked=113, files_written=0, 2026-12-26T08:50:31Z–08:53:45Z, on the task `E/b4-w3-g4-bind-addendum-34-task.md` (SHA-256 `d4add953d7c2c78976f5073214b28418a2710b96b81adf4cd6cba4b9ce2855db`); authoring attempt 1 (2026-12-26T08:47:05Z–08:47:56Z, 43,556 tokens, `E/b4-w3-g4-bind-addendum-34-attempt1.log`, SHA-256 `4732a2ea8715d67db30030bd557fd4c279f97569092a53838962f17dab63b7a7`) stopped correctly at input verification on two parent task errors — the v1 task (archived as `-task-v1.md`) carried chain-108 line numbers for the protocol §I range (B09/B10 sit at `:419–420` after the addendum 33 filing, not inside `:368–416`) and placed the C-45 HEAD line at 7380 instead of 7379 — and the v2 task corrected both with row-content asserts. Review r1 dispositions: BR-1 the gap is real (`_at_stop` sets `resumed` but clears `pending` only on a `result` (`prep_types.py:722–747`); a birth stop has no native scalar; A18 `record.md:4160` clears on resume only for its two inactive designated-client prefixes and A33 `:6832–6835` refuses a second `held` over an outstanding position); BR-2 decision 1 mirrors A18’s release rule, needs no second clearer and “successful” is the resume row’s own `result=0,errno=0` (`protocol.md:196`); BR-3 the five tuples are well-formed §D STOPs matching A18’s table (`record.md:4141–4147`), A7’s one-continuation-per-stop survives, an undelivered exec exit is consistent with the §E `exit` row, and the attempt accounting is bounded by A33’s per-birth budget; BR-4 “a launch-only position owes no workload `result`” restates A18 (`record.md:4160`) and the `_at_stop` ownership matches A33 Round B-2 (`:6906–6909`); BR-5 §4 uses the reducer’s vocabulary and the three refusal outcomes are §I-defined (`protocol.md:368–420`); BR-6 all four insertion anchors are exact; BR-7 J2’s `clean_exec` reuse and the replaced `bootstrap_step` release are accurate (`reader.c:2064–2108`), Round D and B-2 are faithful to A34 (`record.md:6897–6913`); BR-8 the form holds (eight token-identical blocks); BR-9 the labels are correct; BR-10 no lighter option is sound (A7-native setup leaves the birth slot occupied, delaying the first `held` contradicts A33’s mandated birth `held`, and extending A18 alone cannot cover the setup cuts). The cause is Round C attempt 45 (`E/b4-w3-g4-impl-c-attempt45-blocked.log`, final message `:7369–7375`, status `:7377–7388`, 137,097 tokens, ended 2026-12-26T08:37:14Z): “no filed rule identified for clearing the active F child’s birth held before its next required setup or exec held”. Decisions 1, 2 and 4 are meaning amendments (every registered initial `tree.birth` that takes a §E `held` clears on its own timely durable successful resume; one §E position per registered workload launch cut; the Round B-2 ownership) and decision 3 is a clarification, filed under the owner’s standing directive, reversible by veto; §10’s owner sentence is the change-control instrument. The parent applied the reviewed text: the record section was inserted after the addendum 33 section (after its blank `:1006` at HEAD `c777f2bf`, before `:1007`), verbatim with the “> ” insertion markers removed and its “review pending” line included, this note being the disposition it announces; `protocol.md` gains the §D paragraph after `:177` and its blank `:178` and the §E paragraph after `:248` and its blank `:249` (480 → 484 lines; the §E rows, the §I rejection table and every L row are unrevised); `g4-bind-design.md` gains the paragraph after `:186` and its blank `:187` (396 → 398 lines). The Round D sentences (§7) and the Round B-2 sentences (§8) bind those tasks when they are written. The Round C task edit (§6 consequence, §8 vectors, the task rules and the re-pinned line numbers) is applied with the task re-pin. Line numbers at HEAD `c777f2bf` are cited as such; after this filing every record line from `:1006` shifts by 12 (the section) and the copy filed below is new (180 lines appended); every protocol line from `:179` through `:249` shifts by 2 and every protocol line from `:250` by 4; every design line from `:188` by 2.
+
+# B4 W3 · G4 reader binding · Addendum 35 (round A-36) · Ordinary stops and the workload return on an active F child · as filed (E/b4-w3-g4-bind-addendum-35-r2.md)
+
+# B4 W3 · G4 reader binding · Addendum 35 (round A-36) · Ordinary stops and the workload return on an active F child
+
+## 1. Gap confirmed
+
+Attempt 46 identified two missing releases. A34 authorizes one call from each consumed launch stop. At the workload return, recording the scalar leaves the child stopped. Neither that record nor the previous launch or workload resume supplies a second call. `record.md:7018,7020,7023,7026`, `E/b4-w3-g4-impl-c-attempt46.log:7818–7824`.
+
+The parent’s TID reading holds, with one request correction. The designated no-close client uses zero-signal `PTRACE_CONT` at its qualified first entry. The service has its conditional exec return and three
+transit windows. The holder has its conditional exec return, clock entry and ordinary transit. Each authority is native-only and belongs to its named TID. `design.md:176`, `protocol.md:242–248,254–260`.
+
+A7 r3 counts specific verified setup releases. A18 assigns its designated clients registered positions and one consumed release per stop. A33 hands the joined child its own initial `held` after three creator
+successes. A34 assigns active launch positions and expressly requires separate authority for intervening ordinary child stops. `record.md:2272–2274,4102–4111,4153–4160,4170–4172,6844–6847,7018–7023`.
+
+The following is kernel order on the `bootstrap` TID for the registered close-entry example. The number and identities of ordinary calls are unknown. `custody.py:1377–1380,1388` establishes service-side step order and exit reconciliation. It supplies no child wait sequence.
+
+1. **Predecessor.** A34’s verified exec event and any delivered paired `execveat` exit each take their own `held/consume/resume`. An undelivered exit takes zero positions. The next wait can be the workload cut directly. Before A35, an intervening ordinary wait could be retained but had no release. `record.md:7011–7012,7018–7023`.
+2. **Workload syscall entry.** Independently match the registered still-stopped tuple, sample the applicable slot, fsync `held`, obtain and reopen its durable `consume`, then release once. The §E `resume` targets that `held` and records the actual ptrace outcome. This is the continuation *to* the workload return. `design.md:164,168`, `protocol.md:196–199`, `record.md:7026`.
+3. **Paired syscall exit.** On the same TID, observe the entry-linked scalar and error indication. At this one wait, fsync the native return and record the §E `result` targeting the actual entry resume.
+   Recording `result` creates no kernel wait. The child remains stopped and has no second `held`. Before A35 there was no authorizing original for departure. `protocol.md:198–200,252`, `record.md:7026`.
+4. **Subsequent ordinary waits.** If delivered, each returning call presents an entry, then its paired exit after the entry release. Repeat in actual order. A terminating syscall may present an entry followed by the exit event without a syscall return. Before A35, none of these ordinary F waits had a §E position or authorized native release. `record.md:7023,7026`, `reader.c:1379–1390`.
+5. **`PTRACE_EVENT_EXIT`.** The matched native exit-event original first permits A-2’s exit-only release. The child is still trapped at the event. Terminal inspection and the independent real-parent raw reap retain their own evidence. The scheduled §E `exit` targets the workload `result`. `reader.c:735–740,781,786`, `protocol.md:200,423–424`, `record.md:7026`.
+
+J2 distinguishes `CLOSE_RETURN` at `reader.c:1059`. The loop obtains and classifies each wait at `reader.c:1379–1383`; `continue_subject` at `reader.c:1390` issues the distinct continuation for that cut. G4 must reproduce both the observation and the separate call.
+
+The reducer reading holds. `resume` requires the pending `held` and its consume, and failure latches inspection. A matching workload `result` clears the four pending fields, completes a row action or stores the result hash in `awaiting_exit`. The exit branch checks and retires that subject’s debt. Ordinary native waits never enter `_at_stop`. `prep_types.py:673–699,733–747`, `record.md:7095–7097`.
+
+## 2. Options evaluated
+
+| Option | Authorizing original | What the reader records | Coverage to successor |
+|---|---|---|---|
+| i. Bounded F transit | Each qualified ordinary wait’s own fsynced native stop | Raw wait, identity, entry or paired exit and one linked attempt | Contiguous native replay from the preceding successful release to the next registered cut |
+| ii. Result-linked departure | That wait’s fsynced native workload return, qualified by its durable §E `result` | One return original, exact entry/resume/result association and one return-targeted native attempt | Opens the suffix from the recorded result, including direct arrival at the exit event |
+| iii. End syscall tracing | Would require explicit authority to restart from the last stop under `PTRACE_CONT` | Would need the mode choice, target and attempt, plus independent evidence for the interval | An exit event alone cannot prove intervening syscall coverage |
+| iv. Continue without originals | None | A call or later observation lacks its durable stopped predecessor | No replayable chain |
+| v. Borrow setup, service, holder or exit authority | Existing originals identify different stops, TIDs or purposes | The actual wait exposes the mismatch | A7/A18 setup, A33 creator release and A-2 exit-only release each end at their own boundary |
+| vi. Refuse | None at the uncovered stop | Retain the stopped wait, last covered position and outstanding debt | Coverage ends at the first unqualified boundary |
+
+| Option | Evidence on deviation | New surface | Verdict |
+|---|---|---|---|
+| i | First unmatched wait, predecessor, cursor, bounds and reservation | Private per-child ordinary window and replay gate | Adopt |
+| ii | Exact return, result or missing link, pending target and reservation | Distinct return qualification within the same one-attempt mechanism | Adopt once per registered workload return |
+| iii | Actual restart mode and uncovered interval | `PTRACE_SETOPTIONS` cannot clear `PTRACE_SYSCALL`, which is a restart request. A `PTRACE_CONT` design would need a new release and coverage rule | Reject. `design.md:67`, `reader.c:781` |
+| iv | First missing target or unexplained attempt | Unjournaled release and unknown suffix | Reject |
+| v | Wrong subject, purpose or event, or missing consume | Would extend those filed authorities | Reject |
+| vi | Durable prefix, first refusal and survivor evidence if applicable | None | Required on failed qualification or owner veto |
+
+## 3. Decisions
+
+1. **Meaning amendment.** Authorize one native release per qualified ordinary F-child wait in a privately registered, finite interval. This supplies the separate authority required by A34 §4, including
+   before the first workload `held`. A7 r3, A18 §4, A33 §4 Handoff and the existing TID-specific exceptions retain their text and scope. `record.md:4111,4170–4172,6844–6847,7023`, `protocol.md:242–260`.
+2. **Meaning amendment.** Authorize departure from the same stopped workload return only on its fsynced native return plus its validated durable §E `result`. This is a distinct registered return case, outside the ordinary-stop count. Use one stop original and one attempt. A34’s result rule and both canonical row texts stand. `record.md:7026`, `protocol.md:199–200,252`.
+3. **Clarification.** `exit.target` remains the result hash. The private native chain supplies the companion proof of traversal through the exit event. It adds no companion wire link or §E position. Syscall tracing is selected on each restart. `design.md:67`, `protocol.md:189,198–201`, `reader.c:781,786`.
+4. **Meaning amendment to private replay.** Gate the registered successor and exit on complete F-child transit. A34 §8 retains sole §E pending-state ownership in `_at_stop`. File the D sentence under per-stop registration and release, and the B-2 sentence under reducer and canonical-vector coverage. `record.md:6918,7095–7097`, `prep_types.py:685–699,740–747`.
+
+## 4. Ordinary stops and the workload return on an active F child
+
+**Registration.** Before launch, bind B, checkpoint, active window, authenticated spend, row/action, step and nonce, F ordinal, creator/join, child handle and TID, tracer and wait owner, image and allowed syscall profile, native source and predecessor, ordered cuts, admissible intervals, caps and earliest deadline. Resolve the child identity through A33’s actual join and A34’s verified exec.
+
+Open an interval only after the preceding cut’s timely durable successful release. Cover eligible waits between consumed launch cuts, before the first workload cut, between registered workload cuts and from the last result departure to the exit event. Preserve the exact entry-to-return obligations. A mandatory immediate successor cannot acquire an intervening stop merely because a window is open.
+
+**Classify before release.** Dispatch by actual TID in physical wait order. Give registered cuts, owed returns, creation, exec, signals and exit events precedence. On omitted exec return, the continuously
+observed first eligible entry establishes that branch. A delivered exec exit always takes A34’s consumed cut. Reject a skipped, displaced or mismatched required cut at its first observable deviation.
+
+An ordinary stop requires the registered live joined F task under the registered reader as tracer, owned stopped status, event zero, `SIGTRAP|0x80`, sufficient amd64 syscall-info and a permitted entry or a same-TID exit paired to its actual successfully released entry. Compare image, site and operands as registered. Exclude other registered or reserved cuts. Never learn permission from the wait.
+
+**Ordinary original.** Before ptrace, fsync the native stop with profile/ordinal, predecessor and source position, raw wait/status/event, TID and task/handle/tracer identity, boot-monotonic stop time and
+deadline. Retain checked syscall-info length, architecture, op and instruction site, syscall number and applicable register operands at entry, or entry reference, actual scalar and error flag at exit.
+
+**Workload-return original.** At the paired return fsync those native observations against the workload entry and its successful consumed resume. Fsync the canonical `result` with that resume target and
+the observed scalar. Match its exact LF-inclusive hash, subject, TID, STEP and resume to the native return while that wait is still pending. Only this combination qualifies the return original for release.
+
+Reserve once against that native return. The attempt targets the return and its evidence identifies the exact durable `result`. Use the already recorded wait once. It takes neither an ordinary-stop reservation nor a second §E `resume`. A result hash alone, an entry resume, a creator return or the service’s `wait4` cannot authorize this departure.
+
+**Attempt.** Immediately before each call verify the same pending stop, unspent reservation, live handles, tracer, peers, lease, barrier state, native position, loss veto and earliest deadline. The reader issues one `PTRACE_SYSCALL` on that TID with signal zero. Fsync the linked native attempt with target, TID, purpose, request, signal, begin/end, actual ptrace return and errno.
+
+Only timely durable success advances one native position. Ordinary transit and return departure obtain no holder sample, stop ACK, consume, consume return or `pre_release` exchange. They occupy zero additional §E positions. All registered `held` cuts retain their independent sample, consume and release. No wait can serve both dispatches.
+
+**Successor.** Require continuous ordered stop/attempt replay through the next registered wait before admitting its own `held`. Preserve interleaved service waits under their own authority. At the
+registered exit event require the covered return departure and every intervening wait and release. Hand the actual event to A-2. Preserve terminal inspection, real-parent reap and `exit.target=H(result)`.
+
+**Bounds.** Independently reserve a finite per-child total of ordinary stops/attempts across its intervals and one departure per scheduled workload return. Each attempted call, including failure, spends
+once. Both classes charge zero against either ordinary service K, the three creator attempts and A34 launch reservations. Keep all positions and counts across cuts, result, spends and interleaved waits.
+
+For m returning ordinary calls reserve 2m stops, 2m attempts and 4m stop/attempt fsyncs. Budget any terminating entry separately, plus workload return, §E result, departure, event, exit/reap, samples, checked closes, bytes and first-refusal capacity. Count each actual original once. Refuse an unqualified worst case before launch. `record.md:6850–6853,7028–7032`.
+
+Apply the minimum edge, lease, certificate, stage/request, job and window deadline throughout, including blocked service `wait4` time and the two seconds from `service_request` through reply. Check before and after blocking work and before advancing. Expiry gives `deadline` even without another wait. A late durable observation can establish only the attained prefix.
+
+**Refusals.** Preserve the first offending wait or attempted record, actual identity, comparison, native predecessor and cursor, §E tip, pending target and reservation. `packet_binding` covers a proved substitution of TID, subject, image, operand or result reference at an otherwise valid comparison. Dispatch a legitimate interleaved TID to its own registered owner.
+
+An unowned or unexplained TID, unexpected event/signal/group-stop, missing original, unpaired or dropped wait, replay, registered cut bypassed without `held`, absent durable result qualification, unsupported budget or cap exhaustion gives `reader_coverage_required`. Preserve event/message where applicable. Issue no release on an intact refused wait. Never retry an unexplained prior call.
+
+C10 applies to an incomplete birth, O04 to subject substitution and O07–O09 to their consume, pending and continuity failures. B09/B10 protect terminal inspection and unique reap. Preserve failure return/errno and spent reservation. Failed continuation or uncertainty across ptrace/fsync latches `inspection_only`. `protocol.md:376,396,399–401,423–424`, `record.md:6854–6860,7034–7041`.
+
+**Loss.** Disarm all releases at detection. Apply §E `loss` and L01–L12 at the applicable cut. Preserve actual rights, attempts, accounted returns, last complete §E tip, affected source’s `last_covered`, `unknown_from=last_covered.length`, incremented loss, reason, detector and time. `pending` is the actual outstanding §E `held` hash or null. Retain the native target and reservation separately.
+
+Keep complete physical positions, torn bytes, unknown suffix, spends, exit debt and attained milestones. Only the surviving controller attributes reader death on its own cursor. Preserve seal-target
+precedence, shutdown inspection and actual-owner reap or missing phase. An intact refusal alone creates no loss row. Later evidence cannot repair the gap. `protocol.md:201,403–414`, `record.md:6858–6860,7041`.
+
+## 5. Insertions
+
+`record.md` after the A34 change-control item at `:1017` and blank `:1018`, before `:1019` “## What acceptance does not change”.
+
+> ## Addendum 35 · Ordinary stops and the workload return on an active F child (round A-36)
+>
+> **Cause.** Attempt 46 stopped before editing. The active F child lacked a release from its recorded workload return and from ordinary syscall stops between registered cuts.
+>
+> **Authoring.** Read-only design against chain 112, `6731b62b1e98894e96dd4b2a4ffed162b8d9d325`.
+>
+> **Review.** Cross-family review pending at authoring. The parent records its disposition at filing.
+>
+> **Decision.** Apply addendum 35 §4. Release each qualified ordinary F-child stop once on its fsynced native original. Release the stopped workload return once on its native original qualified by its durable §E result. Require continuous replay to the next registered cut or exit event.
+>
+> **Change control.** This adds bounded reader-native release and private replay on the active F TID. Registered consumes, service K, deadlines, §E positions, result and exit targets, exit-only release and real-parent reap retain their filed meanings. Owner veto stops Round C and reopens this decision.
+
+`protocol.md` §D after `:179` ending “Carry the window counts and earliest deadline through every child cut.” and blank `:180`.
+
+> Within the active F child’s registered intervals, require addendum 35 §4 native replay from each covered release to the next registered cut. At the workload return require its durable result-qualified departure before accepting the suffix to the exit event. Carry separate child reservations, service counts and the earliest deadline throughout.
+
+`protocol.md` §E after `:252` ending “The scheduled workload result targets its own actual resume, and the scheduled exit targets that result.” and blank `:253`.
+
+> Each qualified ordinary F-child stop authorizes one zero-signal `PTRACE_SYSCALL` on its fsynced native original. The fsynced workload return authorizes one such call after its matching §E result is durable. Fsync each linked native attempt under addendum 35 §4. These releases take no §E position, holder sample, stop ACK, consume or consume return.
+
+`design.md` after `:188` ending “Retain the actual setup returns, workload scalar, terminal inspection and real-parent reap at their respective cuts.” and blank `:189`.
+
+> On the active F child, continue each qualified ordinary syscall stop once on its own durable native evidence within the registered bound. Continue its stopped workload return once after binding that native return to the durable result. Reconcile every release to the next registered cut or exit event under addendum 35 §4.
+
+Round D, under per-stop registration and release, binding sentence.
+
+> Freeze each F child’s transit intervals, identity, tracer, allowed syscall profile, cut precedence, entry/return pairs, result-qualified departure and exit handoff, with continuous native predecessors, separate finite attempt and byte/fsync bounds and the earliest active deadline.
+
+Round B-2, under reducer and canonical-vector coverage, binding sentence.
+
+> Extend `transition`’s private native-prefix validator to require one original and one timely durable success per qualified F-child release, bind the return departure to the validated §E result, and gate the next held or exit on complete replay while preserving `_at_stop` and checkpoint semantics.
+
+## 6. Round C consequence
+
+Project J2 `reader_syscall` for owned syscall-stop checks and `subject_resume` for the targeted zero-signal request. Project the `CLOSE_RETURN` observation and the distinct `continue_subject` call. Use `clean_exec`’s entry/return, fd and image observations with A34’s consumed launch releases. Preserve the creator join. `reader.c:196–217,717–786,1059,1379–1390,1934–1959,2058–2134`.
+
+Keep registration and budgets in the private D profile. Keep actual waits, pending entry/return links, result association, physical order, per-child reservations and attempt counts in reader-native
+state. Preserve J2. No new key, syscall, refusal reason, channel, §E tag or `_Static_assert` enters projected `reader.c`, `holder.c`, `PROJECTIONS.md` or `DELTA.md`. Binding statement for both documents:
+
+> Show each F interval and predecessor, ordinary stop/attempt pairs, workload entry resume, native return, §E result and distinct departure, exit event and exit-only release, terminal inspection and reap, separate counts, fd lifetimes and checked closes, fsync/byte/time bounds and the first refusal or survivor boundary.
+
+## 7. Round D scope
+
+Apply §5’s D sentence to all six LV01 and four LV02 F ordinals. Pin the actual route and qualify zero or more ordinary stops only where the frozen profile permits them. Test both exec-exit branches, direct and intervening
+successors, per-child totals, interleaved service waits and worst-case time through reply. Preserve the separate prelaunch refusal for uncovered verifier, Git or observer transit. `design.md:56–59`, `record.md:6821,7031–7032`.
+
+## 8. Round B-2 scope
+
+Apply §5’s B-2 sentence. The private validator reads validated §E originals and gates admission. `_at_stop` retains A34’s launch-only clearer and its ordinary `result`, `awaiting_exit` and `exit` transitions.
+Keep the checkpoint validator, `_ingest`, `check_ack`, `_pair`, canonical rows, nonce spends and milestones. Native replay advances no §E cursor. `prep_types.py:685–699,733–747`, `record.md:7095–7097`.
+
+Positive vectors cover result → linked departure → ordinary entries and paired exits → exit event → exit-only release → terminal/reap, and direct arrival at the event. Reach a registered `held` through ordinary transit and directly. Include delivered and omitted exec exits, a terminating entry without syscall return, interleaved service waits, exact child cap and exact service K.
+
+Negative vectors cover departure without native original or durable matching result, wrong TID, wrong result hash, unexpected event, missing registered `held`, dropped ordinary entry/exit, unpaired return, replayed continuation and double dispatch of the return. Reject early exit, a trapped wait offered as terminal, duplicate reap and a later proof offered to repair a gap.
+
+Exhaust the child cap, return reservation, service K+1, bytes and earliest deadline across cuts, including expiry while blocked. Inject loss before ptrace, across ptrace and after kernel success before attempt fsync. Check survivor cursor, outstanding held hash or null, native reservation, torn suffix, preserved result debt, spends and veto. `protocol.md:201,403–414,423–424`.
+
+## 9. Residual
+
+No G4 image has been executed. The actual first post-exec syscalls of `bootstrap`, number of ordinary waits and timing remain unmeasured. D’s per-image registrations and feasible bounds, B-2’s replay gates and vectors, and C’s four deliverables, function dispositions, closed projections, frame bounds and both builds remain unverified. `E/b4-w3-g4-impl-c-attempt46.log:7824,7828–7835`.
+
+## 10. Owner sentence
+
+Approve or veto one bounded native continuation per qualified ordinary F-child stop and one result-qualified departure from its stopped workload return, with continuous coverage to the next cut or exit event and the filed consumes, service caps, deadlines, §E positions, result and exit targets, exit-only release and real-parent reap preserved.
+
+# B4 W3 · G4 reader binding · addendum 35 filing note (parent)
+
+Addendum 35 (round A-36) was filed at chain 113 after cross-family review r1 ACCEPTED (MUST 0, SHOULD 0, anchors_checked=52) by `deepseek/deepseek-v4-pro` (omp read,grep,glob, thinking high), 2026-12-26T10:08:54Z–10:15:37Z (`E/b4-w3-g4-bind-addendum-35-review-r1.log`, SHA-256 `7472d954877d31037b0dd3288265e2b4806fed9953cbd41c5485c82fc9c22a1a`), on the reviewed text `E/b4-w3-g4-bind-addendum-35-r2.md` (165 lines, SHA-256 `83342a987d336e3f12d0cb4877519b0cc134155b9082d0114885e94eaa2f135d`); no second round was needed. Derivation: the author’s final message `E/b4-w3-g4-bind-addendum-35-raw.md` (152 lines, SHA-256 `55146d58c7ef92ebbafef6cb8371ab1127eef344dd24a39d5db90c1fe55a87e3`; copied by program from the last `codex` block of `E/b4-w3-g4-bind-addendum-35-attempt1.log`, the stream copy `:1393–1552` identical to the echo copy `:1555–1714`) had thirteen lines over the 400-character form limit — raw lines 7 (409), 9 (407), 15 (402), 45 (401), 56 (404), 60 (404), 62 (408), 70 (401), 72 (405), 86 (408), 128 (401), 134 (448), 138 (410) (longest 448 at raw 134; the two tables and every blockquote line were within the limit) — and under `E/b4-w3-g4-bind-addendum-35-r2-task.md` (SHA-256 `dde73aa601dc156459ae3f999c0e163a28599a88944fc7b5154e9eaa54488eb2`) the author re-wrapped those lines token-identically into two lines each (two numbered items with three-space continuations, eleven prose paragraphs; no merge; 152 → 165 lines) read-only (`E/b4-w3-g4-bind-addendum-35-r2.log`, 2026-12-26T09:55:45Z–09:56:39Z, 6,723 tokens, lines_opened=154, quotes_checked=17, files_written=0) and the parent spliced its thirteen blocks by program (`E/splice-a36-r2.py`, `E/b4-w3-g4-bind-addendum-35-r2.diff`, SHA-256 `8371e70dfdbc6a6491c5df5b894f140fda535d3fb1cce4f2dac87d7c7cbc056e`), verifying whitespace-token identity of every block and the verbatim carry of every other line; the longest r2 line is 400. The raw was authored read-only by `codex gpt-6.2-astra`, authoring attempt 1 (the first attempt succeeded), 52,252 tokens, quotes_checked=124, files_written=0, 2026-12-26T09:50:12Z–09:53:06Z, on the task `E/b4-w3-g4-bind-addendum-35-task.md` (SHA-256 `ffc9ed397fee392433c17c2713d1674beeb3519bfa7fefa67a9a0e4218b41d1b`; SHA-256 of the attempt log `861381f209db941211b1fc0fb6f28ec6ec17b6763925b64aa923bd360d706a6d`). One author correction of a parent candidate is adopted: the designated no-close client continues its first entry under `PTRACE_CONT` (`design.md:176`), not `PTRACE_SYSCALL`; `protocol.md:242` leaves the request unnamed. Review r1 dispositions: BR-1 the gap is real (ordinary-stop continuations are filed for named TIDs only — `protocol.md:242–260`; A34 §4 `record.md:7018–7026` requires separate authority and gives no continuation from a workload return; `_at_stop` clears `pending` on the matching `result` and never sees an ordinary native wait (`prep_types.py:733–747`); J2 issues the distinct `continue_subject` from the entry’s resume, not the return (`reader.c:1059`, `:1390`)), the kernel-order list is faithful to A34, A-2 and the service step order, and option iii is correctly rejected (`PTRACE_SYSCALL` is a restart request; `PTRACE_SETOPTIONS` cannot clear it); BR-2 decision 1 follows the A29/A30/A31 “one zero-signal `PTRACE_SYSCALL` on its own fsynced original” pattern, its qualification maps one-to-one onto `reader_syscall` (`reader.c:196–217`), the intervals cover the pre-first-`held` stops, the “2m stops / 2m attempts / 4m fsyncs” bound is right and charge-zero matches `record.md:6850–6853`, `:7028–7032`; BR-3 at the return the reader holds the native scalar, the consumed resume hash and the fsynced `result`, one stop original and one attempt is consistent with `_at_stop` (`prep_types.py:740–741`) and A34’s “These record one ptrace call”; BR-4 A-2’s exit-only release and the §E `exit` row are untouched (`exit.target` stays the result hash; the native chain is companion traversal proof only) and the transit gate extends A33’s private native-prefix validator (`record.md:6918`) and A34 §8 (`:7095–7097`); BR-5 §4 uses the reducer’s vocabulary, every term is defined, the refusals are the §I outcomes (`protocol.md:368–424`) and the loss paragraph matches `:201`, `:403–414`; BR-6 all insertion anchors are exact and the Round D and Round B-2 binding sentences are present; BR-7 the Round C consequence is true at `reader.c:196–217`, `:717–786`, `:1059`, `:1379–1390`, `:1934–1959`, `:2058–2134`, Round D and B-2 are faithful to A34, and the residual is honest; BR-8 the form holds (thirteen token-identical blocks); BR-9 the labels are correct; BR-10 no option with less surface satisfies the clause, and the §I rows C10, O04, O07–O09, B09/B10 are reused unamended. The cause is Round C attempt 46 (`E/b4-w3-g4-impl-c-attempt46.log`, final message `:7818–7824`, status `:7826–7837`, 164,343 tokens, ended 2026-12-26T09:43:35Z): “blocked: no filed continuation authority identified for ordinary stops on an active F workload child, including the paired workload return before its exit event”. Decisions 1, 2 and 4 are meaning amendments (one native release per qualified ordinary F-child wait in a privately registered finite interval; the result-qualified departure from the stopped workload return; the private replay gate on complete F-child transit) and decision 3 is a clarification, filed under the owner’s standing directive, reversible by veto; §10’s owner sentence is the change-control instrument. The parent applied the reviewed text: the record section was inserted after the addendum 34 section (after its blank `:1018` at HEAD `6731b62b`, before `:1019`), verbatim with the “> ” insertion markers removed and its “review pending” line included, this note being the disposition it announces; `protocol.md` gains the §D paragraph after `:179` and its blank `:180` and the §E paragraph after `:252` and its blank `:253` (484 → 488 lines; the §E rows, the §I rejection table and every L row are unrevised); `g4-bind-design.md` gains the paragraph after `:188` and its blank `:189` (398 → 400 lines). The Round D sentences (§7) and the Round B-2 sentences (§8) bind those tasks when they are written. The Round C task edit (§6 consequence, §8 vectors, the task rules and the re-pinned line numbers) is applied with the task re-pin. Line numbers at HEAD `6731b62b` are cited as such; after this filing every record line from `:1019` shifts by 12 (the section) and the copy filed below is new (172 lines appended); every protocol line from `:181` through `:253` shifts by 2 and every protocol line from `:254` by 4; every design line from `:190` by 2.

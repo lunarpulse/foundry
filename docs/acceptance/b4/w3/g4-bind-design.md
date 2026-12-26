@@ -187,6 +187,8 @@ Each registered workload process birth requires one exact fork-form launch under
 
 At the joined workload child, independently sample and consume each registered birth, setup and exec stop before its one traced continuation. Apply addendum 34 §4 through verified exec and the covered successor. Retain the actual setup returns, workload scalar, terminal inspection and real-parent reap at their respective cuts.
 
+On the active F child, continue each qualified ordinary syscall stop once on its own durable native evidence within the registered bound. Continue its stopped workload return once after binding that native return to the durable result. Reconcile every release to the next registered cut or exit event under addendum 35 §4.
+
 After the verified client exec event, retain any observed paired syscall return on the reader’s native stream. At that exit apply addendum 22 §4 and the independent consume-before-release order at :164. Verify the zero result and record one actual continuation against the exit’s own consumed held original. Establish a direct successor from continuous evidence when the exit is undelivered.
 
 Extend the native service-launch exception at :176 to the conditional exit in addendum 23 §4. Verify the service’s zero syscall result against its checked entry across verified slot-6-free exec. Release once on the exit’s own fsynced native original. Complete enrollment on its successful recorded resume or on continuous evidence of direct passage to the registered LV01 creating entry.

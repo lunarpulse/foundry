@@ -178,6 +178,8 @@ In either service window, hand each independently registered workload birth to a
 
 Within the active window, admit the joined child’s registered launch positions in order under addendum 34 §4. Advance each only on its own timely durable successful resume. Require the covered launch predecessor before the first workload held. Carry the window counts and earliest deadline through every child cut.
 
+Within the active F child’s registered intervals, require addendum 35 §4 native replay from each covered release to the next registered cut. At the workload return require its durable result-qualified departure before accepting the suffix to the exit event. Carry separate child reservations, service counts and the earliest deadline throughout.
+
 From the successful LV02 creator-return release, reconcile the service’s separately bounded native traversal under addendum 30 §4. Require the covered service prefix and addendum 27 qualification before the sole N2 spend.
 
 In either inactive client launch prefix, resolve the conditional `execveat` exit after the verified exec-event resume under addendum 22 §4. A delivered exit requires its own successful `held/consume/resume` before the next cut. For direct passage to the registered successor, require continuous coverage. Preserve workload and nonce state on both branches.
@@ -250,6 +252,8 @@ Between the LV01 creator return and the LV02 creating entry, each qualified ordi
 At a registered workload birth, each fsynced native `clone_entry`, `birth_event` and `clone_return` authorizes one reader-issued, zero-signal `PTRACE_SYSCALL` on its creator TID under addendum 33 §4. Finish the join before return release. The three cuts occupy zero §E positions. The newborn’s pending initial stop requires its own `held/consume/resume`.
 
 The successful recorded resume of a consumed birth clears its pending held. Each registered workload launch stop takes its own held, holder consume and reader resume under addendum 34 §4. Preserve paired native returns. The scheduled workload result targets its own actual resume, and the scheduled exit targets that result.
+
+Each qualified ordinary F-child stop authorizes one zero-signal `PTRACE_SYSCALL` on its fsynced native original. The fsynced workload return authorizes one such call after its matching §E result is durable. Fsync each linked native attempt under addendum 35 §4. These releases take no §E position, holder sample, stop ACK, consume or consume return.
 
 After the LV02 creator return, each qualified ordinary service stop authorizes one zero-signal `PTRACE_SYSCALL` on its own fsynced native original under addendum 30 §4. Fsync its linked attempt.
 
