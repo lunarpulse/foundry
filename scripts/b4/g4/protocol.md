@@ -184,6 +184,8 @@ Within the active F child’s registered intervals, require addendum 35 §4 nati
 
 Before the first resume of a registered non-leader, require addendum 36 §4 native replay of its own successful thread-pidfd acquisition, live poll and durable join against the qualified checkpoint. Preserve the first failed comparison or native return and withhold the dependent releases.
 
+For the active LV01 `before`, `step=row` return, require addendum 37 §4 replay of the registered row TID’s result-qualified native departure before admitting its next registered cut. Require continuous same-subject coverage through `after` and retain each intervening registered cut’s own release chain.
+
 From the successful LV02 creator-return release, reconcile the service’s separately bounded native traversal under addendum 30 §4. Require the covered service prefix and addendum 27 qualification before the sole N2 spend.
 
 In either inactive client launch prefix, resolve the conditional `execveat` exit after the verified exec-event resume under addendum 22 §4. A delivered exit requires its own successful `held/consume/resume` before the next cut. For direct passage to the registered successor, require continuous coverage. Preserve workload and nonce state on both branches.
@@ -260,6 +262,8 @@ At a registered workload birth, each fsynced native `clone_entry`, `birth_event`
 The successful recorded resume of a consumed birth clears its pending held. Each registered workload launch stop takes its own held, holder consume and reader resume under addendum 34 §4. Preserve paired native returns. The scheduled workload result targets its own actual resume, and the scheduled exit targets that result.
 
 Each qualified ordinary F-child stop authorizes one zero-signal `PTRACE_SYSCALL` on its fsynced native original. The fsynced workload return authorizes one such call after its matching §E result is durable. Fsync each linked native attempt under addendum 35 §4. These releases take no §E position, holder sample, stop ACK, consume or consume return.
+
+The active LV01 `before` row TID’s fsynced paired syscall return authorizes one zero-signal `PTRACE_SYSCALL` after its matching `step=row` result is durable under addendum 37 §4. Fsync the native attempt against that return and result. The departure occupies zero §E positions and takes no holder sample, stop ACK, consume or consume return.
 
 After the LV02 creator return, each qualified ordinary service stop authorizes one zero-signal `PTRACE_SYSCALL` on its own fsynced native original under addendum 30 §4. Fsync its linked attempt.
 
