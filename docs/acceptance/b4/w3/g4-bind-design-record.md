@@ -1028,6 +1028,18 @@ A8 held-stop handling, A9 controller ownership and A25 launch releases retain th
 
 **Change control.** This adds bounded reader-native release and private replay on the active F TID. Registered consumes, service K, deadlines, §E positions, result and exit targets, exit-only release and real-parent reap retain their filed meanings. Owner veto stops Round C and reopens this decision.
 
+## Addendum 36 · The live handle of a registered non-leader thread birth (round A-37)
+
+**Cause.** Attempt 47 stopped before editing. The required pre-resume thread join lacked a filed acquisition for its retained live handle.
+
+**Authoring.** Read-only design against chain 114, `ff12cc337d3bc4902af38f5440ea7fd4baf8e9d7`.
+
+**Review.** Cross-family review pending at authoring. The parent records its disposition at filing.
+
+**Decision.** Apply addendum 36 §4. At the verified non-leader’s initial stop, acquire and register `pidfd_open(tid,PIDFD_THREAD)` before first resume. Require an identity-matched live poll and durable join. Refuse an unsupported acquisition.
+
+**Change control.** This admits one thread-scoped pidfd request in the reader’s native acquisition projection. The leader request, release authorities, canonical birth, §E positions and terminal wait ownership retain their filed meanings. Owner veto stops Round C and reopens this decision.
+
 ## What acceptance does not change
 
 - The live `reader_required` refusal stays. `custody.py:884` refuses until L1–L9 of design §9 are
@@ -7299,3 +7311,166 @@ Approve or veto one bounded native continuation per qualified ordinary F-child s
 # B4 W3 · G4 reader binding · addendum 35 filing note (parent)
 
 Addendum 35 (round A-36) was filed at chain 113 after cross-family review r1 ACCEPTED (MUST 0, SHOULD 0, anchors_checked=52) by `deepseek/deepseek-v4-pro` (omp read,grep,glob, thinking high), 2026-12-26T10:08:54Z–10:15:37Z (`E/b4-w3-g4-bind-addendum-35-review-r1.log`, SHA-256 `7472d954877d31037b0dd3288265e2b4806fed9953cbd41c5485c82fc9c22a1a`), on the reviewed text `E/b4-w3-g4-bind-addendum-35-r2.md` (165 lines, SHA-256 `83342a987d336e3f12d0cb4877519b0cc134155b9082d0114885e94eaa2f135d`); no second round was needed. Derivation: the author’s final message `E/b4-w3-g4-bind-addendum-35-raw.md` (152 lines, SHA-256 `55146d58c7ef92ebbafef6cb8371ab1127eef344dd24a39d5db90c1fe55a87e3`; copied by program from the last `codex` block of `E/b4-w3-g4-bind-addendum-35-attempt1.log`, the stream copy `:1393–1552` identical to the echo copy `:1555–1714`) had thirteen lines over the 400-character form limit — raw lines 7 (409), 9 (407), 15 (402), 45 (401), 56 (404), 60 (404), 62 (408), 70 (401), 72 (405), 86 (408), 128 (401), 134 (448), 138 (410) (longest 448 at raw 134; the two tables and every blockquote line were within the limit) — and under `E/b4-w3-g4-bind-addendum-35-r2-task.md` (SHA-256 `dde73aa601dc156459ae3f999c0e163a28599a88944fc7b5154e9eaa54488eb2`) the author re-wrapped those lines token-identically into two lines each (two numbered items with three-space continuations, eleven prose paragraphs; no merge; 152 → 165 lines) read-only (`E/b4-w3-g4-bind-addendum-35-r2.log`, 2026-12-26T09:55:45Z–09:56:39Z, 6,723 tokens, lines_opened=154, quotes_checked=17, files_written=0) and the parent spliced its thirteen blocks by program (`E/splice-a36-r2.py`, `E/b4-w3-g4-bind-addendum-35-r2.diff`, SHA-256 `8371e70dfdbc6a6491c5df5b894f140fda535d3fb1cce4f2dac87d7c7cbc056e`), verifying whitespace-token identity of every block and the verbatim carry of every other line; the longest r2 line is 400. The raw was authored read-only by `codex gpt-6.2-astra`, authoring attempt 1 (the first attempt succeeded), 52,252 tokens, quotes_checked=124, files_written=0, 2026-12-26T09:50:12Z–09:53:06Z, on the task `E/b4-w3-g4-bind-addendum-35-task.md` (SHA-256 `ffc9ed397fee392433c17c2713d1674beeb3519bfa7fefa67a9a0e4218b41d1b`; SHA-256 of the attempt log `861381f209db941211b1fc0fb6f28ec6ec17b6763925b64aa923bd360d706a6d`). One author correction of a parent candidate is adopted: the designated no-close client continues its first entry under `PTRACE_CONT` (`design.md:176`), not `PTRACE_SYSCALL`; `protocol.md:242` leaves the request unnamed. Review r1 dispositions: BR-1 the gap is real (ordinary-stop continuations are filed for named TIDs only — `protocol.md:242–260`; A34 §4 `record.md:7018–7026` requires separate authority and gives no continuation from a workload return; `_at_stop` clears `pending` on the matching `result` and never sees an ordinary native wait (`prep_types.py:733–747`); J2 issues the distinct `continue_subject` from the entry’s resume, not the return (`reader.c:1059`, `:1390`)), the kernel-order list is faithful to A34, A-2 and the service step order, and option iii is correctly rejected (`PTRACE_SYSCALL` is a restart request; `PTRACE_SETOPTIONS` cannot clear it); BR-2 decision 1 follows the A29/A30/A31 “one zero-signal `PTRACE_SYSCALL` on its own fsynced original” pattern, its qualification maps one-to-one onto `reader_syscall` (`reader.c:196–217`), the intervals cover the pre-first-`held` stops, the “2m stops / 2m attempts / 4m fsyncs” bound is right and charge-zero matches `record.md:6850–6853`, `:7028–7032`; BR-3 at the return the reader holds the native scalar, the consumed resume hash and the fsynced `result`, one stop original and one attempt is consistent with `_at_stop` (`prep_types.py:740–741`) and A34’s “These record one ptrace call”; BR-4 A-2’s exit-only release and the §E `exit` row are untouched (`exit.target` stays the result hash; the native chain is companion traversal proof only) and the transit gate extends A33’s private native-prefix validator (`record.md:6918`) and A34 §8 (`:7095–7097`); BR-5 §4 uses the reducer’s vocabulary, every term is defined, the refusals are the §I outcomes (`protocol.md:368–424`) and the loss paragraph matches `:201`, `:403–414`; BR-6 all insertion anchors are exact and the Round D and Round B-2 binding sentences are present; BR-7 the Round C consequence is true at `reader.c:196–217`, `:717–786`, `:1059`, `:1379–1390`, `:1934–1959`, `:2058–2134`, Round D and B-2 are faithful to A34, and the residual is honest; BR-8 the form holds (thirteen token-identical blocks); BR-9 the labels are correct; BR-10 no option with less surface satisfies the clause, and the §I rows C10, O04, O07–O09, B09/B10 are reused unamended. The cause is Round C attempt 46 (`E/b4-w3-g4-impl-c-attempt46.log`, final message `:7818–7824`, status `:7826–7837`, 164,343 tokens, ended 2026-12-26T09:43:35Z): “blocked: no filed continuation authority identified for ordinary stops on an active F workload child, including the paired workload return before its exit event”. Decisions 1, 2 and 4 are meaning amendments (one native release per qualified ordinary F-child wait in a privately registered finite interval; the result-qualified departure from the stopped workload return; the private replay gate on complete F-child transit) and decision 3 is a clarification, filed under the owner’s standing directive, reversible by veto; §10’s owner sentence is the change-control instrument. The parent applied the reviewed text: the record section was inserted after the addendum 34 section (after its blank `:1018` at HEAD `6731b62b`, before `:1019`), verbatim with the “> ” insertion markers removed and its “review pending” line included, this note being the disposition it announces; `protocol.md` gains the §D paragraph after `:179` and its blank `:180` and the §E paragraph after `:252` and its blank `:253` (484 → 488 lines; the §E rows, the §I rejection table and every L row are unrevised); `g4-bind-design.md` gains the paragraph after `:188` and its blank `:189` (398 → 400 lines). The Round D sentences (§7) and the Round B-2 sentences (§8) bind those tasks when they are written. The Round C task edit (§6 consequence, §8 vectors, the task rules and the re-pinned line numbers) is applied with the task re-pin. Line numbers at HEAD `6731b62b` are cited as such; after this filing every record line from `:1019` shifts by 12 (the section) and the copy filed below is new (172 lines appended); every protocol line from `:181` through `:253` shifts by 2 and every protocol line from `:254` by 4; every design line from `:190` by 2.
+
+# B4 W3 · G4 reader binding · Addendum 36 (round A-37) · The live handle of a registered non-leader thread birth
+
+# B4 W3 · G4 reader binding · Addendum 36 (round A-37) · The live handle of a registered non-leader thread birth
+
+## 1. Gap confirmed
+
+A registered non-leader needs its own retained live handle before first resume. Addendum 19 requires the join. Addendum 3 starts with an already joined thread. Neither selects the kernel object to acquire.
+Attempt 47 stopped at that boundary. The clean checkout, chain 114 bundle head and both logged `HEAD` lines agree. All nine input lengths and digest prefixes match. `b4-w3-g4-impl-c-attempt47.log:11163–11176,11187`.
+
+`protocol.md:104` requires `handle:H` for each birth. `protocol.md:38,88,106` specify the holder timing and controller handle. `design.md:32,34,59,288` extend stopped birth coverage to each owned TID. At `design.md:290`, “each joined to a live handle” specifically describes the reader and helper records. The thread-specific obligation comes from `record.md:4344,4353`.
+
+`protocol.md:224` admits the fd type `pidfd`. S08 compares registered peer identity and live handles at a fresh connection (`protocol.md:306`). Neither selects pidfd flags or gives an infrastructure thread a peer role. `custody.py:1374–1392` shows per-step service launch and exit reconciliation. It supplies no tracer wait or thread-handle original.
+
+The kernel cuts and their durable originals are as follows. The two birth waits can reach the reader in either order.
+
+1. At the service creator’s registered `clone` or `clone3` entry, verify site, operands, flags and role. Fsync native `clone_entry` before the creator’s one release toward the event. J2’s helper flags are fixture-specific. `record.md:4337,4341,4353`, `reader.c:1940–1950`.
+2. At the creator’s `PTRACE_EVENT_CLONE`, retain the raw wait and kernel child TID from `PTRACE_GETEVENTMSG` in `birth_event`. Its release moves only the creator toward its paired return. Retain an early newborn wait as `birth_stop` and keep the newborn stopped. `record.md:4295,4342,4344`.
+3. At the creator’s syscall exit, retain `clone_return` linked to the entry. Match its successful TID to the event message and newborn initial wait. During this same stopped interval, verify the task, acquire its handle and fsync the linked `birth_join` against B. A join is an evidence cut, not another kernel wait. `record.md:4343–4344,4353`.
+4. Only the durable join qualifies the creator-return release and the newborn’s single initial release under their respective registrations. Record each actual native `resume` against its own pending stop. Apply only registered subsequent cuts. A thread sharing the service image owes no invented exec. These cuts take zero §E positions. `record.md:4335,4349,4351,4353`.
+5. At that TID’s `PTRACE_EVENT_EXIT`, fsync the tracer’s raw stopped wait, event message and permitted inventory. Issue the single zero-signal exit-only `PTRACE_CONT` and record its result. `protocol.md:218,222`, `reader.c:225–228`.
+6. Inspect and consume the tracer’s terminal wait for that TID, then append and fsync its own §E `exit`. The group’s actual parent or verified adopter accounts for the group separately. This preserves one `exit` per enrolled TID as required by the supplied Round C task at `b4-w3-g4-impl-c-task.md:2297–2301`. `protocol.md:202,218–222`, `design.md:239`, `record.md:1570–1578`.
+
+J2 opens `/proc/<observed-id>`, checks stat PID, parent and start, calls `pidfd_open(pid,0)`, samples again and requires an empty poll. Both other acquisition sites use flags zero. Given an otherwise matching non-leader on the supplied Linux 5.15 implementation, the open returns `EINVAL`, leaving no registered handle. `holder.c:3441–3460,3472–3496,3540,5999`, `record.md:1600,1604`.
+
+## 2. Options evaluated
+
+| Option | Authorizing original | What the reader would fsync before first resume | What the liveness check observes |
+|---|---|---|---|
+| i. Thread pidfd | Registered creator entry, event, return and newborn wait, verified as §4 requires | Task samples, actual `pidfd_open(tid,PIDFD_THREAD)` and poll, retained registration and linked join | Readiness of this thread’s retained pidfd, including exit while siblings live |
+| ii. Pinned proc directory | The same stops authorize scoped task inspection. Using the directory as `handle` needs a new rule | Would need directory identity and a complete checked task sample at join | Repeated stat/status/start/tracer and task-state comparisons at every liveness cut. A directory alone provides no thread-exit notification |
+| iii. Leader pidfd | The leader’s original authorizes the group handle only | A leader `open_call` identifies the wrong object for this join | Group lifetime. The poll can stay empty after the registered thread dies |
+| iv. `CLONE_PIDFD` | The service owns the creating syscall. Its observed entry gives the reader no creator fd | Creator-side fd creation and transfer would need separate originals and authority | The reader has no such retained description at its join |
+| v. Tracer wait alone | `birth_stop` proves the stopped TID. Addendum 3 authorizes later tracer waits | Could fsync the wait, with the mandatory handle registration missing | A delivered stop or terminal wait at its own cut |
+| vi. Refuse | First unqualified join or owner veto | Preserve actual prefix and first deviation. Withhold first resume | No affirmative live-handle claim |
+
+| Option | Evidence on deviation | New surface | Verdict |
+|---|---|---|---|
+| i | Raw operands, return/errno, samples, poll and first failing comparison under §4 | One §J flags value, thread-scoped referent and private registration check | Adopt |
+| ii | Failed scoped read, changed identity/tracer, ambiguous state or lost wait prevents qualification | New handle meaning and proc-only liveness predicate at every wait and pre-release check | Reject. Keep the pin as corroboration. J2 opens `/proc/<id>` at `holder.c:3445–3449`. |
+| iii | Compare the actual TGID operand and flags to the joined TID and required flags | Cross-birth substitution | Reject even when the leader poll is empty |
+| iv | No reader-owned acquisition. A predicted number or creator slot proves no reader handle | Creator ABI, fd custody and transfer authority | Reject |
+| v | The two waits can be genuine while `handle:H` still lacks a referent | Removal of a §B obligation | Reject |
+| vi | Preserve actual wait, missing phase, cursor and pending native stop | None | Required on failed qualification. A veto stops Round C. |
+
+## 3. Decisions
+
+1. **Meaning amendment to acquisition.** A verified leader uses `pidfd_open(tgid,0)`. A verified, independently registered non-leader uses `pidfd_open(tid,PIDFD_THREAD)` on its own initial stop. The flag changes whose death the poll observes and which joins can qualify under the closed J2 projection. `holder.c:3486,3493`, `protocol.md:104`, `record.md:4344,4353`.
+2. **Clarification of representation.** `handle:H` references the retained acquisition registration. Its fd number is evidence local to the reader. The §B birth line, compact birth digest, §E fd type `pidfd` and three leader principals in B keep their filed forms. Addendum 7 retains its holder image-finalization rule. `protocol.md:38,88–90,104,106,224`.
+3. **Meaning amendment to private qualification.** Replay the actual flags, target, live poll and join before permitting the existing first resume. File the binding D sentence under per-stop registration and release, and the B-2 sentence under reducer and canonical-vector coverage. The bootstrap checkpoint pair precedes this gate. `design.md:178`, `record.md:4333–4337,4343–4344,7219–7221`.
+4. **Clarification of release and exit.** Addenda 19 and 20 retain their creator-return and child-release order. Addendum 35 governs the active F child. Handle acquisition grants no continuation, consumes no §E position and changes neither addendum 3 nor either `exit` target. `record.md:846,1570–1578,4343–4344,4353`, `protocol.md:181,202,218–222,256`.
+
+## 4. The live handle of a registered non-leader thread birth
+
+**Authority.** Bind the pre-request infrastructure role to the qualified B/checkpoint, registered creator, image, native reader source, cursor and deadline.
+Require the creator entry with independently checked `CLONE_THREAD` flags, actual clone event/message, successful paired return, and the same newborn’s still-pending initial wait. A `clone3` argument pointer or event name alone proves no flags.
+
+**Before the open.** Pin the task directory for the kernel-reported TID. Read actual PID/TID, TGID, start ticks, namespace, parent, tracer and image. Match boot, reader-as-tracer, service TGID and registered parentage.
+The thread’s reported parent need not be its creating TID. Require `tid != tgid` and agreement across entry, event, return and initial wait. For a leader require `tid == tgid` and its registered process-creation evidence.
+
+**Acquisition.** While the initial wait is pending, the reader opens exactly the verified TID with `PIDFD_THREAD` alone. Retain the returned fd. Resample through the same proc pin, compare the before/after identity and start, and require a zero-time poll of the new pidfd with return zero and `revents` zero. Keep the shared image tied to the enrolled service image original.
+
+On the private reader source retain the wait references, samples, target, actual flags, timed `open_call`, fd or failure/errno and timed poll with return and event bits. Fsync the successful registration and `birth_join` linking it to both birth halves, creator return and B before either dependent release. Preserve native positions and checked closes. An unsuccessful open yields no `handle:H`.
+
+**Release observation.** At host registration, before launch, D retains the measurement host’s actual kernel release string and full boot ID in its independent private host original.
+At checkpoint qualification the reader records the reference to that same-boot original on its native source and carries it into join replay. This adds no reader `uname` syscall or public field. A missing host original leaves coverage unqualified.
+
+**Kernel dependencies.** The target and flags rule relies on supplied `pidfd_open(2)`, man-pages 6.20, and Linux 6.9 `kernel/pid.c`, `pidfd_open`. The flag was introduced upstream in 6.9. UAPI `linux/pidfd.h` assigns `PIDFD_THREAD` to `O_EXCL` and `PIDFD_NONBLOCK` to `O_NONBLOCK`. Linux 5.15 `kernel/pid.c`, `pidfd_create`, requires a TGID task for the historical zero-flags form.
+
+Support is a condition of covering an actual non-leader join. On an unmodified pre-6.9 kernel the required join refuses coverage. The release string is provenance, never affirmative capability proof or a release-number gate on leader-only profiles. A backport must satisfy the same actual open and poll checks. The authoring host’s supplied `6.17.0-41-generic` supplies no measurement-host evidence.
+
+**Refusal.** For a verified target and exact request, preserve `EINVAL` or `ENOSYS` as returned and refuse `reader_coverage_required`. Neither errno proves a particular kernel release.
+`ESRCH`, disappearance, premature exit/readiness, a missing half, an unexplained TID or an unsuccessful live sample likewise leaves the join incomplete. An exit “between join and open” is an exit during the attempted join. A completed join already owns its handle.
+
+A proved substitution of leader for thread or thread for leader, wrong operand/flags, or another birth’s start, handle or image gives `packet_binding`. An unclassifiable mismatch gives `reader_coverage_required`.
+Preserve the first offending comparison, actual wait/call, native predecessor and cursor, §E tip and pending target. Apply `deadline` on expiry and the filed loss rule on actual loss. `record.md:4355,7219–7221`.
+
+Withhold the newborn resume and dependent creator-return release. Never retry by numeric TID or fall back to the leader or proc pin. After exit, retain the original acquisition through terminal reconciliation and account for its close. A reused numeric TID requires a fresh observed creation, both new waits, its own handle and separate birth registration. It cannot discharge an old birth’s debt.
+
+**Liveness and terminal scope.** At each registered live-task sample and pre-release liveness cut, poll the retained description for that birth. Linux 6.9 `kernel/exit.c`, `exit_notify`, supplies the thread-exit notification while the group lives.
+It also supplies the non-leader autoreap rule at real-parent scope. Readiness ends a live assertion. It supplies neither terminal status nor a consuming tracer wait.
+
+After the exit-only continuation, use bounded `waitid(P_PID,tid,…,WEXITED|WNOWAIT|WNOHANG|__WALL)` for the same traced TID. Zero PID or `CLD_TRAPPED` remains pending. Require matching terminal `siginfo`, consuming `wait4(tid,…)` raw status and agreement with the exit event message. The thread pidfd never selects `waitid(P_PIDFD)` in this branch. `record.md:1570–1574,1604`.
+
+Fsync one `exit` for this birth. A scheduled step targets its matching `result`. An independently registered no-step infrastructure thread uses the birth-targeted form with STEP omitted.
+Decode outcome/status from the applicable terminal wait. Advance global and per-birth/TID sequence and reader cursor once. The actual parent or verified adopter retains the independent group reap. `protocol.md:202,218–222`.
+
+## 5. Insertions
+
+`record.md` after `:1029` and blank `:1030`, before `:1031` “## What acceptance does not change”.
+
+> ## Addendum 36 · The live handle of a registered non-leader thread birth (round A-37)
+>
+> **Cause.** Attempt 47 stopped before editing. The required pre-resume thread join lacked a filed acquisition for its retained live handle.
+>
+> **Authoring.** Read-only design against chain 114, `ff12cc337d3bc4902af38f5440ea7fd4baf8e9d7`.
+>
+> **Review.** Cross-family review pending at authoring. The parent records its disposition at filing.
+>
+> **Decision.** Apply addendum 36 §4. At the verified non-leader’s initial stop, acquire and register `pidfd_open(tid,PIDFD_THREAD)` before first resume. Require an identity-matched live poll and durable join. Refuse an unsupported acquisition.
+>
+> **Change control.** This admits one thread-scoped pidfd request in the reader’s native acquisition projection. The leader request, release authorities, canonical birth, §E positions and terminal wait ownership retain their filed meanings. Owner veto stops Round C and reopens this decision.
+
+`protocol.md` §B after the addendum 7 paragraph at `:106` and blank `:107`.
+
+> **Live-handle registration (addendum 36).** Retain `pidfd_open(tgid,0)` for a verified leader. At a registered non-leader’s initial stop, establish `CLONE_THREAD`, actual TID distinct from TGID and matching start from the joined originals, then acquire `pidfd_open(tid,PIDFD_THREAD)`. Bind `handle` to the retained registration after the identity recheck and empty live poll, before first resume.
+
+`protocol.md` §E after the addendum 3 paragraph at `:218` and blank `:219`.
+
+> Poll the registered thread pidfd for that birth’s liveness. At thread exit apply addendum 3 using the tracer’s `waitid(P_PID,tid,…)` inspection and consuming raw wait for that TID. Pidfd readiness supplies no `exit` outcome, status or group reap.
+
+`protocol.md` §D after the addendum 35 paragraph at `:181` and blank `:182`.
+
+> Before the first resume of a registered non-leader, require addendum 36 §4 native replay of its own successful thread-pidfd acquisition, live poll and durable join against the qualified checkpoint. Preserve the first failed comparison or native return and withhold the dependent releases.
+
+`design.md` after the active F-child paragraph at `:190` and blank `:191`.
+
+> At a verified service infrastructure thread’s initial stop, bind its actual creation and pinned task to a retained `PIDFD_THREAD` pidfd under addendum 36 §4. Require that thread’s live handle before first resume and its tracer-owned terminal evidence at exit. The waitable group retains its own handle and reap.
+
+Round D, under per-stop registration and release, binding sentence.
+
+> Register the same-boot host release original, creator profile and both birth halves, select the pidfd flags from verified thread-group membership, and require the actual open, identity recheck, empty poll and durable join before first resume, with thread liveness and terminal waits registered at their respective cuts.
+
+Round B-2, under reducer and canonical-vector coverage, binding sentence.
+
+> Extend private birth-registration replay to resolve `handle:H` to the correct retained pidfd acquisition and live poll, gate the post-checkpoint join before first resume, and validate the existing TID-scoped terminal branch independently of pidfd readiness while preserving the checkpoint pair and canonical rows.
+
+## 6. Round C consequence
+
+Project `open_task_dir`/`direct_proc` and modify `bind_child`’s before/open/after shape for verified target kind, flags and registered parentage. Reuse the bound-fd poll and native `open_call`/`poll_call` evidence, recording actual flags with the existing native operand vocabulary. Keep historical J2 intact. `holder.c:290–292,600–628,3441–3496`, `reader.c:1947,1976–1989,2199–2202`.
+
+Project `reader_terminal`’s `P_PIDFD` form for leaders and addendum 3’s `P_PID` adaptation for traced non-leaders. Keep `reader_reap`’s bound consuming wait. The §J delta is a new flags value and object scope on the existing syscall number. The four projected files need no new key, syscall, reason, channel, frame or `_Static_assert`. `reader.c:231–242`, `holder.c:3316`, `record.md:1604,1609`.
+
+Binding statement for `PROJECTIONS.md` and `DELTA.md`:
+
+> Show both `pidfd_open` target/flags pairs, the same-boot release reference, proc pin and pre/post samples, retained pidfd lifetime, open and poll results, first refusal, checked closes and native byte/fsync/time bounds. Distinguish thread readiness, tracer `P_PID` inspection and consuming TID wait from leader-handle inspection and the actual owner’s group reap.
+
+## 7. Round D scope
+
+Freeze the §5 registration before launch and resolve identities only at actual stops. Qualify both birth-wait delivery orders, creator return, same-image thread join, separate releases, live samples, thread exit with a surviving sibling, and subsequent group accounting. Budget the retained fd, samples, opens, polls, originals, checked closes, refusal capacity and earliest deadline.
+
+## 8. Round B-2 scope
+
+Change the private validator behind the birth’s `handle` check and the post-checkpoint enrollment gate. Keep the §B digest grammar, `pidfd` inventory type, checkpoint validator and §E positions.
+The terminal validator keeps addendum 3’s selector and wait-owner branch. `_at_stop` retains its scheduled `result`/`awaiting_exit` debt and tombstones. `prep_types.py:673–699,740–747`, `protocol.md:218–224`.
+
+Positive vectors cover a verified leader with flags zero and a verified non-leader with `PIDFD_THREAD`, empty poll and durable join before first resume. Then make the thread pidfd readable while a sibling lives. Require the tracer’s TID inspection and raw terminal wait before its one birth-targeted `exit`, with the group reap still outstanding.
+
+Negative vectors cover `EINVAL`, `ENOSYS` and `ESRCH` separately, disappearance or exit during acquisition, either direction of leader/thread substitution, wrong flags, leader pidfd or proc pin substituted, changed start/tracer, missing half, missing host original, early resume and reuse of a retired TID’s registration. Check the exact refusal, retained prefix and absence of dependent releases.
+
+Reject poll-only closure, `P_PIDFD` substituted for the thread inspection, trapped wait offered as terminal, duplicate `exit` and attribution of the group reap to the thread. Exercise fresh enrollment after numeric TID reuse. `protocol.md:380,400,427–428`.
+
+## 9. Residual
+
+No G4 image has been executed. The measurement host’s kernel release and thread-pidfd behavior remain unmeasured. D’s registrations and bounds, B-2’s replay and vectors, and C’s four deliverables, function dispositions, frame bounds, fd/syscall projections and both builds remain unverified. `b4-w3-g4-impl-c-attempt47.log:11169–11176`.
+
+## 10. Owner sentence
+
+Approve or veto the verified non-leader’s own `PIDFD_THREAD` acquisition, empty live poll and durable registration before first resume, preserving the leader handle, checkpoint, release authorities, §E positions, per-TID terminal waits and independent group reap.
+
+# B4 W3 · G4 reader binding · addendum 36 filing note (parent)
+
+Addendum 36 (round A-37) was filed at chain 115 after cross-family review r1 ACCEPTED (MUST 0, SHOULD 1, anchors_checked=54) by `deepseek/deepseek-v4-pro` (omp read,grep,glob, thinking high), 2026-12-26T11:13:11Z–11:19:47Z (`E/b4-w3-g4-bind-addendum-36-review-r1.log`, SHA-256 `c5140137aa746ca349695ea50b9ec40a9d0c5513b023cdfd60c4ab353df5d4e4`), on the reviewed text `E/b4-w3-g4-bind-addendum-36-r2.md` (156 lines, SHA-256 `117191fe353be47a65f2f1c060db30b469647d4fbfe2eb72f62682ee1dd14cbf`); no second round was needed. Derivation: the author’s final message `E/b4-w3-g4-bind-addendum-36-raw.md` (147 lines, SHA-256 `d6ea067c8155c8ef5287c5378379bb2e95a711e088c8013e4458352c4acfded6`; copied by program from the last `codex` block of `E/b4-w3-g4-bind-addendum-36-attempt1.log`, the stream copy `:1326–1473` identical to the echo copy `:1483–1630`) had nine lines over the 400-character form limit — raw lines 5 (405), 51 (401), 53 (440), 59 (430), 65 (449), 67 (424), 71 (413), 75 (410), 133 (403) (longest 449 at raw 65; the two tables and every blockquote line were within the limit) — and three cites that named no existing file (raw 5 and 143 `attempt47.log`, raw 18 a bare `:2297–2301`); under `E/b4-w3-g4-bind-addendum-36-r2-task.md` (SHA-256 `c75dbd4c6480560585c9eca9dedfdb16e3f3d89bcf25666566e3b7a7d90c67eb`) the author re-wrapped those nine lines token-identically into two lines each (nine prose paragraphs; no merge; 147 → 156 lines) and replaced the three cite names with `b4-w3-g4-impl-c-attempt47.log:11163–11176,11187`, `b4-w3-g4-impl-c-attempt47.log:11169–11176` and `b4-w3-g4-impl-c-task.md:2297–2301` read-only (`E/b4-w3-g4-bind-addendum-36-r2.log`, 2026-12-26T11:06:52Z–11:07:51Z, 15,479 tokens, lines_opened=171, quotes_checked=18, files_written=0) and the parent spliced its eleven blocks by program (`E/splice-a37-r2.py`, `E/b4-w3-g4-bind-addendum-36-r2.diff`, SHA-256 `14d7bd2e352c270c1fd41e3c9c7310cead22e43e3addcf3c3a361d6b22ac8c93`), verifying whitespace-token identity of every block after those three replacements and the verbatim carry of every other line; the longest r2 line is 399. The raw was authored read-only by `codex gpt-6.2-astra`, authoring attempt 1 (the first attempt succeeded), 70,933 tokens, quotes_checked=111, files_written=0, 2026-12-26T10:53:55Z–10:57:15Z, on the task `E/b4-w3-g4-bind-addendum-36-task.md` (SHA-256 `b83faa6c4680022de5567ec3de7d303f45d3d935109103ab95808befc5fa8549`; SHA-256 of the attempt log `6822fb8ee47864b3a6e52d4739cc44d6106f6a9b97cd565702cf8199ea9bb0a0`). The parent confirmed the kernel facts the author relies on against the same sources before authoring and found no content finding. Review r1 dispositions: BR-1 the gap is real (`protocol.md:104` `handle:H` selects no pidfd flags or thread role; A19 §4 `record.md:4333–4355` demands the join and a live-handle original without selecting the kernel object; A3 begins at the already-joined thread; J2 opens `pidfd_open(pid,0)` at `holder.c:3486`), the six-cut list is faithful to A19 §4, A3 and J2, the kernel claims are correct and could not be refuted (6.9 `PIDFD_THREAD`, 5.15 TGID-only, 6.9 `exit_notify` thread-pidfd wake, non-leader autoreap), and refusal on a pre-6.9 kernel is the right consequence while leader-only profiles stay coverable; BR-2 acquisition at the newborn’s still-pending initial stop matches the `birth_stop`/`birth_join` row and A7 r3’s single initial release, the identity check is implementable with `open_task_dir`/`sample_task` (`holder.c:3441–3460`, `:594–628`) and `reader.c:1976–1989`, and the zero-time poll is a valid liveness proof (`holder.c:290–292`, `:3493`); BR-3 the same-boot host release original is a D-side provenance registration with no §B field and no reader `uname`, and a missing host original restates the existing boot-ID requirement; BR-4 acquisition consumes no §E position (`prep_types.py:673–699`, `:733–747`), the terminal branch is verbatim A3 (`record.md:1570–1578`, `:1604`, `:1609`; `reader.c:231–242`; `holder.c:3316`) and the Round C task, and the birth-targeted STEP-omitted `exit` matches A4 (`protocol.md:220–222`); BR-5 §4 is implementable in the reducer’s vocabulary, every term is defined, the refusals are the §I outcomes (`protocol.md:368–428`, `:201`) and parallel A35’s, and the no-retry and TID-reuse rules are consistent with B10 and A3’s adoption rule; BR-6 all insertion anchors are exact and the Round D and Round B-2 binding sentences are present; BR-7 the Round C consequence is true at the cited J2 lines, the §J delta is one flags value plus object scope on the existing `pidfd_open` number, and the residual is honest; BR-8 the form holds (eleven token-identical blocks after the three cite-name corrections); BR-9 the labels are correct; BR-10 no option with less surface satisfies the clause, and the §I rows C10, O04, B09/B10 are reused unamended. Review r1 SHOULD-1 is recorded, not substituted (the parent does not edit author text); verbatim: **SHOULD-1** — r2 line 56 (§4 "Before the open"): "Require `tid != tgid` and agreement across entry, event, return and initial wait." The clone **entry** is the creator's own syscall and carries no newborn TID; "agreement across entry" could be misread as requiring the creator TID to equal the newborn TID. The preceding "Authority" paragraph already disambiguates (entry = independently checked `CLONE_THREAD` flags/site; event/return/initial-wait = the same newborn), so this is precision only, not a false sentence. Replacement: "Require `tid != tgid` and agreement of the newborn TID across the event message, creator return and initial wait, with the entry's independently checked `CLONE_THREAD` flags and site on the creator TID." The Round C author reads §4 with this precision note. The cause is Round C attempt 47 (`E/b4-w3-g4-impl-c-attempt47.log`, final message `:11163–11165`, status `:11167–11178`, 213,798 tokens, ended 2026-12-26T10:42:37Z): “blocked: no filed live-handle acquisition for a registered non-leader CLONE_THREAD birth under the closed J2 projection”. Decisions 1 (the kernel object and flags of a registered non-leader’s live handle: `pidfd_open(tid,PIDFD_THREAD)` at its own initial stop) and 3 (private replay of flags, target, live poll and join before the first resume) are meaning amendments; decisions 2 (`handle:H` references the retained acquisition registration) and 4 (acquisition grants no continuation and consumes no §E position; A19/A20 order and A3 terminal scope unchanged) are clarifications, filed under the owner’s standing directive, reversible by veto; §10’s owner sentence is the change-control instrument. The parent applied the reviewed text: the record section was inserted after the addendum 35 section (after its blank `:1030` at HEAD `ff12cc33`, before `:1031`), verbatim with the “> ” insertion markers removed and its “review pending” line included, this note being the disposition it announces; `protocol.md` gains the §E paragraph after `:218` and its blank `:219`, the §D paragraph after `:181` and its blank `:182` and the §B paragraph after `:106` and its blank `:107` (488 → 494 lines; the §E rows, the §I rejection table and every L row are unrevised); `g4-bind-design.md` gains the paragraph after `:190` and its blank `:191` (400 → 402 lines). The Round D sentences (§7) and the Round B-2 sentences (§8) bind those tasks when they are written. The Round C task edit (§6 consequence, §8 vectors, the task rules and the re-pinned line numbers) is applied with the task re-pin. Line numbers at HEAD `ff12cc33` are cited as such; after this filing every record line from `:1031` shifts by 12 (the section) and the copy filed below is new (163 lines appended); every protocol line from `:108` through `:182` shifts by 2, from `:183` through `:219` by 4 and from `:220` by 6; every design line from `:191` by 2.

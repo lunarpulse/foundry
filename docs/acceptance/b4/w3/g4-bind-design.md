@@ -189,6 +189,8 @@ At the joined workload child, independently sample and consume each registered b
 
 On the active F child, continue each qualified ordinary syscall stop once on its own durable native evidence within the registered bound. Continue its stopped workload return once after binding that native return to the durable result. Reconcile every release to the next registered cut or exit event under addendum 35 §4.
 
+At a verified service infrastructure thread’s initial stop, bind its actual creation and pinned task to a retained `PIDFD_THREAD` pidfd under addendum 36 §4. Require that thread’s live handle before first resume and its tracer-owned terminal evidence at exit. The waitable group retains its own handle and reap.
+
 After the verified client exec event, retain any observed paired syscall return on the reader’s native stream. At that exit apply addendum 22 §4 and the independent consume-before-release order at :164. Verify the zero result and record one actual continuation against the exit’s own consumed held original. Establish a direct successor from continuous evidence when the exit is undelivered.
 
 Extend the native service-launch exception at :176 to the conditional exit in addendum 23 §4. Verify the service’s zero syscall result against its checked entry across verified slot-6-free exec. Release once on the exit’s own fsynced native original. Complete enrollment on its successful recorded resume or on continuous evidence of direct passage to the registered LV01 creating entry.
