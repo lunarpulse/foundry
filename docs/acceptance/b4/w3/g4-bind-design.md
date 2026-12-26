@@ -183,6 +183,8 @@ In `LV01 verified`, the enrolled custody service creates the designated `admit-l
 
 The vfork scheduling rule in §3 explains why the designated LV01 and LV02 profiles require a fork form under addendum 32 §4. Refuse a suspended-parent form at entry. If a vfork birth is already observed, retain each task’s actual wait and account for shutdown. Designated client release begins at the joined newborn’s initial stop.
 
+Each registered workload process birth requires one exact fork-form launch under addendum 33 §4. Refuse suspended-parent forms at entry. Keep the child stopped through the matched join and successful creator-return release. A service or verifier launch qualifies only on its observed site, operands, parentage and child image profile.
+
 After the verified client exec event, retain any observed paired syscall return on the reader’s native stream. At that exit apply addendum 22 §4 and the independent consume-before-release order at :164. Verify the zero result and record one actual continuation against the exit’s own consumed held original. Establish a direct successor from continuous evidence when the exit is undelivered.
 
 Extend the native service-launch exception at :176 to the conditional exit in addendum 23 §4. Verify the service’s zero syscall result against its checked entry across verified slot-6-free exec. Release once on the exit’s own fsynced native original. Complete enrollment on its successful recorded resume or on continuous evidence of direct passage to the registered LV01 creating entry.

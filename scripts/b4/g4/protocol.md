@@ -174,6 +174,8 @@ At each designated client’s creating entry require the single fork form regist
 
 From the successful LV01 creator-return release, reconcile the service’s separately bounded native traversal under addendum 29 §4. Require coverage through the authenticated LV01 receive before spend. Carry the native position across the qualified LV01 pair and require complete replay to the pending LV02 creating entry before its addendum 21 release.
 
+In either service window, hand each independently registered workload birth to addendum 33 §4 before ordinary transit. Require the covered predecessor, exact fork form, durable return-linked join and three successful creator continuations before the newborn’s first `held`. Carry the same window position, counts and deadlines across the birth.
+
 From the successful LV02 creator-return release, reconcile the service’s separately bounded native traversal under addendum 30 §4. Require the covered service prefix and addendum 27 qualification before the sole N2 spend.
 
 In either inactive client launch prefix, resolve the conditional `execveat` exit after the verified exec-event resume under addendum 22 §4. A delivered exit requires its own successful `held/consume/resume` before the next cut. For direct passage to the registered successor, require continuous coverage. Preserve workload and nonce state on both branches.
@@ -242,6 +244,8 @@ The service’s conditional `tree.exec,exit,322,null` cut has null `fd_slot` and
 Each registered service transit occurrence before LV01 creation uses its own fsynced reader-native stop and one linked zero-signal `PTRACE_SYSCALL` attempt under addendum 28 §4. These originals occupy only the native stream. They produce no holder sample, stop ACK, consume, consume return or §E position. The creating entry takes its own addendum 20 release.
 
 Between the LV01 creator return and the LV02 creating entry, each qualified ordinary service stop takes one reader-native, zero-signal `PTRACE_SYSCALL` on its own fsynced original under addendum 29 §4. Fsync its linked attempt. These originals occupy no §E position and obtain no holder sample, consume, ACK or consume return. The matched creating entry takes its own addendum 21 release.
+
+At a registered workload birth, each fsynced native `clone_entry`, `birth_event` and `clone_return` authorizes one reader-issued, zero-signal `PTRACE_SYSCALL` on its creator TID under addendum 33 §4. Finish the join before return release. The three cuts occupy zero §E positions. The newborn’s pending initial stop requires its own `held/consume/resume`.
 
 After the LV02 creator return, each qualified ordinary service stop authorizes one zero-signal `PTRACE_SYSCALL` on its own fsynced native original under addendum 30 §4. Fsync its linked attempt.
 
