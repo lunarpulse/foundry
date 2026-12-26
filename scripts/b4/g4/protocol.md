@@ -154,6 +154,8 @@ Before the first LV01 client launch cut, admit the registered service launch as 
 
 In the checkpointed service loop, resolve the first post-exec wait under addendum 23 §4. Require the delivered exit’s successful native continuation or continuous evidence of direct passage to the pending LV01 creating entry before releasing that entry under addendum 20. Keep the pin through client admission and request. Launch leaves workload empty and both nonces unspent.
 
+Apply addendum 28 §4 from the service’s traced exec release. Complete enrollment on the successful recorded paired-exit resume or on the first qualified, fsynced direct entry. Require continuous bounded native replay through the pending LV01 creating entry before its A20 release. Keep the qualified checkpoint, empty workload and both unspent nonces.
+
 Before reader genesis, resolve the holder’s first post-exec wait under addendum 24 §4. Require a successful recorded continuation from the delivered paired exit or continuous native evidence of direct passage to the registered successor before forming B. The holder’s independent durable genesis consume qualifies the checkpoint. Both request nonces remain unspent.
 
 At checkpoint the holder qualifies its genesis consume by the three §E proof stages in addendum 26 §4. The native reader checks the pair during the registered checkpoint observation. Before the first request the independent coordinator reopens both streams and admits the checkpoint once on the complete proof and all existing §D comparisons.
@@ -226,6 +228,8 @@ For the designated client’s observed paired `execveat` return, use `tree.exec,
 On the registered no-close route the first syscall entry after the traced exec-event release may authorize one native continuation under addendum 27 §4. Its stop and continuation occupy only the reader’s native stream. The omitted exit occupies no position. Each registered client cut retains its own held, consume and resume.
 
 The service’s conditional `tree.exec,exit,322,null` cut has null `fd_slot` and null `metadata`. Its durable entry-linked native `exec_return` authorizes one native resume targeting that exit. Both occupy the enrolled reader’s native stream only. The holder supplies no sample, stop ACK or consume return. An undelivered exit occupies no position.
+
+Each registered service transit occurrence before LV01 creation uses its own fsynced reader-native stop and one linked zero-signal `PTRACE_SYSCALL` attempt under addendum 28 §4. These originals occupy only the native stream. They produce no holder sample, stop ACK, consume, consume return or §E position. The creating entry takes its own addendum 20 release.
 
 The holder’s pre-genesis `tree.exec,exit,322,null` cut has null `fd_slot` and null `metadata`. Its fsynced entry-linked native `exec_return` authorizes one native resume targeting that exit. The holder supplies no sample, ACK or consume. These originals occupy only the reader’s native stream. An undelivered exit occupies no position.
 
