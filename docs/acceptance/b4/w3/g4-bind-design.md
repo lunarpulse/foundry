@@ -200,6 +200,8 @@ Bind both active cuts of each row to one waitable, joined service child distinct
 Each bind principal independently reopens the peer’s marker and terminal proof under addendum 40 §4. Keep holder and service live through both qualifications, actual peer reopens and recorded completions. Orderly shutdown then attributes its accounting to the verified reader bind.
 The reader qualifies genesis under addendum 41 §4 before releasing the matched clock entry on its own durable stop. The holder reopens the reader journal through terminal proof before its independent consume. The reader checks the qualified pair locally and the coordinator independently replays both proofs. Both genesis survivors use the qualified target and affected-source boundary in addendum 41 §4.
 
+At each pre-spend receive, keep the service’s matched receive-original fsync exit pending while the reader qualifies the release and receive on its native source. Require terminal proof before continuation and the service’s independent reopen before spend. Replay both the stop-linked continuation and the live gate observation under addendum 42 §4.
+
 
 After the verified client exec event, retain any observed paired syscall return on the reader’s native stream. At that exit apply addendum 22 §4 and the independent consume-before-release order at :164. Verify the zero result and record one actual continuation against the exit’s own consumed held original. Establish a direct successor from continuous evidence when the exit is undelivered.
 

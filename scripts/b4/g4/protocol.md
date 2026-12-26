@@ -194,6 +194,8 @@ At `campaign.bind` apply addendum 40 §4. Custody verifies the qualified reader 
 
 At LV01 checkpoint apply addendum 41 §4. Require the reader’s three genesis proof rows before clock-entry release and the holder’s verified reopen through reader `dir` before its consume. The coordinator independently checks both markers and all six proof raws before credit. Both request nonces remain unspent.
 
+Before either request spend apply addendum 42 §4. Hold the matched service receive-original fsync exit through terminal reader-native proof, release it once on its own durable stop, and require the service gate’s actual independent reopen before atomic admission of the same occurrence. Preserve known nonce state and latch inspection on loss.
+
 From the successful LV02 creator-return release, reconcile the service’s separately bounded native traversal under addendum 30 §4. Require the covered service prefix and addendum 27 qualification before the sole N2 spend.
 
 In either inactive client launch prefix, resolve the conditional `execveat` exit after the verified exec-event resume under addendum 22 §4. A delivered exit requires its own successful `held/consume/resume` before the next cut. For direct passage to the registered successor, require continuous coverage. Preserve workload and nonce state on both branches.
@@ -280,6 +282,8 @@ Each qualified ordinary row-child wait in an addendum 39 §4 interval authorizes
 Apply the three proof stages to each bind on its own registered source under the independently frozen bind cutoff. Keep proof PD and allocation null. Custody’s bind target names the exact reader bind including LF. Follow addendum 40 §4 for all eight physical positions, qualified loss target, affected-source coverage and survivor ownership.
 
 Apply the three stages to reader genesis at globals 2–4 under the independently frozen publication cutoff. The holder consumes the exact LF-inclusive genesis at global 5 and qualifies its consume at 6–8. Each proof continues its own writer’s journal. The LV01 arm packet names genesis at global 1.
+
+The pre-spend qualification and its three proof stages occupy only the registered reader-native source. They consume zero §E positions. At this cut retain the last complete §E tip and report the affected native source’s covered boundary under addendum 42 §4.
 
 After the LV02 creator return, each qualified ordinary service stop authorizes one zero-signal `PTRACE_SYSCALL` on its own fsynced native original under addendum 30 §4. Fsync its linked attempt.
 
