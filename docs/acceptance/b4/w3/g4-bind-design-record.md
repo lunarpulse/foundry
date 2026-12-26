@@ -980,6 +980,18 @@ A8 held-stop handling, A9 controller ownership and A25 launch releases retain th
 
 **Change control.** This adds native holder release authority and amends §D prefix admission. A25 departure, A26 proof and survivor boundaries, held-stop releases, service registrations, terminal accounting and §E positions retain their filed meanings. Owner veto stops Round C and reopens this decision.
 
+## Addendum 32 · Designated client creation under vfork (round A-33)
+
+**Cause.** Attempt 43 stopped before editing. A vfork creator cannot supply the return required by the client join while the newborn remains at its initial stop.
+
+**Authoring.** Read-only design against chain 106, `e952d7594cf22bbf9c6ef6f338b2960c8789d697`.
+
+**Review.** Cross-family review pending at authoring. The parent records its disposition at filing.
+
+**Decision.** Apply addendum 32 §4 at both designated client births. Register one exact fork form per client. Refuse `vfork` or `CLONE_VFORK` at the creating entry. Account for an unexpected followed birth through shutdown.
+
+**Change control.** This narrows A20/A21 creation-profile admission and qualifies A29 item 8. The three creator releases, return-linked join and newborn’s initial consume retain their filed meanings. Owner veto stops Round C and reopens this decision.
+
 ## What acceptance does not change
 
 - The live `reader_required` refusal stays. `custody.py:884` refuses until L1–L9 of design §9 are
@@ -6521,3 +6533,190 @@ ADDENDUM_A32_END
 # B4 W3 · G4 reader binding · addendum 31 filing note (parent)
 
 Addendum 31 (round A-32) was filed at chain 105 after cross-family review r1 ACCEPTED (MUST 0, SHOULD 2, anchors_checked=58) by `deepseek/deepseek-v4-pro` (omp read,grep,glob, thinking high), 2026-12-26T04:59:26Z–05:09:37Z (`E/b4-w3-g4-bind-addendum-31-review-r1.log`, SHA-256 `d9ecd8556e1b9cd6305975ef1ec1adea3cf9be74ce1e1cbad902a28774ae469c`), on the reviewed text `E/b4-w3-g4-bind-addendum-31-r2.md` (180 lines, SHA-256 `bcd5c8543850b748f39b946768533c15f1c7b57ed4d497232c86f91153d662fe`). That text is the author’s form-only revision r2 of its own final message `E/b4-w3-g4-bind-addendum-31-raw.md` (165 lines, SHA-256 `4de5ff341d83ca03e6f81e12888643549d91229f78197e8b668809343426ddaa`; copied by program from the last `codex` block of `E/b4-w3-g4-bind-addendum-31-attempt1.log`, the stream copy `:2777–2941` identical to the echo copy `:2944–3108`). The raw had twenty-nine lines over the 400-character form limit — raw lines 12 (418), 13 (405), 14 (420), 15 (438), 16 (448), 18 (435), 44 (412), 45 (408), 46 (431), 51 (447), 55 (430), 59 (448), 63 (427), 65 (433), 67 (416), 69 (402), 71 (431), 73 (454), 75 (425), 77 (455), 81 (427), 83 (457), 85 (418), 87 (437), 89 (447), 123 (416), 125 (405), 139 (402), 143 (407) (twenty-one prose paragraphs and eight numbered items; the §2 table rows were within the limit) — and the author re-wrapped those lines and merged eight adjacent paragraph groups (raw 18–20, 51–55, 57–59, 61–65, 67–71, 73–77, 79–83 and 85–89; twenty-eight paragraphs, fourteen blank lines between them removed) read-only (`E/b4-w3-g4-bind-addendum-31-r2-task.md`, SHA-256 `35aaba651ac01a1de99b25066a0079a99443e2dbb8b82405a4f6f3104afbb943`; `E/b4-w3-g4-bind-addendum-31-r2.log`, 2026-12-26T04:43:32Z–04:45:38Z, 20,353 tokens, lines_opened=183, quotes_checked=60, files_written=0) and the parent spliced its twenty blocks by program (`E/splice-a32-r2.py`, `E/b4-w3-g4-bind-addendum-31-r2.diff`, SHA-256 `82d108410687b54cfd0117c4eee739f633128465c1feaed38f441d6115ca0b97`), verifying whitespace-token identity of every block, the blank-only merges and the verbatim carry of both tables (fourteen rows; no table or blockquote line was over the limit or touched); re-verified at this filing. The longest r2 line is 398 and the filed text (r2 lines 1–173) is within the 180-line limit. The raw was authored read-only by `codex gpt-6.2-astra`, attempt 1, 68,017 tokens, quotes_checked=141, files_written=0, 2026-12-26T04:36:52Z–04:40:30Z, on the task `E/b4-w3-g4-bind-addendum-31-task.md` (SHA-256 `606c113294ab348ec2adb8e2fc8e33ffca7d24564d41b2377e9af36b045f39e1`). The cause is Round C attempt 42 (`E/b4-w3-g4-impl-c-attempt42-blocked.log`, final message `:6652–6671`): after the reader releases the holder’s first `clock_gettime` entry with A25’s entry-targeted `PTRACE_SYSCALL` (`reader.c:781`), the holder’s next wait is the paired clock return, which A25 excludes (`record.md:5294`), A26 grants no continuation for (`record.md:5460–5463`) and A26 §7 assigns the per-stop traversal registration to Round D (`record.md:5551`) — and the holder must stay live past the checkpoint for its held consumes and returns. Review r1 dispositions: BR-1 the gap is real, the stop list (§1 items 1–8) matches `holder.c:330–345`, `holder.c:4023–4091`, `holder.c:4105–4147`, `holder.c:4231–4262,6582` and `holder.c:7183–7185,7214–7220`, “omission” is fair because A25’s release is deliberately `PTRACE_SYSCALL`, and the holder is live after checkpoint; BR-2 each ordinary-stop original is exact and enforceable, the fourth cap follows the A28/A29/A30 per-window-K pattern (K counts stops, not time), the end original is classified by the registered exit-event reference and holder TID (`reader.c:735–741`), and the exit-only projection is `protocol.md:208–212`; BR-3 decision 2 mirrors A30’s decision 2 (`protocol.md:173`), the checkpoint credits while the next holder wait is still pending, and the G4 holder does not park on a barrier pipe (`design.md:65`); BR-4 confirmed — `C` and the proof rows have no tracer release, and A8’s “fsyncs its one-use marker before any tracer continuation” governs the reader’s held-cut release, not the holder’s own journal writes; BR-5 confirmed (`reader_syscall` supplies number and operands at entry, `unshare` is not a creation form, a reparented-but-never-attached grandchild is not a tracee and falls under the subreaper shutdown accounting A29/A30 file); BR-6 confirmed except the §I row (SHOULD-1); BR-7 §8 mirrors A30’s and A26’s §8, `prep_types.py:774` is the inspection return and the loss veto is at `prep_types.py:750–773`; BR-8 all four insertions are anchored exactly and classified (no wire key, tag, reason, channel or `_Static_assert` change) and the owner sentence is accurate; BR-9 the form invariants are confirmed and §6’s projections stay inside J2’s function/syscall set (`reader.c:717–741,779–786,1586–1592,2124–2133`); BR-10 no lighter option is sound (deferred fsync is rejected by A28’s loss rule and the genesis spend inside the window; `PTRACE_CONT`-to-exit is rejected by A27 because later held cuts need ptrace stops; the G4 route has no mandatory park; sharing A30’s class would rewrite TID-specific text; self-stops add signal surface; a source schedule has no qualified count). SHOULD-1 — the §I rejection table (protocol.md §D “§I rows F01–F10, D01–D14 and O01–O10”) still catalogues no native-transit refusal; §4’s “Refusal and loss” prose is the operative rule; the same SHOULD the A27, A28, A29 and A30 reviews raised; recorded, not substituted. SHOULD-2 — §8’s negative vectors do not name four edge cases the predicates cover: an exit event from a different holder birth/TID, a second holder instance offered as the holder, K exhausted exactly at the classified exit-event wait (exit-only still applies), and a park that never wakes after qualified `C` (deadline); the reviewer recommended adding them to the list; recorded, not substituted. Decisions 1 and 2 are meaning amendments and decision 3 a clarification, filed under the owner’s standing directive, reversible by veto; §10’s owner sentence is the change-control instrument. The parent applied the reviewed text: the record section was inserted after the addendum 30 section (after its Change control line `:969` at HEAD `ce0ef9bc`, before the blank `:970`), verbatim with the “> ” insertion markers removed and its “review pending” line included, this note being the disposition it announces; `protocol.md` gains the §D paragraph after `:163` and its blank `:164` and the §E paragraph after `:244` and its blank `:245` (468 → 472 lines; the milestone table, the §E rows, the §I rejection table and every L row are unrevised); `g4-bind-design.md` gains the paragraph after `:196` and its blank `:197` (390 → 392 lines). The Round D sentences (§7) and the Round B-2 sentences (§8) bind those tasks when they are written. The Round C task edit (§6 consequence, §8 vectors, the task rules and the re-pinned line numbers) is applied with the task re-pin. Line numbers at HEAD `ce0ef9bc` are cited as such; after this filing every record line from `:970` shifts by 12 (the section) and the copy filed below is new (187 lines appended); every protocol line from `:165` through `:245` shifts by 2 and every protocol line from `:246` by 4; every design line from `:198` by 2.
+
+# B4 W3 · G4 reader binding · Addendum 32 (round A-33) · The designated client’s birth under `vfork` · as filed (E/b4-w3-g4-bind-addendum-32-r2.md)
+
+# B4 W3 · G4 reader binding · Addendum 32 (round A-33) · The designated client’s birth under `vfork`
+
+## 1. Gap confirmed
+
+**Both designated births have the cycle.** A20 and A21 require the creator’s positive return to form `birth_join`, the durable join to release that return, and three successful creator continuations before the first client `held`. That first `held` belongs to the **newborn’s initial stop**. The exec entry is a later cut. `record.md:4407–4409,4452–4460,4615–4625`, `protocol.md:169–171,224–230`.
+
+The following orders are per TID. The reader preserves actual delivery order across TIDs. `TRACEFORK`, `TRACEVFORK`, `TRACECLONE`, `TRACEEXEC` and `TRACEEXIT` follow the child under `SEIZE`. Syscall tracing must be selected separately at each applicable resume. `reader.c:52–53,100`, `design.md:67`, `w2-protocol.md:83,89`.
+
+1. **Plain fork or registered fork-equivalent clone, creator TID.** Creating syscall `ENTRY` → creator creation event and kernel child ID → paired syscall `EXIT` with positive child ID. Each of the first two stops needs its own continuation to reach the next. The reader holds the return until the join. `record.md:4452–4456,4615–4619`.
+2. **Same birth, newborn TID.** The seized child presents its initial `PTRACE_EVENT_STOP`. Its wait may be collected before the creator event, between event and return, or while the observed return is pending. It stays stopped. Once the join is durable and the third creator continuation succeeds durably, that same initial wait supplies the first `held`. `record.md:4407–4409,4572,4621–4625`.
+3. **Subsequent client stops.** Initial consume and resume → each registered launcher setup entry and paired return → checked exec entry → successful exec event with verified image on the same handle → paired exec return if delivered. Each delivered launch cut takes its own filed release. `protocol.md:224,228–232`, `design.md:184`, `record.md:6164–6165`.
+4. **J2’s example.** `reader.c:2064` releases an **already collected** initial stop. The wait at `:2065` is for the `fcntl` entry. `:2073–2084` records `F_SETFD`, its successful zero return and the next exec entry. `:2102–2117` records the exec entry and event. This illustrates stop shape, without establishing either client’s setup schedule or authorizing J2 bootstrap releases on it.
+5. **`vfork(2)` 58.** If the entry is continued, the creator presents `PTRACE_EVENT_VFORK` with the child ID. Continuing that event leaves the creator waiting in the kernel.
+   The child presents its initial stop. Successful launch would require the child to pass that stop, any registered setup pair and the exec entry before exec can release the creator’s wait. Child exit is the other completion path.
+6. **`clone` 56 or `clone3` 435 with `CLONE_VFORK`.** The same creator event and dependency apply. Test the `CLONE_VFORK` bit independently of `CLONE_VM`. On successful exec there can be a child exec-event wait and a creator positive-return wait. Their delivery has no required cross-TID order. A failed exec entry alone cannot satisfy the dependency. `design.md:67`, `w2-protocol.md:83,89`.
+7. **Interruptions.** Signal delivery, including `SIGCHLD`, a group-stop, unexpected event, exit event or terminal wait can intervene on its actual TID. A child’s exit can unblock a creator while destroying the required live client join. Record the observed wait and apply §4. J2 enables no `TRACEVFORKDONE` stop on which this design could rely. `reader.c:52–53`, `record.md:5980–5983,6359–6360`.
+
+`design.md:67` and `w2-protocol.md:83` identify the need to schedule a vfork child. Neither supplies a durable release original for these designated children. `record.md:394–395` describes a pre-B bootstrap whose initial release itself follows a durable join. A18 supplies a joined client subject. A20 and A21 release the **service TID**. An early child wait supplies evidence only.
+
+The ordinary chain cannot break the cycle. `_at_stop` requires an active row and requires consumption for `resume`. A18’s pre-request self-loop permits the registered inactive client cut only with its joined identity. The holder must consume the exact pending `held`. `prep_types.py:673–678`, `record.md:4098,4109,4623–4625`, `protocol.md:190–192`.
+
+A29 names fork/vfork/clone at the LV02 boundary. The option tables at `record.md:5998,6188` enumerate observable events in re-arm alternatives. A31’s classifier at `:6405–6406` applies to the **holder**.
+The corresponding service discriminator is at `:6035–6038`. W1 requires birth coverage for every actual descendant, including a refused vfork child. It confers no right to complete that launch. `w1-contract.md:197`.
+
+`custody.py:669–672` pins a private executable and uses `subprocess.run`. `:1274–1277` launches an observer with `Popen`. Both set `close_fds=True`. The `os.fork()` at `:1121` belongs to provisioning and is excluded here.
+None identifies a designated client site. A service can provide a registered fork-form launch, but these sources establish neither client’s actual creating syscall. `record.md:5979,5991`.
+
+The host probe shows syscall 58, the child entering `execve`, then the parent returning before the child’s exec return is printed. It establishes neither service-image behavior nor ptrace wait delivery for G4. `E/b4-w3-g4-vfork-probe-20261226.txt:1–5`.
+
+## 2. Options evaluated
+
+The two tables share option numbers. “Traced attempt” means one reader-issued, zero-signal `PTRACE_SYSCALL` against the exact pending original.
+
+| Option | Authorizing observation and form | Who releases, with which request | Coverage to join and first `held` |
+|---|---|---|---|
+| i. Restrict registration | Exact fork-form entry, matching event, paired positive return | Reader, one traced attempt per fsynced creator original, third after join | Continuous native prefix, live child join and three successes lead to A18 at the pending initial stop. |
+| ii. Child first | Would need a registered finite count and separate fsynced child originals for the initial stop, each setup entry/exit and exec entry | Reader would issue a traced attempt per child original before join and hold at exec event | Would need pre-exec identity captured before exec, child-to-event links, then creator return, durable join and third release. |
+| iii. Refuse at event | Actual `PTRACE_EVENT_VFORK`, status and child ID | Reader issues zero launch attempts at the event or on the child | Preserves both birth halves as observed. Cannot recover the pre-creation gate. |
+| iv. Service change only | A build or source promise of `fork` | No observation in the promise authorizes ptrace | Supplies an expected profile. Actual entry, event, return, join and child wait are still owed. |
+| v. Join on early child wait | `birth_stop` and creator event, with return still absent | No filed request releases the child on these two originals | Missing `return_ref` prevents the A18 subject and first ACK. |
+
+| Option | Evidence on form, TID, count or order deviation | New surface | Verdict |
+|---|---|---|---|
+| i | Retain first mismatched entry or wait, actual owner, last durable attempt and cursor. Apply §4. | Narrower registration and §D entry predicate | Adopt for LV01 and LV02. |
+| ii | Would need each actual stop, reserved attempt, result, count, pre-exec sample and first excess or missing link | New unconsumed child releases, join across exec, changed first `held`, ACK subject and launch prefix | Reject. A18 cannot start `admit-local` at the exec event under its filed meaning. |
+| iii | Preserve event/message and any early or later initial wait at actual positions. Account for both tasks. | Existing unexpected-event and loss handling | Adopt as containment after an anomalous birth. Entry remains the primary refusal point. |
+| iv | A correct image can still present a different syscall or flags. Retain the actual entry. | Service launch qualification | Accept only with i. |
+| v | Preserve the early wait and missing return. A later return cannot validate an earlier release. | Would remove a required join member and move the release boundary | Reject. |
+
+## 3. Decisions
+
+1. **Meaning amendment to designated-birth admission.** Narrow A20 §4 and A21 §4 to §4’s fork forms. Qualify A29 item 8 accordingly. Its event vocabulary remains available for detection. The general vfork scheduling sentence in `design.md:67` supplies no exception at either designated birth. `record.md:4446,4452,4609,4615,5982`.
+2. **Clarification of release ownership.** Keep the three creator releases, join before return release, first `held` at the initial stop and A18’s per-stop consume. Pre-join child attempts permitted: zero. Moving `held` to exec or adding even one native child continuation without its consume would be a separate meaning amendment. `record.md:4098,4109,4454–4460,4617–4625`.
+3. **Clarification of wire and phase effects.** The added predicate qualifies the births in `design.md:180,182` and `protocol.md:169,171`. The release rules there and at `protocol.md:228,230` stand. A18 §4, `held`, `resume`, ACK, checkpoint proof, milestone arrows, spends and all §E positions retain their filed meanings. `protocol.md:183,190–195,224–232`.
+4. **Binding placement.** File §5’s Round D sentence with per-stop registration and release, and its Round B-2 sentence with reducer and canonical-vector coverage. Their respective authorities are `record.md:4466–4468,4502–4504,4631–4633,4667–4669`.
+
+## 4. The designated client birth under vfork
+
+**Register one exact form independently per client before launch.** For LV01 bind `prepare-store,N1` to B, qualified checkpoint and completed service enrollment. For LV02 bind `admit-local,N2` to the same B, service pin and qualified LV01 pair. The following are the permitted amd64 registration choices. Each row’s registration selects exactly one. Runtime fallback is forbidden.
+
+| Creating syscall | Exact permitted flag form | Required event |
+|---|---|---|
+| `fork` 57 | No flags operand. Do not interpret unused argument registers as flags. | `PTRACE_EVENT_FORK` |
+| Legacy `clone` 56 | Full flags word equals `SIGCHLD` alone, including the low-byte exit signal. | `PTRACE_EVENT_FORK` |
+| `clone3` 435 | Full flags field equals zero, separate `exit_signal=SIGCHLD`, exact registered size and fork-equivalent operands. | `PTRACE_EVENT_FORK` |
+
+These deliberately narrow clone profiles create a separate process with the service as real parent. Additional flag bits require a different approved profile. For `clone3`, qualify the actual bounded argument block and its stability through kernel use from existing pinned observations. Pointer and size alone cannot prove flags. If the image cannot supply that proof, the form is unavailable.
+
+**At entry.** Classify every creation form before ordinary transit. Match phase, predecessor, service birth, live handle, exact TID, image, instruction site, syscall, full registered operands, flags, parentage and launcher.
+A known forbidden profile fails registration. An observed 58 or `CLONE_VFORK` at the designated entry gives `packet_binding` before ptrace. The creator remains stopped and this call has created no child.
+A different proved form, flag word, site or substituted TID also gives `packet_binding`. Incomplete syscall information, unreadable operands or unproved stability gives `reader_coverage_required`.
+Preserve the offending native observation at its actual position. The service must provide a qualifying launch at the registered site to participate. The tracer cannot rewrite flags, switch creation calls or retry through another site.
+
+**At the three creator cuts.** Finish the applicable reads and checked closes. At each stop fsync raw wait/status, TID, event, stopped-task sample, time, applicable syscall/event evidence and continuing source position in its native original. At entry retain `clone_entry` with creator birth, site mapping and checked operands. Only its exact match authorizes the first traced attempt.
+At the expected event retain `birth_event`, its `GETEVENTMSG` child ID, matching entry and successful entry attempt. Fsync before the second traced attempt. At the paired exit retain `clone_return`, entry reference and actual positive child ID. Match that ID to the event and initial-wait TID. Keep the return pending.
+
+Record and fsync the actual child `birth_stop`, live `handle` and `birth_join` against B. The join retains `child,creator,fork_ref,handle_ref,initial_ref,return_ref,task`. Verify boot, namespace, TGID, TID, start, real parent, tracer and launcher on the stopped child. Preserve its original stop time. Only the durable matched join permits the third traced attempt, targeting `clone_return`.
+
+Before each attempt recheck the original, TID, handle, tracer, live peers, lease, barrier, cursor, deadline and veto. Reserve once. Fsync the linked native `resume` with target, request, signal, timing, actual return and errno. Only timely durable success advances that TID. Reconcile interleaved originals at physical positions under their actual owners. `record.md:4448–4464,4611–4629`.
+
+**First client release.** Resolve the six-member pre-exec subject from the still-stopped joined child. Emit `before,LV01,prepare-store,N1` or `before,LV02,admit-local,N2`, `step=row`, unique registered step nonce, `tree.birth,birth,null,null`, null slot and metadata. The holder verifies the 21-key ACK and independent child sample, fsyncs its consume and returns its reference.
+The reader verifies the return, reopens the consume, passes `pre_release` and rechecks vetoes before one child resume. At verified exec link the full birth on the same handle. Creator stops occupy only the native stream. `protocol.md:190–192,224,228–232`, `record.md:4460,4623–4625`.
+
+**Prefix.** LV01 keeps `checkpointed`, `active=None`, empty work and both nonces unspent. LV02 keeps `LV01 verified`, `active=None`, empty new-row work, N1 spent and N2 unspent.
+Require A28’s covered arrival at LV01 and A29’s covered arrival at LV02. The successful return releases seed A29 and A30 respectively. Only the subsequent authenticated request can spend its nonce. `protocol.md:153–175`, `custody.py:964–980`.
+
+**Refusal after birth.** An unexpected `PTRACE_EVENT_VFORK`, including one presented without a covered entry, gives `reader_coverage_required`.
+Retain the actual creator stop and event ID, collect any auto-attached initial wait under its own TID, hold both for shutdown, disarm siblings and latch `inspection_only` on lost coverage. W1 following, terminal inspection and actual-owner reap still apply. No discovery resume.
+A fourth creator attempt, a pre-join child attempt, an exceeded transit cap, signal/group-stop interrupting this chain, unexpected event, failed sample/close, missing initial wait, dropped or replayed native original, or an unpaired exit gives `reader_coverage_required`.
+Preserve a failed attempt and errno. Expiry gives `deadline`, including while a task is blocked. `record.md:6035–6038,6054–6061,6428–6432`.
+An exec event before the initial `held` proves a broken stop sequence. Refuse coverage there and preserve the actual image; a substituted image at an otherwise valid identity comparison gives `packet_binding`.
+Newborn exit before `held` or creator death while blocked leaves an owed join or continuation missing. Refuse coverage, preserve actual exit-event, terminal and reap evidence or its missing phase. Never synthesize a return.
+
+**Loss.** On loss or uncertain continuation/result fsync, close gates, revoke pending releases and latch `inspection_only`. Preserve native pending targets, attempts, durable prefix, torn suffix, attained milestones and actual spends. No retry or credit from later evidence. Effects beyond coverage remain unknown. `design.md:137–141`, `protocol.md:195,260–267`.
+
+Use the last complete §E tip at ordinary loss, the affected source’s actual covered cursor, `unknown_from=last_covered.length`, incremented loss count and detector birth/time. `pending` names an independently outstanding §E `held`, otherwise null. At a seal cut target qualified consume, else qualified seal, else preceding established tip. Preserve physical sequence and cursors.
+Only the surviving controller attributes `reader-death` on its own cursor. Holder death vetoes release. Preserve actual kill attempt/errno, terminal inspection and raw reap or explicitly missing phase. A refused entry with intact coverage does not manufacture a loss row. `protocol.md:195,264–267`, `record.md:6058–6061,6438–6439`.
+
+## 5. Insertions
+
+`docs/acceptance/b4/w3/g4-bind-design-record.md` after `:981` and blank `:982`, before `:983` “## What acceptance does not change”.
+
+> ## Addendum 32 · Designated client creation under vfork (round A-33)
+>
+> **Cause.** Attempt 43 stopped before editing. A vfork creator cannot supply the return required by the client join while the newborn remains at its initial stop.
+>
+> **Authoring.** Read-only design against chain 106, `e952d7594cf22bbf9c6ef6f338b2960c8789d697`.
+>
+> **Review.** Cross-family review pending at authoring. The parent records its disposition at filing.
+>
+> **Decision.** Apply addendum 32 §4 at both designated client births. Register one exact fork form per client. Refuse `vfork` or `CLONE_VFORK` at the creating entry. Account for an unexpected followed birth through shutdown.
+>
+> **Change control.** This narrows A20/A21 creation-profile admission and qualifies A29 item 8. The three creator releases, return-linked join and newborn’s initial consume retain their filed meanings. Owner veto stops Round C and reopens this decision.
+
+`scripts/b4/g4/protocol.md` §D after `:171`, ending “the LV02 nonce unspent.”, and blank `:172`.
+
+> At each designated client’s creating entry require the single fork form registered under addendum 32 §4. Compare the actual service syscall and full flag form before entry release. Refuse `vfork` or `CLONE_VFORK` with `packet_binding`. Require the covered three creator continuations and return-linked join before the client’s initial `held`.
+
+`scripts/b4/g4/protocol.md` §E after `:228`, ending “its own addendum 18 §4 `held/consume/resume`.”, and blank `:229`.
+
+> For both designated births the native `clone_entry` must establish the admitted form before its one service-TID attempt. An unexpected vfork event takes the coverage refusal in addendum 32 §4. Preserve the event and any newborn wait for shutdown. The first client `held` names its still-pending initial stop.
+
+`docs/acceptance/b4/w3/g4-bind-design.md` after `:182`, ending “The newborn requires its own verified consume.”, and blank `:183`.
+
+> The vfork scheduling rule in §3 explains why the designated LV01 and LV02 profiles require a fork form under addendum 32 §4. Refuse a suspended-parent form at entry. If a vfork birth is already observed, retain each task’s actual wait and account for shutdown. Designated client release begins at the joined newborn’s initial stop.
+
+Round D, per-stop registration and release.
+
+> Freeze one exact §4 syscall and flag form separately for LV01 and LV02 against their respective predecessors and service sites, verify it from each actual creating entry, and require the matching event, return-linked join and three durable service successes before the newborn’s initial consume chain.
+
+Round B-2, reducer and canonical-vector coverage.
+
+> Read each actual creation form from the independently reopened service-image `clone_entry` and its bound operands, compare it with that client’s frozen profile before crediting entry release, and replay the join, first `held`, refusal and survivor cuts under addendum 32 §4.
+
+## 6. Round C consequence
+
+Project `wait_stop`, `birth_notification`, `sample_task`, `literal_at` and `reader_syscall` onto the enrolled TID. Require event zero, `SIGTRAP|0x80`, sufficient `PTRACE_GET_SYSCALL_INFO` length, amd64 arch and correct op. Put the form check at creating-entry dispatch before ordinary matching or any `subject_resume`. `reader.c:196–217`, `record.md:4510–4514,4675–4679`.
+Use `reader_event` for event/message, `bootstrap_record` and enrolled append/fsync for originals, `join_birth` and live-handle checks for the join.
+Project `subject_resume` with exact owner and pending target; `reader.c:781,786` selects the traced request and zero signal. Use `clean_exec`’s task, fd and image observations at A18 cuts. Its unchecked-by-holder bootstrap continuations supply no client authority.
+
+Keep independent creator/child pending states and the three one-use creator attempts in native state. There is no child-first counter. Poll registered handles, waits, peer, tracer, lease, cursor and deadlines through blocking work and fsync. Preserve J2. No new key, syscall, reason, channel, §E tag or `_Static_assert` enters projected `reader.c`, `holder.c`, `PROJECTIONS.md` or `DELTA.md`.
+
+Statement for both `PROJECTIONS.md` and `DELTA.md`:
+
+> Show each frozen and actual creating form, operand evidence, first refusal, both wait orders, native stop/attempt links, fd lifetimes and checked closes, byte/fsync/deadline bounds, return-linked join, first initial-stop `held` and separate survivor positions. Show zero pre-join child attempts and actual nonce state at each handoff.
+
+## 7. Round D scope
+
+Apply §5’s binding sentence. Pin the service image/interpreter, role, exact site/TID, handle, real parent, client launcher, exec image, setup cuts, fd inventory, native source, budgets and earliest deadline.
+Resolve future identities only at their observed stops. If the pinned launch uses vfork, that route cannot qualify. A service-side fork-form launch must itself meet the complete registration. No tracer substitution.
+
+## 8. Round B-2 scope
+
+Apply §5’s binding sentence. Strengthen `transition`’s private native birth-prefix validation at A20/A21 entry and event. Gate the existing first-`held` transition on that validated prefix, durable join, three successes and same pending child.
+Keep join-aware `_ingest`, `check_ack`, `_at_stop`, checkpoint validator, milestone comparisons and §E prefix/position rules. `record.md:4530–4534,4693–4701,6118–6122`.
+
+**Positive vectors.** For both clients replay each qualified fork encoding, child-wait-first and creator-event-first, including return pending for the child wait. Require entry → event → positive return → join → third success → initial `held/consume/resume`. Continue through the full A18 prefix and one authenticated spend. Assert actual nonce state and zero creator increments to §E.
+
+**Negative vectors.** Reject registration of 58 and `CLONE_VFORK` in 56 or 435. Present each at a fork-registered site and require entry refusal with zero attempts.
+Exercise a vfork flag without `CLONE_VM`, `CLONE_VM` alone, extra flag bits, wrong `clone3` size or unproved argument bytes. Present a bare `PTRACE_EVENT_VFORK` and one contradicting an admitted entry. Preserve any early child wait and refuse both releases.
+Also test wrong TID/site, signal/group-stop, bound exceed, first `held` moved to exec, wrong-image exec before `held`, premature child exit, creator exit while blocked, dropped initial stop, replayed child record, missing/duplicate attempt and deadline.
+Inject loss before ptrace, across ptrace and before result fsync. Check veto, reason, surviving writer, cursor, pending hash, actual spends and missing terminal phases.
+
+## 9. Residual
+
+Checkout and bundle heads match chain 106. The tree was clean, the supplied lengths and digest prefixes matched, and both precedent files matched their filed copies. Attempt 43 issued no build and executed no image. No G4 image has been executed. Neither designated service-image creation form, site or live stop schedule has been measured. `E/b4-w3-g4-impl-c-attempt43-blocked.log:7281–7290`.
+
+Round C’s four deliverables, function dispositions, frame bounds and builds remain unverified. Round D owns actual form, operand stability, live identity, timing, durability and shutdown qualification. Round B-2 owns independent replay, refusal, cursor and nonce vectors. Cross-family review and owner disposition remain open.
+
+## 10. Owner sentence
+
+Approve or veto freezing one exact fork form per designated LV01 and LV02 client, refusing `vfork` and `CLONE_VFORK` before entry release and accounting for any unexpected birth through shutdown, while preserving the three creator continuations, return-linked join, initial-stop `held`, per-client consume, §E positions and sole nonce spend at authenticated request.
+
+```text
+ADDENDUM_A33_START
+HEAD=e952d7594cf22bbf9c6ef6f338b2960c8789d697
+quotes_checked=108
+files_written=0
+ADDENDUM_A33_END
+```
+
+# B4 W3 · G4 reader binding · addendum 32 filing note (parent)
+
+Addendum 32 (round A-33) was filed at chain 107 after cross-family review r1 ACCEPTED (MUST 0, SHOULD 3, anchors_checked=68) by `deepseek/deepseek-v4-pro` (omp read,grep,glob, thinking high), 2026-12-26T06:08:57Z–06:20:16Z (`E/b4-w3-g4-bind-addendum-32-review-r1.log`, SHA-256 `4966994640e5579817360014c9de5e5d0106a23a2cab541219ef48a44a727d62`), on the reviewed text `E/b4-w3-g4-bind-addendum-32-r2.md` (180 lines, SHA-256 `1a9b0609423fccfb90280646f3df08b86bed6269a51b8dac0a50bd3116927feb`). That text is the author’s form-only revision r2 of its own final message `E/b4-w3-g4-bind-addendum-32-raw.md` (172 lines, SHA-256 `b3cb57b053407a2a2f35cabb03e2345d0b082759cd43c97c7e2df4274db6024d`; copied by program from the last `codex` block of `E/b4-w3-g4-bind-addendum-32-attempt1.log`, the stream copy `:1884–2055` identical to the echo copy `:2058–2229`). The raw had fourteen lines over the 400-character form limit — raw lines 13 (401), 21 (419), 23 (409), 66 (427), 68 (432), 81 (420), 83 (422), 85 (411), 87 (433), 134 (412), 144 (423), 148 (412), 152 (422), 154 (422) (thirteen prose paragraphs and one numbered item, §1 item 5; the three tables and every blockquote line were within the limit) — and the author re-wrapped those lines and merged six adjacent paragraph groups (raw 66–68, 70–72, 83–87, 132–134 and 152–154; eleven paragraphs, six blank lines between them removed at raw 67, 71, 84, 86, 133 and 153) read-only (`E/b4-w3-g4-bind-addendum-32-r2-task.md`, SHA-256 `6454227a8b5ca5bf0aef42aeee815c8f5cb9edac9baf297fedc5fb50c816e784`; `E/b4-w3-g4-bind-addendum-32-r2.log`, 2026-12-26T05:52:35Z–05:54:13Z, 22,210 tokens, lines_opened=192, quotes_checked=50, files_written=0) and the parent spliced its eleven blocks by program (`E/splice-a33-r2.py`, `E/b4-w3-g4-bind-addendum-32-r2.diff`, SHA-256 `2104a6f7b4a466fb520e9156a2c0be1a32f2975d032b1158df15dad84dbd605b`), verifying whitespace-token identity of every block, the blank-only merges and the verbatim carry of all three tables (nineteen rows; no table or blockquote line was over the limit or touched); re-verified at this filing. The longest r2 line is 396 and the filed text (r2 lines 1–173) is within the 180-line limit. The raw was authored read-only by `codex gpt-6.2-astra`, attempt 1, 73,326 tokens, quotes_checked=108, files_written=0, 2026-12-26T05:45:45Z–05:49:57Z, on the task `E/b4-w3-g4-bind-addendum-32-task.md` (SHA-256 `7e401a53c6074459d073d7fc9fedcfb9e72c0a88ca0112a3c1aaedb5a1c2331e`); its first launch failed before the log with exit 126 (a launcher copy in mode 600) and was relaunched with the copy in mode 700. The cause is Round C attempt 43 (`E/b4-w3-g4-impl-c-attempt43-blocked.log`, final message `:7280–7291`): “LV02 vfork child release requires a creator return that cannot occur until the child runs”. A20 §4 and A21 §4 require the creator’s positive return to form `birth_join`, the durable join to release that return and three successful creator continuations before the first client `held`, which is the newborn’s initial stop (`record.md:4454–4460`, `record.md:4617–4625` at HEAD `e952d759`); under `vfork` the creator cannot return while the newborn is held. A29 item 8 names vfork at the LV02 boundary (`record.md:5982`), design §3 schedules the child without a release original (`g4-bind-design.md:67`) and W1 requires birth coverage for every descendant (`w1-contract.md:197`). Review r1 dispositions: BR-1 the gap is real at both designated births (A20 and A21 are structurally symmetric), no filed text authorizes a pre-join child release, the kernel claims are correct and the host probe is honestly labelled; BR-2 the form table is exact (57, 56 with flags `SIGCHLD` alone and 435 with flags zero plus `exit_signal=SIGCHLD` all yield `PTRACE_EVENT_FORK`), the narrowing is consistent with A20/A21 profile matching, “meaning amendment” is defensible though near a clarification because Round D could register a fork profile — the addendum adds the closed list, the explicit FORK-event requirement and the containment rule — and clone3’s stability proof is implementable through the projected `literal_at` read; BR-3 decision 2 is consistent with A18 and A20/A21 and option ii is rightly rejected; BR-4 the predicate leaves the §E rows and the design paragraphs intact and the reason split matches A29; BR-5 `reader_syscall` supplies number and operands at entry and the form check sits before matching and `subject_resume`, consistent with A29 and A31; BR-6 the post-birth refusals, blocked-expiry deadline, never-synthesize-a-return and loss paragraphs are faithful to A29, A31 and the §E loss rules except the §I row (SHOULD-1); BR-7 §8 mirrors A20/A21/A29 §8 and `prep_types.py:774` is the inspection return (SHOULD-3); BR-8 all four insertions are anchored exactly and classified (no wire key, tag, reason, channel or `_Static_assert` change) and the owner sentence is accurate; BR-9 the form invariants are confirmed and §6’s projections stay inside J2’s function/syscall set; BR-10 no lighter option is sound (Round-D-only registration omits the containment rule; dropping `TRACEVFORK` violates W1 birth coverage; child-first violates A18’s consume; join-on-event lacks the stopped child’s handle; a service-side fork still needs tracer verification of the actual entry). SHOULD-1 — the §I case registry (`protocol.md` §D) still has no row for this refusal/loss class; the reviewer proposed an O-series row text; the same SHOULD the A27–A32 reviews raised; recorded, not substituted. SHOULD-2 — a refused entry’s terminality is implicit (the creator stays stopped, no same-site retry, held for shutdown under the filed terminal rules); the reviewer proposed a sentence after §4’s “retry through another site”; recorded, not substituted. SHOULD-3 — §8’s negative vectors do not name `CLONE_THREAD` or `CLONE_PARENT` at the designated site, a refused entry followed by a same-site retry or a second designated birth on the same service TID; the reviewer proposed extending the list; recorded, not substituted. One parent correction is carried in the filed text: the parent’s authoring task called `reader.c:2065` the initial-stop wait; the author showed (r2 §1 item 4) that `reader.c:2064` releases an already collected initial stop and `reader.c:2065` waits for the `fcntl` entry, and the parent confirmed it against the checkout. Decision 1 is a meaning amendment (a narrowing of A20/A21 creation-profile admission with A29 item 8 qualified) and decisions 2 and 3 are clarifications, filed under the owner’s standing directive, reversible by veto; §10’s owner sentence is the change-control instrument. The parent applied the reviewed text: the record section was inserted after the addendum 31 section (after its Change control line `:981` at HEAD `e952d759`, before the blank `:982`), verbatim with the “> ” insertion markers removed and its “review pending” line included, this note being the disposition it announces; `protocol.md` gains the §D paragraph after `:171` and its blank `:172` and the §E paragraph after `:228` and its blank `:229` (472 → 476 lines; the milestone table, the §E rows, the §I rejection table and every L row are unrevised); `g4-bind-design.md` gains the paragraph after `:182` and its blank `:183` (392 → 394 lines). The Round D sentences (§7) and the Round B-2 sentences (§8) bind those tasks when they are written. The Round C task edit (§6 consequence, §8 vectors, the task rules and the re-pinned line numbers) is applied with the task re-pin. Line numbers at HEAD `e952d759` are cited as such; after this filing every record line from `:982` shifts by 12 (the section) and the copy filed below is new (187 lines appended); every protocol line from `:172` through `:229` shifts by 2 and every protocol line from `:230` by 4; every design line from `:184` by 2.

@@ -181,6 +181,8 @@ After the custody service completes its registered launch, the reader may releas
 
 In `LV01 verified`, the enrolled custody service creates the designated `admit-local` client. After the qualified LV01 pair, the reader may continue the registered service TID once per creating stop on the durable native evidence in addendum 21 §4. Finish the join before releasing the creator return. The holder consumes no creator original. The newborn requires its own verified consume.
 
+The vfork scheduling rule in §3 explains why the designated LV01 and LV02 profiles require a fork form under addendum 32 §4. Refuse a suspended-parent form at entry. If a vfork birth is already observed, retain each task’s actual wait and account for shutdown. Designated client release begins at the joined newborn’s initial stop.
+
 After the verified client exec event, retain any observed paired syscall return on the reader’s native stream. At that exit apply addendum 22 §4 and the independent consume-before-release order at :164. Verify the zero result and record one actual continuation against the exit’s own consumed held original. Establish a direct successor from continuous evidence when the exit is undelivered.
 
 Extend the native service-launch exception at :176 to the conditional exit in addendum 23 §4. Verify the service’s zero syscall result against its checked entry across verified slot-6-free exec. Release once on the exit’s own fsynced native original. Complete enrollment on its successful recorded resume or on continuous evidence of direct passage to the registered LV01 creating entry.

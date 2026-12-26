@@ -170,6 +170,8 @@ After completed service enrollment, admit the designated LV01 client’s three r
 
 After the qualified LV01 seal/consume pair, admit the designated LV02 client’s three registered creator continuations as an `LV01 verified` self-loop under addendum 21 §4. Require the durable matching join and all three successful service-TID continuations before the first client `held`. Keep `active=None`, workload progress empty, the LV01 nonce spent and the LV02 nonce unspent.
 
+At each designated client’s creating entry require the single fork form registered under addendum 32 §4. Compare the actual service syscall and full flag form before entry release. Refuse `vfork` or `CLONE_VFORK` with `packet_binding`. Require the covered three creator continuations and return-linked join before the client’s initial `held`.
+
 From the successful LV01 creator-return release, reconcile the service’s separately bounded native traversal under addendum 29 §4. Require coverage through the authenticated LV01 receive before spend. Carry the native position across the qualified LV01 pair and require complete replay to the pending LV02 creating entry before its addendum 21 release.
 
 From the successful LV02 creator-return release, reconcile the service’s separately bounded native traversal under addendum 30 §4. Require the covered service prefix and addendum 27 qualification before the sole N2 spend.
@@ -226,6 +228,8 @@ Apply addendum 18 §4’s exact pre-request tuples. Use `before`, the intended r
 The service launch cuts in addendum 19 §4 use the reader’s native bootstrap originals and actual continuation records. They produce no §E row, stop ACK or consume return and occupy no §E cursor position. The designated client’s launch cuts continue to use addendum 18 §4.
 
 At the designated LV01 client’s birth, the service TID’s `clone_entry`, `birth_event` and `clone_return` and their actual continuations use the enrolled native reader stream under addendum 20 §4. They occupy no §E position and produce no stop ACK or consume return. The joined client’s pending initial stop takes its own addendum 18 §4 `held/consume/resume`.
+
+For both designated births the native `clone_entry` must establish the admitted form before its one service-TID attempt. An unexpected vfork event takes the coverage refusal in addendum 32 §4. Preserve the event and any newborn wait for shutdown. The first client `held` names its still-pending initial stop.
 
 At the designated LV02 client’s birth, the enrolled reader’s native `clone_entry`, `birth_event` and `clone_return` authorize one service-TID continuation each under addendum 21 §4. Record their linked native resumes. They occupy no §E position and produce no stop ACK or consume return. The joined client’s pending initial stop takes its own addendum 18 §4 `held/consume/resume`.
 
