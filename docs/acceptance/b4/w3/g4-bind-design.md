@@ -189,6 +189,8 @@ During the registered LV01 service startup traversal, the reader may release eac
 
 Keep syscall tracing on the enrolled service from its released LV01 creator return to the registered LV02 creating entry. Within the independently frozen window cap and deadline, the reader may continue each qualified ordinary stop once on its own durable original. Reconcile the LV01 receive and spend under addendum 27 and hand the pending creating entry to addendum 21 after the qualified LV01 pair.
 
+Keep syscall tracing on the enrolled service after its released LV02 creator return. Within a separate frozen cap and deadline, continue each qualified ordinary stop once on its own durable original. Reconcile the authenticated receive, spend, qualified LV02 pair and remaining service work. End ordinary authority at the service’s classified exit event and apply the filed terminal rule.
+
 For the holder’s own launch under addendum 24 §4, verify the paired zero exit across the checked entry and finalized exec event. Release the holder once on the exit’s own fsynced native original, or establish the covered direct successor if no exit is delivered. Form B and publish genesis after branch resolution. Require the holder’s independent durable consume for checkpoint.
 
 Match the first post-launch holder wait to the source-derived clock-entry registration in addendum 25 §4 on the joined handle and finalized image. Direct passage requires the continuous event-resume and entry originals. Release the pending entry once on its own durable original after publishing genesis. The holder then performs its independent checkpoint work under the registered traversal.

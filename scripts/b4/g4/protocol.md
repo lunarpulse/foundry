@@ -170,6 +170,8 @@ After the qualified LV01 seal/consume pair, admit the designated LV02 client’s
 
 From the successful LV01 creator-return release, reconcile the service’s separately bounded native traversal under addendum 29 §4. Require coverage through the authenticated LV01 receive before spend. Carry the native position across the qualified LV01 pair and require complete replay to the pending LV02 creating entry before its addendum 21 release.
 
+From the successful LV02 creator-return release, reconcile the service’s separately bounded native traversal under addendum 30 §4. Require the covered service prefix and addendum 27 qualification before the sole N2 spend.
+
 In either inactive client launch prefix, resolve the conditional `execveat` exit after the verified exec-event resume under addendum 22 §4. A delivered exit requires its own successful `held/consume/resume` before the next cut. For direct passage to the registered successor, require continuous coverage. Preserve workload and nonce state on both branches.
 
 §I rows **F01–F10, D01–D14 and O01–O10** are the individual rejection table of this state machine. Each identifies the check, event, phase and refusal. A rejected comparison leaves its prior phase and journal position intact. Latch veto on detected loss. A one-sided bind preserves the unmatched durable original and closes admission permanently. Preserve all earlier null-PD records byte-for-byte. Exactly one authenticated bind pair can introduce PD. Even then claim, allocation and ticket are absent. P2 only inspects PD and the independently unchanged empty ticket namespace. A durable claim append at a later gate alone establishes allocation (C:34, C:54–58, C:70–74).
@@ -234,6 +236,8 @@ The service’s conditional `tree.exec,exit,322,null` cut has null `fd_slot` and
 Each registered service transit occurrence before LV01 creation uses its own fsynced reader-native stop and one linked zero-signal `PTRACE_SYSCALL` attempt under addendum 28 §4. These originals occupy only the native stream. They produce no holder sample, stop ACK, consume, consume return or §E position. The creating entry takes its own addendum 20 release.
 
 Between the LV01 creator return and the LV02 creating entry, each qualified ordinary service stop takes one reader-native, zero-signal `PTRACE_SYSCALL` on its own fsynced original under addendum 29 §4. Fsync its linked attempt. These originals occupy no §E position and obtain no holder sample, consume, ACK or consume return. The matched creating entry takes its own addendum 21 release.
+
+After the LV02 creator return, each qualified ordinary service stop authorizes one zero-signal `PTRACE_SYSCALL` on its own fsynced native original under addendum 30 §4. Fsync its linked attempt.
 
 The holder’s pre-genesis `tree.exec,exit,322,null` cut has null `fd_slot` and null `metadata`. Its fsynced entry-linked native `exec_return` authorizes one native resume targeting that exit. The holder supplies no sample, ACK or consume. These originals occupy only the reader’s native stream. An undelivered exit occupies no position.
 
