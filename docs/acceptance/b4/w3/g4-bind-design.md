@@ -205,6 +205,8 @@ At each pre-spend receive, keep the service’s matched receive-original fsync e
 
 For each joined active row leader, compare the stopped creator’s complete table to the original child birth inventory. Permit one registered CLOEXEC alias of that occurrence’s accepted service socket through `execveat` entry. Verify its disappearance and the complete public inventory at the exec event before release under addendum 43 §4.
 
+For the six LV01 and four LV02 F launches only, the birth IPC prohibition admits one stopped-launcher copy of the spent request’s accepted reply endpoint under addendum 44 §4. Verify the same CLOEXEC slot through the registered close entry, its removal at that exit, and socket absence at `execve` entry and event. Every other slot must match its designated step and cut.
+
 After the verified client exec event, retain any observed paired syscall return on the reader’s native stream. At that exit apply addendum 22 §4 and the independent consume-before-release order at :164. Verify the zero result and record one actual continuation against the exit’s own consumed held original. Establish a direct successor from continuous evidence when the exit is undelivered.
 
 Extend the native service-launch exception at :176 to the conditional exit in addendum 23 §4. Verify the service’s zero syscall result against its checked entry across verified slot-6-free exec. Release once on the exit’s own fsynced native original. Complete enrollment on its successful recorded resume or on continuous evidence of direct passage to the registered LV01 creating entry.

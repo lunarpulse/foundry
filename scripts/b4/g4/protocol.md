@@ -198,6 +198,8 @@ Before either request spend apply addendum 42 §4. Hold the matched service rece
 
 For each spent row request apply addendum 43 §4 at the A39 birth. Bind the accepted service socket to the creating entry, require its single CLOEXEC alias in the matching birth and pre-exec tables, and require the exact public table at the verified exec event. Gate the active `before` entry on private replay of these original observations.
 
+At each registered LV01 or LV02 F birth apply addendum 44 §4. Bind step and creator to the spent request. Require its single CLOEXEC reply alias in the exact creator and newborn tables and through the registered close entry. Verify its removal at that exit and its absence at `execve` entry. Verify the exact socket-free step table at the exec event.
+
 From the successful LV02 creator-return release, reconcile the service’s separately bounded native traversal under addendum 30 §4. Require the covered service prefix and addendum 27 qualification before the sole N2 spend.
 
 In either inactive client launch prefix, resolve the conditional `execveat` exit after the verified exec-event resume under addendum 22 §4. A delivered exit requires its own successful `held/consume/resume` before the next cut. For direct passage to the registered successor, require continuous coverage. Preserve workload and nonce state on both branches.
@@ -288,6 +290,8 @@ Apply the three stages to reader genesis at globals 2–4 under the independentl
 The pre-spend qualification and its three proof stages occupy only the registered reader-native source. They consume zero §E positions. At this cut retain the last complete §E tip and report the affected native source’s covered boundary under addendum 42 §4.
 
 At each addendum 43 §4 launch cut complete the native inventory comparison before the existing release chain. The alias evidence occupies zero additional §E positions. Keep the birth tuple descriptor-free and release each child cut only on its own held, reopened consume and barrier.
+
+At each addendum 44 §4 F launch cut finish the native table comparison before its existing release. Keep the original birth wait through the return-linked join and three creator successes. Each child position requires its own held, reopened consume and barrier. Alias evidence occupies zero additional §E positions.
 
 After the LV02 creator return, each qualified ordinary service stop authorizes one zero-signal `PTRACE_SYSCALL` on its own fsynced native original under addendum 30 §4. Fsync its linked attempt.
 
